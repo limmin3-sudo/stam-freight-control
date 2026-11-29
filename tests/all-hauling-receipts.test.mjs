@@ -151,3 +151,51 @@ test('a gateway pickup is resolved by its own completion and recent inventory in
  evidence.ingest('<2026-11-19T12:00:28.000Z> [Notice] <RequestLocationInventory> Player[Pilot] requested inventory for Location[RR_JP_PyroNyx]', {file: 'current.log'});
  assert.equal(receipt().observedStops, undefined);
 });
+
+test('duplicate labels preserve separate objective markers and their assigned quantities', () => {
+ const id = 'bb000000-0000-4000-8000-000000000011';
+ const definition = 'bb000000-0000-4000-8000-000000000012';
+ const evidence = new LogEvidence();
+ const ports = [...places.slice(0, 2), {id: '3', name: 'Nyx Gateway'}];
+ const index = {match: ([x]) => ({status: 'coordinate-match', candidates: [ports[x - 1]]})};
+ notices(evidence, id, '', 'Contract Accepted: Multi-stop freight');
+ for (const [role, slot, x] of [['pickup', 0, 1], ['dropoff', 0, 2], ['dropoff', 1, 3]]) {
+  evidence.ingest(stamp + `<CLocalMissionPhaseMarker::CreateMarker> missionId [${id}], contract [Other_CargoHauling_SingleToMulti2], contractDefinitionId[${definition}], objectiveId [${role}_${objective}_${slot}], zoneHostId [${x}], position [x: ${x}, y: 1, z: 1]`);
+ }
+ const current = () => inboxCards(evidence.snapshot(), ports, index).cards[0];
+ notices(evidence, id, 'dropoff_' + objective + '_1', 'New Objective: Deliver 0/15 SCU of Waste to Port Bravo');
+ assert.equal(current().conflict, true, 'one conflicting display name cannot determine the stop');
+ notices(evidence, id, 'dropoff_' + objective + '_0', 'New Objective: Deliver 0/10 SCU of Waste to Port Bravo');
+ const card = current();
+ assert.equal(card.conflict, false);
+ assert.deepEqual(card.rows.map(r => [r.pickupId, r.dropoffId, r.scu]).sort(), [['1','2',10], ['1','3',15]]);
+});
+
+test('the duplicate gateway label remains unassigned until corroboration identifies the delivery', () => {
+ const id = 'bb000000-0000-4000-8000-000000000013';
+ const definition = 'bb000000-0000-4000-8000-000000000014';
+ const source = {file: 'current.log'};
+ const proofPoint = (id, name) => ({id, name, basis: 'jump-point-relative'});
+ const ports = [places[0], proofPoint('2','Stanton Gateway'), proofPoint('3','Nyx Gateway')];
+ const evidence = new LogEvidence();
+ const objectives = [`pickup_${objective}_0`, `dropoff_${objective}_0`, `dropoff_${objective}_1`];
+ const index = {match: ([x]) => x === 3
+  ? {status: 'ambiguous', candidates: ports.slice(1)}
+  : {status: 'coordinate-match', candidates: [ports[x - 1]]}};
+ notices(evidence, id, '', 'Contract Accepted: Multi-stop freight');
+ for (const [i, goal] of objectives.entries()) {
+  evidence.ingest(stamp + `<CLocalMissionPhaseMarker::CreateMarker> missionId [${id}], contract [Other_CargoHauling_SingleToMulti2], contractDefinitionId[${definition}], objectiveId [${goal}], zoneHostId [${i + 1}], position [x: ${i + 1}, y: 1, z: 1]`, source);
+ }
+ notices(evidence, id, objectives[1], 'New Objective: Deliver 0/10 SCU of Waste to Stanton Gateway');
+ notices(evidence, id, objectives[2], 'New Objective: Deliver 0/15 SCU of Waste to Stanton Gateway');
+ const current = () => inboxCards(evidence.snapshot(), ports, index).cards[0];
+ assert.equal(current().rows.find(r => r.scu === 15).dropoffId, '');
+ assert.equal(current().observedStops, undefined);
+ const inventory = seconds => evidence.ingest(`<2026-11-29T12:00:${seconds}.000Z> [Notice] <RequestLocationInventory> Player[Pilot] requested inventory for Location[RR_JP_PyroNyx]`, source);
+ inventory('20');
+ evidence.ingest(`<2026-11-29T12:00:32.000Z> [Notice] <ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id ${id} - objective_id ${objectives[2]} - state MISSION_OBJECTIVE_STATE_COMPLETED - created 0 - flags=ShowInLog|`, source);
+ assert.equal(current().rows.find(r => r.scu === 15).dropoffId, '');
+ inventory('34');
+ assert.equal(current().conflict, false);
+ assert.deepEqual(current().rows.map(r => [r.dropoffId, r.scu]).sort(), [['2',10], ['3',15]]);
+});

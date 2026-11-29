@@ -1,5 +1,5 @@
 import {contractProgress,rewardObservations} from './progress.mjs';
-import {gatewayPickupLocator,isNavigationEvent,navigationSnapshot} from './navigation.mjs';
+import {gatewayObjectiveLocator,isNavigationEvent,navigationSnapshot} from './navigation.mjs';
 import { parseLogLine } from './parser.mjs';
 import { identityScope, identityResolver, participation } from './participation.mjs';
 import { buildResolver } from './builds.mjs';
@@ -64,7 +64,7 @@ export class LogEvidence {
   snapshot() {
     const identity = identityResolver(this.identities);
     const resolveBuild = buildResolver(this.builds);
-    const gatewayFor = gatewayPickupLocator(this.navigation);
+    const gatewayFor = gatewayObjectiveLocator(this.navigation);
     const publicEvent = event => {
       const { playerId, ...safe } = event;
       return { ...safe, ...((playerId !== undefined || event.type === 'accepted') ? { actor: identity.actor(event) } : event.type==='terminal-notice-observed'?{actor:'local-hud'}:{}) };
@@ -111,15 +111,15 @@ export class LogEvidence {
       };
       if (accepted.length && status !== 'conflict' && !membership.shared) {
         const completed = new Set();
-        const gatewayPickups = [];
+        const gatewayObjectives = [];
         for (const observation of entry.objectiveStateObservations) {
           const {objectiveId, state} = observation;
-          if (!objectiveId.startsWith('pickup_') || state !== 'MISSION_OBJECTIVE_STATE_COMPLETED' || completed.has(objectiveId)) continue;
+          if (!/^(pickup|dropoff)_/.test(objectiveId) || state !== 'MISSION_OBJECTIVE_STATE_COMPLETED' || completed.has(objectiveId)) continue;
           completed.add(objectiveId);
           const name = gatewayFor(observation);
-          if (name) gatewayPickups.push({objectiveId, name});
+          if (name) gatewayObjectives.push({objectiveId, name});
         }
-        if (gatewayPickups.length) entry.gatewayPickups = gatewayPickups;
+        if (gatewayObjectives.length) entry.gatewayObjectives = gatewayObjectives;
       }
       entry.progress=contractProgress(entry);
       if(entry.progress.outcome==='conflict'&&!entry.conflicts.length){entry.conflicts.push('terminal-state-conflict');entry.status='conflict';entry.planning.reasons.push('terminal-state-conflict');}

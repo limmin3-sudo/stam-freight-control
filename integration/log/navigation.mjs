@@ -7,7 +7,10 @@ export {SHIP_REFERENCES} from '../../data/log-vehicle-index.mjs';
 const STATION_URL='https://github.com/tactilebiscuit4/StarCargoTracker/blob/main/src/locations.rs';
 const STATIONS=Object.freeze({RR_ARC_LEO:'Baijini Point',RR_CRU_LEO:'Seraphim Station',RR_HUR_LEO:'Everus Harbor',RR_MIC_LEO:'Port Tressler'});
 // The client's own inventory log names this Pyro gateway explicitly.
-const PYRO_GATEWAY_INVENTORIES = Object.freeze({ RR_JP_PyroStanton: 'Stanton Gateway' });
+const PYRO_GATEWAY_INVENTORIES = Object.freeze({
+  RR_JP_PyroStanton: 'Stanton Gateway',
+  RR_JP_PyroNyx: 'Nyx Gateway',
+});
 const station = code => Object.hasOwn(STATIONS,code||'') ? {name:STATIONS[code],system:'stanton',source:STATION_URL,verification:'community-reference'} : null;
 const validStamp = at => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at||'') && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at;
 export const isNavigationEvent = e => e.type.startsWith('navigation-');
@@ -46,9 +49,9 @@ export function parseNavigationLine(line, source) {
 }
 
 // A gateway's local XYZ can be identical to another gateway's. Corroborate
-// a completed pickup with consistent inventory observations in its log scope.
+// a completed freight objective with inventory observations in its log scope.
 const logScope = source => JSON.stringify([identityScope(source), source?.file ?? null]);
-export function gatewayPickupLocator(navigation) {
+export function gatewayObjectiveLocator(navigation) {
   const scopes = new Map();
   for (const event of navigation) {
     if (event.type !== 'navigation-inventory' && event.type !== 'navigation-session') continue;
@@ -68,15 +71,21 @@ export function gatewayPickupLocator(navigation) {
       else end = middle;
     }
     const latest = rows[start - 1];
-    if (!latest?.gateway || at - Date.parse(latest.at) > 10_000) return null;
-    let observations = 1;
+    if (!latest?.gateway || at - Date.parse(latest.at) > 15_000) return null;
+    let corroborated = false;
     for (let i = start - 2; i >= 0 && at - Date.parse(rows[i].at) <= 30_000; i--) {
       const event = rows[i];
       if (event.type === 'navigation-session') break;
       if (event.gateway !== latest.gateway) return null;
-      if (event.at !== latest.at) observations++;
+      if (event.at !== latest.at) corroborated = true;
     }
-    return observations > 1 ? latest.gateway : null;
+    // A terminal refresh just after handing over cargo can confirm the
+    // inventory request made just before the completion notification.
+    const refresh = rows[start];
+    if (!corroborated && refresh?.gateway === latest.gateway && Date.parse(refresh.at) - at <= 15_000) {
+      corroborated = true;
+    }
+    return corroborated ? latest.gateway : null;
   };
 }
 

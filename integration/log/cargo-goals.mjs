@@ -17,7 +17,44 @@ export function cargoGoals(notices){
  return [...groups.values()];
 }
 
-export function mergeCargoGoals(rows,groups,byName,markers){
+// A repeated display name loses authority when distinct spatial evidence
+// proves that the objectives do not share a stop. Keep all other conflicts.
+export function objectiveLabelResolver(byName, goals, spatialMarkers) {
+ const objectivesByLabel = new Map();
+ const markerStops = new Map();
+ const candidateStops = new Map();
+ const add = (map, key, value) => {
+  if (!map.has(key)) map.set(key, new Set());
+  map.get(key).add(value);
+ };
+ for (const {objectiveId, label} of goals) {
+  const placeId = byName(label);
+  if (placeId) add(objectivesByLabel, objectiveId.toLowerCase().split('_', 1)[0] + '|' + placeId, objectiveId.toLowerCase());
+ }
+ for (const {objectiveId, pointId, candidateIds} of spatialMarkers) {
+  const id = objectiveId.toLowerCase();
+  if (pointId) add(markerStops, id, pointId);
+  for (const candidate of candidateIds) if (candidate) add(candidateStops, id, candidate);
+ }
+ return (objectiveId, label) => {
+  const placeId = byName(label);
+  const peers = objectivesByLabel.get(objectiveId.toLowerCase().split('_', 1)[0] + '|' + placeId);
+  if (!placeId || !peers || peers.size < 2) return placeId;
+  const id = objectiveId.toLowerCase();
+  const exact = markerStops.get(id);
+  const possible = exact?.size ? exact : candidateStops.get(id);
+  if (!exact?.size && possible?.size > 1) return '';
+  if (!possible?.size || possible.has(placeId)) return placeId;
+  for (const peer of peers) {
+   if (peer === id) continue;
+   const peerStops = markerStops.get(peer);
+   if (peerStops?.size === 1 && !possible.has([...peerStops][0])) return '';
+  }
+  return placeId;
+ };
+}
+
+export function mergeCargoGoals(rows,groups,resolveLabel,markers){
  const original=[...rows];
  for(const group of groups){
   const sameItem=original.filter(r=>cargoKey(r.commodity)===cargoKey(group.commodity));
@@ -34,7 +71,7 @@ export function mergeCargoGoals(rows,groups,byName,markers){
    rows.push(row);
   }
   for(const role of ['pickup','dropoff']){
-   const labels=[...group[role]],ids=new Set(labels.map(byName).filter(Boolean));
+   const labels=[...group[role]],ids=new Set(labels.map(label=>resolveLabel(role+'_'+group.suffix,label)).filter(Boolean));
    for(const m of markers)if(m.objectiveId?.toLowerCase()===role+'_'+group.suffix&&m.role===role&&m.pointId)ids.add(m.pointId);
    if(row[role+'Id'])ids.add(row[role+'Id']);
    if(labels.length===1)row['_'+role+'Text']=labels[0];

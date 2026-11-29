@@ -1,4 +1,4 @@
-import {cargoGoals,mergeCargoGoals} from './log/cargo-goals.mjs';
+import {cargoGoals,mergeCargoGoals,objectiveLabelResolver} from './log/cargo-goals.mjs';
 import {applyContractInfo} from '../contract-info.mjs';
 import {definitionDraft} from '../mission-catalog.mjs';
 import {deliveryGroups,quantitiesReady,actualQuantity} from '../delivery-totals.mjs';
@@ -15,40 +15,57 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
  for(const c of all){
   if(!idPattern.test(c.missionId||'')||unique.has(c.missionId)||!(c.acceptanceObservations?.some(e=>e.actor!=='other')||c.participation?.selfJoinObserved))continue;
   const observedMarkers = [...(c.markerObservations || []), ...(c.routeMarkerObservations || [])];
-  const markerPlaces = observedMarkers.flatMap(marker => {
+  const gatewayEvidence = c.gatewayObjectives || c.gatewayPickups || [];
+  const markerMatches = observedMarkers.map(marker => {
+   const {role, objectiveId} = marker;
    const match = index?.match(marker.position, {gameBuild: c.gameBuild});
    const candidates = match?.candidates || [];
-   const {role, objectiveId} = marker;
-   if (match?.status === 'coordinate-match' && candidates.length === 1) return [{role, objectiveId, point: candidates[0]}];
-   if (role !== 'pickup' || candidates.length < 2 || candidates.some(p => p.basis !== 'jump-point-relative' || p.multipleInstances)) return [];
-   const corroborated = new Set((c.gatewayPickups || []).filter(p => p.objectiveId === objectiveId).map(p => p.name));
-   const matching = candidates.filter(p => corroborated.has(p.name));
-   return corroborated.size === 1 && matching.length === 1 ? [{role, objectiveId, point: matching[0]}] : [];
+   let point = match?.status === 'coordinate-match' && candidates.length === 1 ? candidates[0] : null;
+   const gateway = candidates.length > 1 && candidates.every(p => p.basis === 'jump-point-relative' && !p.multipleInstances);
+   if (gateway) {
+    const corroborated = new Set(gatewayEvidence.filter(p => p.objectiveId === objectiveId).map(p => p.name));
+    const matching = candidates.filter(p => corroborated.has(p.name));
+    if (corroborated.size === 1 && matching.length === 1) point = matching[0];
+   }
+   return {role, objectiveId, point, pointId: point ? placeId(point) : '', candidateIds: gateway ? candidates.map(placeId) : []};
   });
-  const markers=markerPlaces.map(m=>({role:m.role,objectiveId:m.objectiveId,pointId:placeId(m.point)}));
+  const markerPlaces = markerMatches.filter(m => m.point);
+  const markers = markerPlaces.map(({role,objectiveId,pointId}) => ({role,objectiveId,pointId}));
   const namedGoals=cargoGoals([...(c.objectiveNotices||[]),...(c.quantityObservations||[]).filter(q=>q.unit==='SCU'&&q.objectiveId?.startsWith('pickup_'))]);
+  const quantities = new Map();
+  for (const q of c.quantityObservations || []) {
+   if (!quantities.has(q.objectiveId)) quantities.set(q.objectiveId, []);
+   quantities.get(q.objectiveId).push({observation:q, notice:deliveryNotice(q.notification)});
+  }
+  const labels = namedGoals.flatMap(group => ['pickup','dropoff'].flatMap(role =>
+   [...group[role]].map(label => ({objectiveId:role+'_'+group.suffix,label}))));
+  for (const [objectiveId, entries] of quantities) {
+   for (const {observation, notice} of entries) {
+    if (notice?.scu === observation.total) labels.push({objectiveId,label:notice.dropoffText});
+   }
+  }
+  const resolveLabel = objectiveLabelResolver(byName, labels, markerMatches);
   const pickupIds=[...new Set(markerPlaces.filter(m=>m.role==='pickup').map(m=>placeId(m.point)).filter(Boolean))];
   const useOriginal=catalog?.sourceName==='Wiki'&&c.originalManifest?.status==='resolved-original-manifest';
   let rows=[],quantityHints=[];
   if(useOriginal)rows=c.originalManifest.shipments.map(s=>({commodity:text(s.commodity),scu:s.scu,pickupId:placeId({id:s.pickupId,system:c.originalManifest.pickup.system}),dropoffId:placeId({id:s.dropoffId,system:c.originalManifest.deliveries.find(d=>d.id===s.dropoffId)?.system}),boxes:s.boxes.map(b=>({...b}))}));
   else{
-   const goals=new Map();for(const q of c.quantityObservations||[]){if(!goals.has(q.objectiveId))goals.set(q.objectiveId,[]);goals.get(q.objectiveId).push(q);}
-   for(const group of goals.values()){
-    if(new Set(group.map(q=>q.total)).size!==1)continue;
-    const q=group[0];
-    const notices=group.map(entry=>deliveryNotice(entry.notification)).filter(n=>n&&n.scu===q.total);
+   for(const [objectiveId, group] of quantities){
+    if(new Set(group.map(({observation})=>observation.total)).size!==1)continue;
+    const q=group[0].observation;
+    const notices=group.map(entry=>entry.notice).filter(n=>n&&n.scu===q.total);
     if(new Set(notices.map(n=>key(n.commodity))).size!==1)continue;
-    const namedStops=new Set(notices.map(n=>byName(n.dropoffText)).filter(Boolean));
-    const notice=notices.find(n=>byName(n.dropoffText))||notices[0];
+    const namedStops=new Set(notices.map(n=>resolveLabel(objectiveId,n.dropoffText)).filter(Boolean));
+    const notice=notices.find(n=>resolveLabel(objectiveId,n.dropoffText))||notices[0];
     if(!notice||notice.scu!==q.total||q.total<=0||q.total>10000)continue;
-    const named=byName(notice.dropoffText),marked=[...new Set(markerPlaces.filter(m=>m.role==='dropoff'&&m.objectiveId===q.objectiveId).map(m=>placeId(m.point)).filter(Boolean))],conflict=namedStops.size>1||marked.length>1||!!(named&&marked.length===1&&named!==marked[0]);
+    const named=resolveLabel(objectiveId,notice.dropoffText),marked=[...new Set(markers.filter(m=>m.role==='dropoff'&&m.objectiveId===objectiveId).map(m=>m.pointId).filter(Boolean))],conflict=namedStops.size>1||marked.length>1||!!(named&&marked.length===1&&named!==marked[0]);
     rows.push({commodity:text(notice.commodity),scu:q.total,pickupId:pickupIds.length===1?pickupIds[0]:'',dropoffId:conflict?'':named||marked[0]||'',_dropoffText:text(notice.dropoffText),boxes:[],_objectiveId:q.objectiveId,...(conflict?{_locationConflict:true}:{})});
    }
   }
   // The HUD and spatial marker can reveal different ends of the same order.
   // Bind a named site only to its explicit role and objective in this instance.
   for(const group of namedGoals)for(const role of ['pickup','dropoff']){
-   const ids=new Set([...group[role]].map(byName).filter(Boolean));
+   const ids=new Set([...group[role]].map(label=>resolveLabel(role+'_'+group.suffix,label)).filter(Boolean));
    if(ids.size===1)markers.push({role,objectiveId:role+'_'+group.suffix,pointId:[...ids][0]});
   }
   for(const r of rows)if(!r._locationConflict&&r.dropoffId&&r._objectiveId?.startsWith('dropoff_'))
@@ -75,7 +92,7 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   if(reference){if(!rows.length)rows=reference.rows;else if(!useOriginal){
    const observed=rows,used=new Set();rows=reference.rows.map(base=>{const available=observed.map((row,i)=>({row,i})).filter(({i})=>!used.has(i)),exact=available.filter(({row})=>(base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`)),matches=exact.length?exact:available.filter(({row})=>key(row.commodity)===key(base.commodity)&&(!base.dropoffId||row.dropoffId===base.dropoffId));if(matches.length!==1)return base;const {row,i}=matches[0];used.add(i);return {...base,...row,commodity:base.commodity,pickupId:reference.multiplePickups?base.pickupId:row.pickupId||base.pickupId,dropoffId:row._locationConflict?'':row.dropoffId||base.dropoffId};});for(const [i,row] of observed.entries())if(!used.has(i))rows.push({...row,pickupId:reference.multiplePickups?'':row.pickupId||reference.pickupId,dropoffId:row.dropoffId||reference.dropoffId});
   }}
-  if(!useOriginal)mergeCargoGoals(rows,namedGoals,byName,markers);
+  if(!useOriginal)mergeCargoGoals(rows,namedGoals,resolveLabel,markers);
   // A route can be known before the game assigns each cargo row to a stop.
   // Retain actual marker roles independently of the freight manifest.
   const routeStops={pickup:new Set(),dropoff:new Set()};
