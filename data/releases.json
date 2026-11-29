@@ -1,5 +1,23 @@
 [
   {
+    "id": "2026-11-29-beta-3-12-5",
+    "channel": "beta",
+    "version": "3.12.5",
+    "date": "2026-11-29 22:48",
+    "title": "로그 수신 계약의 누락 거점 표시와 복원",
+    "changes": [
+      "픽업지나 배송지가 빠진 계약은 확인이 필요한 거점을 표시합니다. 확인된 거점만으로 계약 경로를 완료 처리하지 않습니다.",
+      "Windows 네비게이터 1.6.9는 파이로 게이트웨이의 픽업 완료와 창고 조회 기록을 대조해 누락된 거점을 복원합니다."
+    ],
+    "en": {
+      "title": "Missing freight stops in received contracts",
+      "changes": [
+        "Received contracts with missing pickup or delivery stops show which locations need checking before calculating the route.",
+        "Windows Navigator 1.6.9 can recover a missing Pyro gateway pickup when log records for the inventory and completed objective agree."
+      ]
+    }
+  },
+  {
     "id": "2026-11-26-beta-3-12-4",
     "channel": "beta",
     "version": "3.12.4",
