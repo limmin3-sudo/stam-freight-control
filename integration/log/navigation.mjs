@@ -1,10 +1,13 @@
 // Read-only observations; exact public class-to-profile references, never live XYZ.
 import {SHIP_REFERENCES} from '../../data/log-vehicle-index.mjs';
+import {identityScope} from './participation.mjs';
 export {SHIP_REFERENCES} from '../../data/log-vehicle-index.mjs';
 // Explicit community reference only; no code/name guessing or geometric proximity.
 // Four factual station correspondences, not copied parser implementation.
 const STATION_URL='https://github.com/tactilebiscuit4/StarCargoTracker/blob/main/src/locations.rs';
 const STATIONS=Object.freeze({RR_ARC_LEO:'Baijini Point',RR_CRU_LEO:'Seraphim Station',RR_HUR_LEO:'Everus Harbor',RR_MIC_LEO:'Port Tressler'});
+// The client's own inventory log names this Pyro gateway explicitly.
+const PYRO_GATEWAY_INVENTORIES = Object.freeze({ RR_JP_PyroStanton: 'Stanton Gateway' });
 const station = code => Object.hasOwn(STATIONS,code||'') ? {name:STATIONS[code],system:'stanton',source:STATION_URL,verification:'community-reference'} : null;
 const validStamp = at => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at||'') && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at;
 export const isNavigationEvent = e => e.type.startsWith('navigation-');
@@ -23,7 +26,9 @@ export function parseNavigationLine(line, source) {
   if(inventory){
     // The name in Player[...] is deliberately discarded, not matched as a numeric GEID.
     const m=line.match(/<RequestLocationInventory> Player\[[^\]\r\n]+\] requested inventory for Location\[([A-Za-z0-9_]{1,150})\]/);
-    return m?emit('inventory',{location:station(m[1])}):fail();
+    if (!m) return fail();
+    const gateway = Object.hasOwn(PYRO_GATEWAY_INVENTORIES, m[1]) ? PYRO_GATEWAY_INVENTORIES[m[1]] : null;
+    return emit('inventory', {location: station(m[1]), ...(gateway ? {gateway} : {})});
   }
   if(release){
     const m=line.match(/releasing control token for '([A-Za-z][A-Za-z0-9_]{1,150})_(\d{1,20})' \[(\d{1,20})\]/);
@@ -38,6 +43,41 @@ export function parseNavigationLine(line, source) {
     return emit('target',{vehicleClass:m[1],entityId:m[2],destination:station(target.startsWith('LOC_')?target.slice(4):null)});
   }
   return arrived&&m[4]==='OnQuantumDriveArrived'&&line.includes('|Quantum Drive has arrived at final destination ')?emit('arrived',{vehicleClass:m[1],entityId:m[2]}):fail();
+}
+
+// A gateway's local XYZ can be identical to another gateway's. Corroborate
+// a completed pickup with consistent inventory observations in its log scope.
+const logScope = source => JSON.stringify([identityScope(source), source?.file ?? null]);
+export function gatewayPickupLocator(navigation) {
+  const scopes = new Map();
+  for (const event of navigation) {
+    if (event.type !== 'navigation-inventory' && event.type !== 'navigation-session') continue;
+    const scope = logScope(event.source);
+    if (!scopes.has(scope)) scopes.set(scope, []);
+    scopes.get(scope).push(event);
+  }
+  for (const rows of scopes.values()) rows.sort((a, b) => a.at.localeCompare(b.at));
+
+  return completion => {
+    const rows = scopes.get(logScope(completion.source)) || [];
+    const at = Date.parse(completion.at);
+    let start = 0, end = rows.length;
+    while (start < end) {
+      const middle = Math.floor((start + end) / 2);
+      if (rows[middle].at < completion.at) start = middle + 1;
+      else end = middle;
+    }
+    const latest = rows[start - 1];
+    if (!latest?.gateway || at - Date.parse(latest.at) > 10_000) return null;
+    let observations = 1;
+    for (let i = start - 2; i >= 0 && at - Date.parse(rows[i].at) <= 30_000; i--) {
+      const event = rows[i];
+      if (event.type === 'navigation-session') break;
+      if (event.gateway !== latest.gateway) return null;
+      if (event.at !== latest.at) observations++;
+    }
+    return observations > 1 ? latest.gateway : null;
+  };
 }
 
 export function navigationSnapshot(records) {

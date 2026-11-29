@@ -25,25 +25,34 @@ export function locationIndex(data) {
     byId.get(key).push(p);
   }
   let indexed = 0;
-  function addFrame(p,parent,lagrange=false){
+  function addFrame(p,parent,basis){
     const position=p.position.map((v,i)=>v-parent.position[i]);
     const length=Math.hypot(...position);
-    if(length<=POSITION_EPSILON_METERS || lagrange&&length>100_000_000)return;
+    if(length<=POSITION_EPSILON_METERS || basis&&length>100_000_000)return;
     const key=cell(position).join(',');
     if(!buckets.has(key))buckets.set(key,[]);
     buckets.get(key).push({id:p.id,name:p.name,system:p.system,parentId:parent.id,parentName:parent.name,position,
-      multipleInstances:p.id===null||byId.get(identity(p)).length!==1,...(lagrange?{basis:'lagrange-relative'}:{})});
+      multipleInstances:p.id===null||byId.get(identity(p)).length!==1,...(basis?{basis}:{})});
     indexed++;
   }
   // Orbital freight markers use the local Lagrange frame. The position catalogue
   // can list the same station under its star. Compare the full 3D vector at the
   // same centimetre tolerance as surface markers, including in multi-system logs.
   const frames=data.locations.filter(p=>p.id&&p.type==='Asteroid'&&/ L[1-5]$/i.test(p.name)&&byId.get(identity(p))?.length===1);
+  const pyroGatewayFrames = new Map([
+    ['Nyx Gateway', 'Pyro - Nyx Jump Point'],
+    ['Stanton Gateway', 'Pyro-Stanton Jump Point'],
+  ]);
   for(const p of data.locations){
     const parents=byId.get(`${p.system}:${p.parentId}`);
     if(parents?.length===1&&['Moon','Planet'].includes(parents[0].type))addFrame(p,parents[0]);
     if(!p.id||!p.type.startsWith('Manmade'))continue;
-    for(const frame of frames)if(frame.system===p.system)addFrame(p,frame,true);
+    for(const frame of frames)if(frame.system===p.system)addFrame(p,frame,'lagrange-relative');
+    const gatewayFrame = p.system === 'pyro' && pyroGatewayFrames.get(p.name);
+    if (gatewayFrame) {
+      const matches = data.locations.filter(f => f.system === p.system && f.type === 'Anomaly' && f.name === gatewayFrame);
+      if (matches.length === 1) addFrame(p, matches[0], 'jump-point-relative');
+    }
   }
   function match(position,{gameBuild=null}={}) {
     if (!vector(position)) return {status: 'invalid', candidates: []};

@@ -107,3 +107,47 @@ test('counted pickup text can provide the origin before a localised delivery cou
  const [card]=inboxCards(e.snapshot(),places).cards;
  assert.deepEqual(card.rows.map(r=>[r.pickupId,r.dropoffId,r.scu]),[['2','1',9]]);
 });
+
+test('a known pickup and delivery do not hide a second unresolved pickup', () => {
+ const evidence = new LogEvidence();
+ const id = 'bb000000-0000-4000-8000-000000000001';
+ notices(evidence, id, '', 'Contract Accepted: Unknown freight contract');
+ for (const [role, slot] of [['pickup', 0], ['pickup', 1], ['dropoff', 2]]) {
+  evidence.ingest(stamp + `<CObjectiveMarkerComponent::AddToPlayerDataBank> Marker[9] - Added to DataBank of Player: Pilot[123] - ZonePos: x: ${slot + 1}, y: 1, z: 1, missionId[${id}], objectiveId[${role}_${objective}_${slot}]`);
+ }
+ const index = {match: ([position]) => position === 2
+  ? {status: 'unmatched', candidates: []}
+  : {status: 'coordinate-match', candidates: [places[position - 1]]}};
+ assert.equal(inboxCards(evidence.snapshot(), places, index).cards[0].observedStops, undefined);
+ notices(evidence, id, 'pickup_' + objective + '_1', 'New Objective: Collect Hydrogen from Port Bravo');
+ assert.deepEqual(inboxCards(evidence.snapshot(), places, index).cards[0].observedStops, {pickup: ['1', '2'], dropoff: ['3']});
+});
+
+test('a gateway pickup is resolved by its own completion and recent inventory in the same log', async () => {
+ const {locationIndex} = await import('../integration/log/locations.mjs');
+ const {default: data} = await import('../data/log-location-index.json', {with: {type: 'json'}});
+ const index = locationIndex(data);
+ const point = name => data.locations.find(p => p.system === 'pyro' && p.name === name);
+ const offset = (name, parent) => point(name).position.map((v, i) => v - point(parent).position[i]);
+ const gateway = offset('Stanton Gateway', 'Pyro-Stanton Jump Point');
+ assert.deepEqual(index.match(gateway).candidates.map(p => p.name).sort(), ['Nyx Gateway', 'Stanton Gateway']);
+ const id = 'bb000000-0000-4000-8000-000000000001';
+ const definition = 'bb000000-0000-4000-8000-000000000002';
+ const pickup = 'pickup_' + objective + '_0';
+ const evidence = new LogEvidence();
+ notices(evidence, id, '', 'Contract Accepted: Unknown freight contract');
+ for (const [goal, pos] of [[pickup, gateway], ['dropoff_' + objective + '_0', offset('Ruin Station', 'Terminus')]]) {
+  evidence.ingest(stamp + `<CLocalMissionPhaseMarker::CreateMarker> missionId [${id}], contract [Other_CargoHauling_Direct], contractDefinitionId[${definition}], objectiveId [${goal}], zoneHostId [12], position [x: ${pos[0]}, y: ${pos[1]}, z: ${pos[2]}]`, {file: 'current.log'});
+ }
+ const receipt = () => inboxCards(evidence.snapshot(), [point('Ruin Station'), point('Stanton Gateway')], index).cards[0];
+ const inventory = (seconds, file) => evidence.ingest(`<2026-11-19T12:00:${seconds}.000Z> [Notice] <RequestLocationInventory> Player[Pilot] requested inventory for Location[RR_JP_PyroStanton]`, {file});
+ inventory('15', 'other.log');
+ inventory('25', 'current.log');
+ assert.equal(receipt().observedStops, undefined);
+ evidence.ingest(`<2026-11-19T12:00:32.000Z> [Notice] <ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id ${id} - objective_id ${pickup} - state MISSION_OBJECTIVE_STATE_COMPLETED - created 0 - flags=ShowInLog|`, {file: 'current.log'});
+ assert.equal(receipt().observedStops, undefined);
+ inventory('15', 'current.log');
+ assert.deepEqual(receipt().observedStops, {pickup: [point('Stanton Gateway').id], dropoff: [point('Ruin Station').id]});
+ evidence.ingest('<2026-11-19T12:00:28.000Z> [Notice] <RequestLocationInventory> Player[Pilot] requested inventory for Location[RR_JP_PyroNyx]', {file: 'current.log'});
+ assert.equal(receipt().observedStops, undefined);
+});

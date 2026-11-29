@@ -14,7 +14,17 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
  const byName=objectivePlaceLookup(places);
  for(const c of all){
   if(!idPattern.test(c.missionId||'')||unique.has(c.missionId)||!(c.acceptanceObservations?.some(e=>e.actor!=='other')||c.participation?.selfJoinObserved))continue;
-  const markerPlaces=[...(c.markerObservations||[]),...(c.routeMarkerObservations||[])].map(m=>({role:m.role,objectiveId:m.objectiveId,...index?.match(m.position,{gameBuild:c.gameBuild})})).filter(m=>m.status==='coordinate-match'&&m.candidates.length===1).map(m=>({role:m.role,objectiveId:m.objectiveId,point:m.candidates[0]}));
+  const observedMarkers = [...(c.markerObservations || []), ...(c.routeMarkerObservations || [])];
+  const markerPlaces = observedMarkers.flatMap(marker => {
+   const match = index?.match(marker.position, {gameBuild: c.gameBuild});
+   const candidates = match?.candidates || [];
+   const {role, objectiveId} = marker;
+   if (match?.status === 'coordinate-match' && candidates.length === 1) return [{role, objectiveId, point: candidates[0]}];
+   if (role !== 'pickup' || candidates.length < 2 || candidates.some(p => p.basis !== 'jump-point-relative' || p.multipleInstances)) return [];
+   const corroborated = new Set((c.gatewayPickups || []).filter(p => p.objectiveId === objectiveId).map(p => p.name));
+   const matching = candidates.filter(p => corroborated.has(p.name));
+   return corroborated.size === 1 && matching.length === 1 ? [{role, objectiveId, point: matching[0]}] : [];
+  });
   const markers=markerPlaces.map(m=>({role:m.role,objectiveId:m.objectiveId,pointId:placeId(m.point)}));
   const namedGoals=cargoGoals([...(c.objectiveNotices||[]),...(c.quantityObservations||[]).filter(q=>q.unit==='SCU'&&q.objectiveId?.startsWith('pickup_'))]);
   const pickupIds=[...new Set(markerPlaces.filter(m=>m.role==='pickup').map(m=>placeId(m.point)).filter(Boolean))];
@@ -92,7 +102,11 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   }
   const pickup=[...routeStops.pickup].sort(),dropoff=[...routeStops.dropoff].sort();
   const ambiguous=[...byObjective.values()].some(ids=>ids.size>1);
-  const observedStops=!ambiguous&&pickup.length&&dropoff.length&&
+  // A list of known stops is usable only once every observed freight objective
+  // has a location. An unmatched marker otherwise silently removes a real stop.
+  const hasUnlocatedObjective = observedMarkers.some(m =>
+   (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId));
+  const observedStops=!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
    new Set([...pickup,...dropoff]).size>1&&
    (!rows.length||rows.some(r=>!r.pickupId||!r.dropoffId))?{pickup,dropoff}:null;
   rows=rows.map(({_objectiveId,...row})=>row);

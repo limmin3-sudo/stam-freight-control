@@ -1,5 +1,5 @@
 import {contractProgress,rewardObservations} from './progress.mjs';
-import {isNavigationEvent,navigationSnapshot} from './navigation.mjs';
+import {gatewayPickupLocator,isNavigationEvent,navigationSnapshot} from './navigation.mjs';
 import { parseLogLine } from './parser.mjs';
 import { identityScope, identityResolver, participation } from './participation.mjs';
 import { buildResolver } from './builds.mjs';
@@ -64,6 +64,7 @@ export class LogEvidence {
   snapshot() {
     const identity = identityResolver(this.identities);
     const resolveBuild = buildResolver(this.builds);
+    const gatewayFor = gatewayPickupLocator(this.navigation);
     const publicEvent = event => {
       const { playerId, ...safe } = event;
       return { ...safe, ...((playerId !== undefined || event.type === 'accepted') ? { actor: identity.actor(event) } : event.type==='terminal-notice-observed'?{actor:'local-hud'}:{}) };
@@ -108,6 +109,18 @@ export class LogEvidence {
         manifest: null,
         planning: { allowed: false, reasons: [...conflicts, 'complete-manifest-unverified', 'cargo-allocation-unverified', 'box-composition-unverified'] },
       };
+      if (accepted.length && status !== 'conflict' && !membership.shared) {
+        const completed = new Set();
+        const gatewayPickups = [];
+        for (const observation of entry.objectiveStateObservations) {
+          const {objectiveId, state} = observation;
+          if (!objectiveId.startsWith('pickup_') || state !== 'MISSION_OBJECTIVE_STATE_COMPLETED' || completed.has(objectiveId)) continue;
+          completed.add(objectiveId);
+          const name = gatewayFor(observation);
+          if (name) gatewayPickups.push({objectiveId, name});
+        }
+        if (gatewayPickups.length) entry.gatewayPickups = gatewayPickups;
+      }
       entry.progress=contractProgress(entry);
       if(entry.progress.outcome==='conflict'&&!entry.conflicts.length){entry.conflicts.push('terminal-state-conflict');entry.status='conflict';entry.planning.reasons.push('terminal-state-conflict');}
       if (!markers.some(e => e.hauling)) {
