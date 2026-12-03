@@ -1,5 +1,7 @@
 # 음성 검토본
 
+아래는 일괄 제작 전 시안과 견적이다. 완성된 중개인·수석 무역관 전용 보이스 ID는 [배역 파일](../recordings/roles.json), 최종 영상 대사와 타임코드는 [영상 대본](../film-lines.tsv)에서 확인할 수 있다.
+
 전체 생성 전 검토할 자료입니다. [ElevenLabs 샘플 받기](https://github.com/limmin3-sudo/stam-freight-control/actions/runs/47068952168/artifacts/15701656308) (GitHub 로그인 필요)
 
 - 01-guide-en.mp3 — 가이드의 기존 영어 인사.

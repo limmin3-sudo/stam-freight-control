@@ -244,6 +244,16 @@ internal sealed partial class CompanionOverlay {
             using(var reopened=new CompanionOverlay(c=>commands.Add(c),true,directory)){
                 Require(reopened.Narrator=="off","explicit-mute-survives-restart");Require(reopened.Size==savedSize,"persist-window-size");Require(reopened.keyOverlay==(int)Keys.K&&reopened.keyPrices==(int)Keys.J&&reopened.keyWork==(int)Keys.L&&reopened.keyTalk==(int)Keys.F8,"persist-shortcuts");Require(reopened.registered.Count==4,"reopen-releases-hotkeys");reopened.Show();reopened.UpdateDisplay(new Dictionary<string,object>{{"mode","fleet"},{"title","STAM / Synthetic operation"},{"lines",new[]{"My cargo: 8 SCU","Destination: Orison","Confirm transactions on the web"}}});Pump(150);CaptureEvidence(reopened,Path.Combine(Path.GetDirectoryName(evidence),"overlay-en-windows.png"));checks.Add("Restart restores configured shortcuts and releases previous registrations; Korean and English captures saved");
             }
+            foreach(string locale in new[]{"ko","mix","en"}){
+                bool en=locale=="en", mixed=locale=="mix";
+                using(var localized=new CompanionOverlay(c=>{},en,Path.Combine(directory,"voice-"+locale)){MixedNames=mixed}){
+                    string clip=localized.PartnerRecording(en?"Haul complete.":"운송이 끝났습니다.");
+                    Require(clip!=null&&WaveMilliseconds(File.ReadAllBytes(clip))>0,"packaged-recording-"+locale);
+                    string original=en||mixed?"오리슨에서 티타늄 8 SCU":"Orison에서 Titanium 8 SCU";
+                    string expected=en||mixed?"Orison에서 Titanium 8 SCU":"오리슨에서 티타늄 8 SCU";
+                    Require(localized.SpokenGameNames(original)==expected,"spoken-place-and-item-"+locale);
+                }
+            }
             Require(VoiceCommand("STAM prices",.9f)=="show-prices"&&VoiceCommand("스탐 내 작업",.9f)=="show-my-work","voice-route");Require(VoiceCommand("STAM prices",.7f)==null&&VoiceCommand("confirm trade",1f)==null&&VoiceCommand("send game key",1f)==null,"voice-whitelist");
             Require(FlightCommand("적재 완료",.9f,"a","a","pickup")=="complete-flight:a"&&FlightCommand("delivery complete",.9f,"a","a","delivery")=="complete-flight:a","native-flight-complete");
             Require(FlightCommand("다음 단계",.9f,"a","b","pickup")==null&&FlightCommand("배송 완료",.9f,"a","a","pickup")==null&&FlightCommand("적재 완료",.6f,"a","a","pickup")==null,"reject-stale-mismatch-confidence");
