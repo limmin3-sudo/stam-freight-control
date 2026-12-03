@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import faulthandler
 import threading
 import wave
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -34,6 +35,11 @@ class SpeechServer(HTTPServer):
 
 class SpeechRequest(BaseHTTPRequestHandler):
     timeout = 8
+
+    def log_message(self, fmt, *args):
+        # The desktop launcher can start without a console or stderr.
+        if sys.stderr is not None:
+            super().log_message(fmt, *args)
 
     def allowed(self):
         return (self.headers.get("Host") in ("127.0.0.1:7788", "localhost:7788") and
@@ -89,11 +95,13 @@ class SpeechRequest(BaseHTTPRequestHandler):
 
 def stop_with_navigator():
     # A normal quit writes to the pipe. An abrupt exit closes it.
-    sys.stdin.buffer.readline()
+    os.read(0, 1)
     os._exit(0)
 
 
 if __name__ == "__main__":
+    if os.environ.get("STAM_VOICE_TEST_TRACE") and sys.stderr is not None:
+        faulthandler.dump_traceback_later(20, repeat=True)
     threading.Thread(target=stop_with_navigator, daemon=True).start()
     with SpeechServer(("127.0.0.1", 7788), SpeechRequest) as server:
         server.serve_forever()

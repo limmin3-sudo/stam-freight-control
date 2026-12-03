@@ -37,6 +37,8 @@ $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Componen
 $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
 if (!$crt) { throw 'Visual C++ redistributable for the bundled voice engine was not found' }
 Copy-Item "$($crt.FullName)/*.dll" (Join-Path $speechDir 'runtime') -Force
+python desktop/voice-engine/check.py $speechDir
+if ($LASTEXITCODE) { throw 'Bundled voice playback check failed' }
 $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 # System.Speech is a desktop reference assembly, not in csc.exe's framework folder.
 $speechReference = Join-Path ${env:ProgramFiles(x86)} 'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8/System.Speech.dll'

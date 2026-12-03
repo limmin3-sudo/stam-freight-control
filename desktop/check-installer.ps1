@@ -50,6 +50,7 @@ public static class STAMWindowQA {
     $first=$null;$second=$null;$watchers=@();$priorQA=$env:STAM_WINDOW_QA
     try {
         $env:STAM_WINDOW_QA='1'
+        $env:STAM_VOICE_TEST_TRACE='1'
         $first=Start-Process -FilePath $exe -PassThru -RedirectStandardError (Join-Path $Work 'entry-check.txt')
         $deadline=(Get-Date).AddSeconds(15)
         do { Start-Sleep -Milliseconds 100; $first.Refresh() } while ($first.MainWindowHandle -eq 0 -and !$first.HasExited -and (Get-Date) -lt $deadline)
@@ -95,6 +96,7 @@ public static class STAMWindowQA {
         if ($after.Count -ne 1 -or $after[0].ProcessId -ne $watchers[0].ProcessId) { throw 'Icon launch restarted or duplicated log watcher' }
     } finally {
         $env:STAM_WINDOW_QA=$priorQA
+        Remove-Item Env:STAM_VOICE_TEST_TRACE -ErrorAction SilentlyContinue
         foreach ($process in @($second,$first)) { if ($process -and !$process.HasExited) { Stop-Process -Id $process.Id -Force; $process.WaitForExit() } }
         if (Test-Path (Join-Path $Work 'entry-check.txt')) { Get-Content (Join-Path $Work 'entry-check.txt') | Write-Host }
         foreach ($watcher in $watchers) { $process=Get-Process -Id $watcher.ProcessId -ErrorAction SilentlyContinue; if ($process -and !$process.WaitForExit(5000)) { Stop-Process -Id $process.Id -Force; throw 'Watcher did not stop when the parent exited' } }
