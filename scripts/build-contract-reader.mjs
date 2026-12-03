@@ -1,4 +1,5 @@
 // Build the companion's small local capture window, independent of the public site.
+import '../apps/control-room/prepare-locations.mjs';
 import {createRequire} from 'node:module';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import path from 'node:path';
