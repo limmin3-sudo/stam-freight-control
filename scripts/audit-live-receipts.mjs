@@ -135,6 +135,19 @@ function publicDefinitions(data){
 }
 export function writeReport(out,data){
   const {definitions,receipts}=data;
+  const qa=[tsv(['definition_id','checkpoint','receipts','routes_planned','complete_manifests','blocked_missing_pickup','blocked_missing_delivery'])];
+  const byDefinition=Map.groupBy(receipts,receipt=>receipt.definition);
+  for(const definition of [...byDefinition.keys()].sort()){
+    for(const phase of ['accepted','lastActive']){
+      const observations=byDefinition.get(definition).map(receipt=>receipt[phase]);
+      const planned=observations.filter(observation=>observation.status==='planned');
+      const complete=planned.filter(({rows})=>rows.length&&rows.every(({values})=>values.every(value=>value!=null)));
+      const blocked=observations.filter(observation=>observation.status==='needsStops');
+      const missingAt=index=>blocked.filter(({rows})=>rows.some(({values})=>values[index]==null)).length;
+      qa.push(tsv([definition,phase,observations.length,planned.length,complete.length,missingAt(0),missingAt(1)]));
+    }
+  }
+  fs.writeFileSync(path.join(out,'qa-by-definition.tsv'),qa.join('\n')+'\n');
   const columns=['definition_id','broker_record_id','contract','giver_reference','display_type','section','release_flags','generator','template','order_count','source_evidence_receipts'];
   const samples=new Map();for(const r of receipts){if(!samples.has(r.definition))samples.set(r.definition,[]);samples.get(r.definition).push(r.sample);}
   fs.writeFileSync(path.join(out,'definitions.tsv'),'\ufeff'+[tsv(columns),...definitions.map(d=>tsv([d.id,d.brokerId,d.name,d.company,d.type,d.section,d.flags.join(',')||'clear',d.generator,d.template,d.orders.length,(samples.get(d.id)||[]).join(' ')]))].join('\n')+'\n');

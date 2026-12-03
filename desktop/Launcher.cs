@@ -370,17 +370,6 @@ internal sealed class BridgeWindow : Form {
         complete.Visible=live&&overlay.HasStep;complete.Enabled=live&&overlay.CanComplete;complete.Text=live?overlay.StepLabel:"";
         SelectShipArt(live?overlay.DeckValue("shipArt"):"");
     }
-    string PlayerPosition(Dictionary<string,object> data){
-        object packet,raw;
-        if(data==null||!data.TryGetValue("position",out packet))return "";
-        var position=packet as Dictionary<string,object>;
-        if(position==null)return "";
-        var place=position.TryGetValue("place",out raw)?raw as Dictionary<string,object>:null;
-        if(place==null)return "";
-        DateTime localTime;
-        if(!DateTime.TryParse(Convert.ToString(place["at"]),out localTime))return "";
-        return (Convert.ToString(place["kind"])=="inventory"?T("마지막 창고","Last inventory"):T("마지막 항로 출발지","Last route origin"))+" · "+Convert.ToString(place["name"])+" · "+localTime.ToLocalTime().ToString("HH:mm:ss");
-    }
     void RenderStatus(Dictionary<string,object> data){
         string name,description;
         switch(phase){
@@ -406,9 +395,7 @@ internal sealed class BridgeWindow : Form {
         if(String.IsNullOrEmpty(pairedAddress))screenArmed=false;
         homeLog.Text=T("로그 · ","Log · ")+name;
         homeShare.Text=screenArmed?T("게임 창 공유 중 · 계약 읽기","Sharing game · read contract"):T("게임 창 · 공유 설정","Game window · set up");
-        string location=PlayerPosition(data);
-        if(overlay!=null)overlay.SetPlayerPosition(location);
-        subtitle.Text=name+" · "+description+(location==""?"":" · "+location);
+        subtitle.Text=name+" · "+description;
         if(data!=null&&data.ContainsKey("bytesRead"))bytes.Text=(Convert.ToDouble(data["bytesRead"])/1048576d).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" MB";
         else if(bytes.Text=="")bytes.Text="— MB";
         if(data!=null&&data.ContainsKey("lastReadAt")&&data["lastReadAt"]!=null){DateTime stamp;if(DateTime.TryParse(Convert.ToString(data["lastReadAt"]),out stamp))updated.Text=T("최근 확인  ","Last checked  ")+stamp.ToLocalTime().ToString("HH:mm:ss");}

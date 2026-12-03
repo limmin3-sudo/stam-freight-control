@@ -4,8 +4,7 @@ import type {Job} from './mission-trial';
 import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiptCacheKey,receiveReceipts} from './receipt-cache';
 import type {ReceiptCache,ReceiptResult} from './receipt-cache';
 
-export type PlaceObservation={name:string;kind:'inventory'|'projected-origin';at:string;line:number|null;changedAt?:string};
-type Result={phase:ReceiptResult['phase']|'error';cards:Job[];fileUnavailable?:boolean;lastPlace?:PlaceObservation|null};
+type Result={phase:ReceiptResult['phase']|'error';cards:Job[];fileUnavailable?:boolean};
 function restore(){
  try{return {cache:decodeReceiptCache(sessionStorage.getItem(receiptCacheKey)),failed:false};}
  catch{return {cache:null,failed:true};}
@@ -16,7 +15,6 @@ export function useLogReceipts(){
  const [storageError,setStorageError]=useState(initial.failed?'restore':'');
  const [phase,setPhase]=useState<Result['phase']|'idle'|'reading'>(cache?.phase||'idle');
  const [fileUnavailable,setFileUnavailable]=useState(false);
- const [lastPlace,setLastPlace]=useState<PlaceObservation|null>(null);
  const [cached,setCached]=useState(!!cache);
  const worker=useRef<Worker|null>(null),watch=useRef<ReturnType<typeof setInterval>|undefined>(undefined);
  const generation=useRef(0),readingLive=useRef(false);
@@ -51,7 +49,6 @@ export function useLogReceipts(){
   };
  }
  function stopWatching(){
-  setLastPlace(null);
   generation.current++;companion.current?.disconnect();companion.current=null;setConnection('off');setSource(null);clearInterval(watch.current);watch.current=undefined;
   worker.current?.terminate();worker.current=null;readingLive.current=false;setWatching(false);
   setPhase(prior=>prior==='reading'?(current.current?.phase||'idle'):prior);
@@ -74,8 +71,7 @@ export function useLogReceipts(){
      queued={snapshot,revision:snapshotRevision};flush();
     }catch{busy=false;failed();}
    },
-   onStatus(status){if(!active())return;
-    servicePhase=status.phase;revision=status.revision||0;flush();setConnection(status.phase);setWatching(status.phase==='watching'||status.phase==='catching-up');if(status.phase==='offline'||status.phase==='waiting-file')setCached(!!current.current);else if(status.phase==='watching'&&revision>0&&hasReceived)setCached(false);},
+   onStatus(status){if(!active())return;servicePhase=status.phase;revision=status.revision||0;flush();setConnection(status.phase);setWatching(status.phase==='watching'||status.phase==='catching-up');if(status.phase==='offline'||status.phase==='waiting-file')setCached(!!current.current);else if(status.phase==='watching'&&revision>0&&hasReceived)setCached(false);},
    onError(){if(active()){setConnection('error');setWatching(false);setCached(!!current.current);}},
    onDisconnect(){},
   });
@@ -83,7 +79,6 @@ export function useLogReceipts(){
  }
  function failed(unavailable=false){setFileUnavailable(unavailable);setPhase('error');setCached(!!current.current);}
  function accept(value:Result){
-  setLastPlace(value.phase==='loaded'?value.lastPlace??null:null);
   if(value.phase==='error'){failed(value.fileUnavailable);return false;}
   try{const next=receiveReceipts({phase:value.phase,cards:value.cards},current.current);persist(next);setPhase(value.phase);setCached(false);return true;}
   catch{failed();return false;}
@@ -123,5 +118,5 @@ export function useLogReceipts(){
   }catch(error){if(serial===generation.current&&(error as Error).name!=='AbortError'){stopWatching();failed();}}
  }
  const cards=useMemo(()=>effectiveReceipts(cache),[cache]);
- return {phase,fileUnavailable,lastPlace,rawCards:cache?.cards||[],cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion};
+ return {phase,fileUnavailable,rawCards:cache?.cards||[],cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion};
 }

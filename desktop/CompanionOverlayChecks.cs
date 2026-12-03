@@ -116,11 +116,6 @@ internal sealed partial class CompanionOverlay {
                 var flight=new Dictionary<string,object>{{"mode","flight"},{"title","Freight"},{"step","delivery"},{"stepId","first"},{"lines",new[]{"Unload"}},
                     {"navigation",new Dictionary<string,object>{{"destination","Chawla Beach"},{"ship","Golem OX"},{"shipArt","drake-golem-ox.jpg"},{"finished",false},{"extra",0},{"route",new[]{"Chawla Beach","Gaslight"}},{"cargo",new[]{new Dictionary<string,object>{{"item","Waste"},{"action","delivery"},{"scu",22}}}}}}};
                 overlay.UpdateDisplay(flight);Require(overlay.Destination=="Chawla Beach"&&overlay.CargoRows()[0].Contains("22 SCU")&&overlay.CanComplete,"live-navigation");
-                int beforePosition=commands.Count;
-                overlay.SetPlayerPosition("마지막 창고 · Gaslight · 17:33:51");
-                overlay.UpdateDisplay(flight);
-                Require(overlay.positionLabel.Text.Contains("Gaslight")&&overlay.Destination=="Chawla Beach"&&commands.Count==beforePosition,"independent-player-position");
-                checks.Add("Position updates preserve the next stop and do not confirm a cargo action");
                 overlay.CompleteCurrent();overlay.CompleteCurrent();Require(commands.Count==1&&commands[0]=="complete-flight:first","shared-button-bound-to-step");
                 flight["stepId"]="second";flight["step"]="pickup";overlay.UpdateDisplay(flight);Require(overlay.CanComplete&&overlay.StepLabel=="적재 완료","advance-on-web-ack");
                 overlay.UpdateDisplay(null);Require(!overlay.CanComplete&&overlay.Destination=="","disconnect-clears-navigation");commands.Clear();

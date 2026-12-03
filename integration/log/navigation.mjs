@@ -12,18 +12,6 @@ const PYRO_GATEWAY_INVENTORIES = Object.freeze({
   RR_JP_PyroNyx: 'Nyx Gateway',
 });
 const station = code => Object.hasOwn(STATIONS,code||'') ? {name:STATIONS[code],system:'stanton',source:STATION_URL,verification:'community-reference'} : null;
-// Only locations corroborated in the LIVE 13220821 client and local log.
-// Other inventory and route text may be player-defined. Do not expose it.
-const inventoryNames = new Map([
-  ['RR_P5_L2', 'Gaslight'], ['Stanton1_Lorville', 'Lorville'], ['Stanton4_NewBabbage', 'New Babbage'],
-  ['RR_JP_PyroStanton', 'Stanton Gateway'], ['RR_JP_StantonPyro', 'Pyro Gateway'],
-]);
-const routeOrigins = new Map([
-  ['허스턴', 'Hurston'], ['Hurston', 'Hurston'],
-  ['스탠턴 게이트웨이', 'Stanton Gateway'], ['Stanton Gateway', 'Stanton Gateway'],
-  ['가스라이트', 'Gaslight'], ['Gaslight', 'Gaslight'],
-  ['파이로 게이트웨이', 'Pyro Gateway'], ['Pyro Gateway', 'Pyro Gateway'],
-]);
 const validStamp = at => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at||'') && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at;
 export const isNavigationEvent = e => e.type.startsWith('navigation-');
 
@@ -32,28 +20,18 @@ export function parseNavigationLine(line, source) {
   const arrived=line.includes('<Quantum Drive Arrived - Arrived at Final Destination>');
   const release=line.includes('<Vehicle Control Flow>') && line.includes('ClearDriver: Local client node');
   const inventory=line.includes('<RequestLocationInventory>');
-  const inventoryChange=line.includes('<Update Inventory Location>');
-  const route=line.includes('<Calculate Route>') && line.includes('[ItemNavigation][CL]');
   const session=line.includes("@session:");
-  if(!selected&&!arrived&&!release&&!inventory&&!inventoryChange&&!session&&!route)return null;
+  if(!selected&&!arrived&&!release&&!inventory&&!session)return null;
   const at=line.match(/^<([^>]+)>/)?.[1],fail=()=>({diagnostic:'unrecognized-navigation-format'});
   if(!validStamp(at))return fail();
   const emit=(type,fields={})=>({event:{type:'navigation-'+type,at,source:{...source},...fields}});
   if(session)return /\[Trace\] @session:\s+'[^'\r\n]+'\s*$/.test(line)?emit('session'):fail();
-  if(inventoryChange){
-    const change=line.match(/is changing location\. Landing \[\d+\] -> \[\d+\]\. Location \[(\d+)\] -> \[(\d+)\]\. Pending \[0\]/);
-    return change&&change[1]!=='0'&&change[1]!==change[2]?emit('inventory-change'):{};
-  }
-  if(route){
-    const match=line.match(/\|CSCItemNavigation::CalculateRoute\|Projected Start Location is ([^|\r\n]{1,150}) for route to destination /);
-    return match ? emit('route-origin', {placeName:routeOrigins.get(match[1]) ?? null}) : fail();
-  }
   if(inventory){
     // The name in Player[...] is deliberately discarded, not matched as a numeric GEID.
     const m=line.match(/<RequestLocationInventory> Player\[[^\]\r\n]+\] requested inventory for Location\[([A-Za-z0-9_]{1,150})\]/);
     if (!m) return fail();
     const gateway = Object.hasOwn(PYRO_GATEWAY_INVENTORIES, m[1]) ? PYRO_GATEWAY_INVENTORIES[m[1]] : null;
-    return emit('inventory', {location: station(m[1]), placeName:inventoryNames.get(m[1]) ?? gateway ?? station(m[1])?.name ?? null, ...(gateway ? {gateway} : {})});
+    return emit('inventory', {location: station(m[1]), ...(gateway ? {gateway} : {})});
   }
   if(release){
     const m=line.match(/releasing control token for '([A-Za-z][A-Za-z0-9_]{1,150})_(\d{1,20})' \[(\d{1,20})\]/);
@@ -119,11 +97,11 @@ export function navigationSnapshot(records) {
     rows.sort((a,b)=>a.at.localeCompare(b.at)||(a.source?.line||0)-(b.source?.line||0));
     const targetsByTime=new Map();
     for(const row of rows)if(row.type==='navigation-target'){if(!targetsByTime.has(row.at))targetsByTime.set(row.at,new Set());targetsByTime.get(row.at).add(row.vehicleClass+':'+row.entityId);}
-    let ship=null,target=null,inventory=null,sessionAt=null,ambiguous=false,lastPlace=null;
+    let ship=null,target=null,inventory=null,sessionAt=null,ambiguous=false;
     for(let i=0;i<rows.length;i++){
       const e=rows[i];
       if(e.type==='navigation-session'||e.type==='local-character-observed'||e.type==='game-build-observed'){
-        ship=target=inventory=lastPlace=null;ambiguous=false;sessionAt=e.at;continue;
+        ship=target=inventory=null;ambiguous=false;sessionAt=e.at;continue;
       }
       if(e.type==='navigation-target'){
         // Ambiguous simultaneous different vehicles cannot choose an arbitrary winner.
@@ -134,19 +112,13 @@ export function navigationSnapshot(records) {
       }else if(e.type==='navigation-arrived'){
         if(target?.entityId===e.entityId&&target.vehicleClass===e.vehicleClass){target={...target,phase:'arrived',arrivalAt:e.at};}
       }else if(e.type==='navigation-inventory')inventory=e;
-      if(e.type==='navigation-inventory'||e.type==='navigation-route-origin'){
-        lastPlace=e.placeName ? {name:e.placeName,kind:e.type==='navigation-inventory'?'inventory':'projected-origin',
-          at:e.at,line:e.source?.line??null} : null;
-      }else if(e.type==='navigation-inventory-change'&&lastPlace){
-        lastPlace={...lastPlace,changedAt:e.at};
-      }
     }
     const last=rows.at(-1),ref=ship&&Object.hasOwn(SHIP_REFERENCES,ship.vehicleClass)?SHIP_REFERENCES[ship.vehicleClass]:null;
     scopes.push({input:last.source?.input??null,generation:last.source?.generation??0,sessionAt,lastObservedAt:last.at,
       ship:ship?{...(ref||{id:null,name:null,source:null}),at:ship.at,verification:'local-navigation-candidate'}:null,
       target:target?{location:target.destination,at:target.at,phase:target.phase,arrivalAt:target.arrivalAt??null}:null,
       inventory:inventory?{location:inventory.location,at:inventory.at,verification:'inventory-request-only',actor:'unverified'}:null,
-      lastPlace,ambiguous,currentPositionVerified:false});
+      ambiguous,currentPositionVerified:false});
   }
   return {scopes,currentPositionVerified:false};
 }

@@ -28,7 +28,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   const evidence = new LogEvidence({locations});
   let timer, busy = false, stopped = false, paused = false, fatal = false;
   let phase = 'starting', revision = 0, dirty = false, lastReadAt = null, lastChangeAt = null, lastError = null;
-  let contractCount=0,lastSnapshotReadAt=null,lastLogPlace=null;
+  let contractCount=0,lastSnapshotReadAt=null;
   let published = JSON.stringify({ revision, snapshot: evidence.snapshot() });
   const reader = new ReadOnlyLog(file, {
     onLine: (line, n) => {
@@ -37,7 +37,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
       dirty ||= parsed || evidence.events.size !== before;
     },
     onInvalid: code => { evidence.note(code); dirty = true; },
-    onReset: () => { lastLogPlace=null;evidence.note('log-generation-changed'); dirty = true; },
+    onReset: () => { evidence.note('log-generation-changed'); dirty = true; },
   });
   // Include unsupported-format diagnostics even when a line emits no event.
   const originalNote = evidence.note.bind(evidence);
@@ -58,9 +58,6 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
       if (progress.backlog) next = 0; // Yield between bounded chunks, not one blocking full-file read.
       if (!progress.backlog && dirty) {
         const snapshot=evidence.snapshot();
-        snapshot.navigation.activeGeneration=reader.generation;
-        const scope=snapshot.navigation.scopes.find(s=>s.input==='live-log'&&s.generation===reader.generation);
-        lastLogPlace=snapshot.identity?.mixedPlayers?null:scope?.lastPlace??null;
         const candidate = JSON.stringify({ revision: revision + 1, snapshot });
         if (Buffer.byteLength(candidate) > 8 * 1024 * 1024) throw new Error('snapshot-limit');
         published = candidate;contractCount=snapshot.contracts.length;
@@ -82,7 +79,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   }
   function status() {
     return { protocol: 1, capabilities:{display:2,commands:1,flightVoice:1,copilot:1,navigator:1,tradeActions:1,tradeStart:1,inbox:1}, webUpdate:webUpdateStatus?.() || null, phase: paused && !fatal ? 'paused' : phase, revision, lastReadAt, lastChangeAt,
-      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError,generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
+      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError, generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
       gameIntegrationVerified: false, planningAllowed: false };
   }
   let origin;
@@ -195,7 +192,6 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   schedule(0);
   return {
     origin, url: origin + '/index.html#token=' + token, token, status, companion, assist, screenReply:screens.reply, screenPreview:()=>screens.preview(),
-    nativePosition:()=>({place:lastLogPlace}),
     async close() {
       stopped = true;
       clearTimeout(timer);
