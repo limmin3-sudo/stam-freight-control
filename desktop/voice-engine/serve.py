@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import time
 from pathlib import Path
 import sys
 import faulthandler
@@ -95,13 +96,29 @@ class SpeechRequest(BaseHTTPRequestHandler):
 
 def stop_with_navigator():
     # A normal quit writes to the pipe. An abrupt exit closes it.
-    os.read(0, 1)
+    if os.name == "nt":
+        # A blocking CRT read on stdin holds its descriptor lock. Native libraries
+        # loaded on the first request can need that lock during DLL initialization.
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+        peek = ctypes.WinDLL("kernel32", use_last_error=True).PeekNamedPipe
+        peek.argtypes = [wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD,
+                         wintypes.LPVOID, ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+        peek.restype = wintypes.BOOL
+        handle = msvcrt.get_osfhandle(0)
+        available = wintypes.DWORD()
+        while peek(handle, None, 0, None, ctypes.byref(available), None) and not available.value:
+            time.sleep(0.2)
+    else:
+        os.read(0, 1)
     os._exit(0)
 
 
 if __name__ == "__main__":
     if os.environ.get("STAM_VOICE_TEST_TRACE") and sys.stderr is not None:
         faulthandler.dump_traceback_later(20, repeat=True)
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
     threading.Thread(target=stop_with_navigator, daemon=True).start()
     with SpeechServer(("127.0.0.1", 7788), SpeechRequest) as server:
         server.serve_forever()
