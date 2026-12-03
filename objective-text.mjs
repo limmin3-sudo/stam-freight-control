@@ -6,7 +6,7 @@ import {lexGood} from './data/ai-korean-lexicon.mjs';
 const goods=new Map();
 function add(index,label,value){const key=norm(label);if(!key)return;if(!index.has(key))index.set(key,new Set());index.get(key).add(value);}
 for(const [en,ko] of Object.entries(AI.goods))for(const name of [en,ko,lexGood(en)])add(goods,name,en);
-for(const [en,ko] of Object.entries(patch.goods))for(const name of [en,ko])add(goods,name,en);
+for(const [en,ko] of Object.entries(patch.goods))for(const name of [en,ko,...(patch.previousGoods?.[en]||[])])add(goods,name,en);
 const unique=set=>set?.size===1?[...set][0]:null;
 export function canonicalObjectiveGood(name){return unique(goods.get(norm(name)))||name.trim();}
 

@@ -1,3 +1,4 @@
+import {shipLabel} from './ship-catalogue';
 import {useEffect,useRef,useState,type MouseEvent} from 'react';
 import type {Locale} from './navigation';
 import type {useFlight} from './use-flight';
@@ -11,7 +12,7 @@ export function PilotDesk({flight,locale,onAction}:{flight:ReturnType<typeof use
  const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const en=locale==='en',t=(ko:string,english:string)=>en?english:ko;
  const {draft,plan,run}=flight.session;
- const title=plan?.ship.name||(draft.customShip?.id===draft.ship?draft.customShip.name:shipName(draft.ship));
+ const title=plan?shipLabel(plan.ship.id,plan.ship.name,locale):draft.customShip?.id===draft.ship?draft.customShip.name:shipLabel(draft.ship,shipName(draft.ship),locale);
  const selected=!!(draft.partnerSelected||plan||run);
  const partner=selected?(plan?.mode==='simple'||draft.partner==='operator'?t('브리지 오퍼레이터','Bridge operator'):t('수석 항해사','Senior navigator')):t('파트너 선택 전','Choose a partner');
  const open=hover||pinned||focused;

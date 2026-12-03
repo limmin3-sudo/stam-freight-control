@@ -1,3 +1,5 @@
+import {translateError} from '../../../i18n.mjs';
+import {shipLabel} from './ship-catalogue';
 import CompanionDisplay from './CompanionDisplay';
 import {HeldCargoReview} from './HeldCargoReview';
 import {FlightBackup} from './FlightBackup';
@@ -110,7 +112,7 @@ export function FlightOperations({flight, locale, controlMode}:{
     {controlMode && <header className="ops-panel-head"><InterfaceGlyph kind="bridge"/><h2>{t('운항 진행','Flight progress')}</h2>
       <span className="ops-status" data-active={flight.active}>{held.length&&!visit?t('선내 보류 화물','Cargo on hold'):run?.finished?(flight.session.receiptReview?.excluded.length?t('운항 경로 종료','Flight route ended'):t('운송 완료','Haul complete')):flight.active?(run?.since===null?t('타이머 일시정지','Timer paused'):t('운항 중','In flight')):plan?t('출항 준비','Ready for departure'):t('계약 대기','Awaiting contract')}</span>
       {totalSteps>0 && <ConsoleDial value={Math.min(completedSteps,totalSteps)} maximum={totalSteps} label={t('완료','Done')+' / '+totalSteps}/>}</header>}
-    {controlMode&&flight.error&&<p className="ops-notice" role="alert">{flight.error}</p>}
+    {controlMode&&flight.error&&<p className="ops-notice" role="alert">{translateError(flight.error,en,'Could not complete the flight action.')}</p>}
     {controlMode&&flight.storageError&&<p className="ops-notice" role="alert">{flight.storageError} <button onClick={flight.backup}>JSON</button></p>}
     {controlMode&&flight.busy&&<p className="ops-notice" role="status">{t('항로 계산 중…','Calculating route…')}</p>}
     {(!plan||!run)?<div className="trial-brief ops-empty"><h2>{t('계약을 선택해 주세요','Choose a contract')}</h2><a href={'#/mission?lang='+locale}>{t('미션 콘솔에서 계약 선택','Select contracts in the mission console')} →</a></div>:
@@ -160,7 +162,7 @@ export function FlightOperations({flight, locale, controlMode}:{
         <div className="ops-phase" role="group" aria-label={t('적재 표시 시점','Cargo view phase')}>
           {(['aboard','before','after'] as const).filter(phase=>phase==='aboard'||!!visit).map(phase=><button key={phase} aria-pressed={cargoPhase===phase} onClick={()=>{setCargoPhase(phase);select(null);}}>{phase==='aboard'?t('선적 기록','Recorded aboard'):phase==='before'?t('작업 전 예상','Before stop · Plan'):t('작업 후 예상','After stop · Plan')}</button>)}
         </div>
-        <p className="ops-cargo-note">{ship.name} · {cargoPhase==='aboard'?t('완료한 작업을 반영한 선적 상태입니다.','Cargo recorded by completed actions.'):t('계산된 예상 배치입니다. 운항 진행에는 반영되지 않습니다.','Planned layout only. Previewing does not advance the run.')} {(projected?.boxes||boxes).some(b=>b._reservation)&&t('예약 공간은 실제 상자·픽업 수량과 다를 수 있습니다.','Reserved space may differ from actual crates and pickup quantities.')}</p>
+        <p className="ops-cargo-note">{shipLabel(ship.id,ship.name,locale)} · {cargoPhase==='aboard'?t('완료한 작업을 반영한 선적 상태입니다.','Cargo recorded by completed actions.'):t('계산된 예상 배치입니다. 운항 진행에는 반영되지 않습니다.','Planned layout only. Previewing does not advance the run.')} {(projected?.boxes||boxes).some(b=>b._reservation)&&t('예약 공간은 실제 상자·픽업 수량과 다를 수 있습니다.','Reserved space may differ from actual crates and pickup quantities.')}</p>
       </div>
         <Suspense fallback={<p role="status">{t('적재 화면 준비 중…','Preparing cargo view…')}</p>}>
           <CargoViewport ship={ship} packing={packing} locale={locale} selected={selected} onSelect={select}/>

@@ -46,6 +46,7 @@ export function matchingCommodityCodes(query:string, items:Commodity[], variants
  return new Set(matches.map(item=>item.id));
 }
 type Kind='goods'|'places';
+const previousGoods:Record<string,string[]>=official.previousGoods;
 const dictionaries={goods:{...supplemental.goods,...official.goods},places:{...supplemental.places,...official.places}} as Record<Kind,Record<string,string>>;
 export const tradeLabel=(name:string,kind:Kind,locale:string)=>locale==='ko'?dictionaries[kind][name]||name:name;
 const normalize=(text:string)=>text.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g,"'").replace(/[\s\-_]+/g,'');
@@ -53,6 +54,6 @@ const normalize=(text:string)=>text.normalize('NFKC').toLocaleLowerCase().replac
 export function tradeMatches(query:string,goods:string[]=[],places:string[]=[]){
  const terms=query.trim().split(/[\s·]+/).filter(Boolean).map(normalize);
  if(!terms.length)return true;
- const names=[...goods.flatMap(n=>[n,dictionaries.goods[n]??'']),...places.flatMap(n=>[n,dictionaries.places[n]??''])].map(normalize).join(' ');
+ const names=[...goods.flatMap(n=>[n,dictionaries.goods[n]??'',...(previousGoods[n]??[])]),...places.flatMap(n=>[n,dictionaries.places[n]??''])].map(normalize).join(' ');
  return terms.every(term=>names.includes(term));
 }

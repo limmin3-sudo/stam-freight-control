@@ -1,3 +1,4 @@
+import {translateError} from '../../../i18n.mjs';
 import {ShipPlate} from './ShipPlate';
 import {ShipThumbnail} from './ShipThumbnail';
 import ShipSelect from './ShipSelect';
@@ -259,7 +260,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
           <fieldset key={place}><legend>{where(place)} · {t('배송 총량의 상자 규격','Containers for delivery total')} ({total} SCU)</legend>
             <BoxInputs boxes={groupBoxes[place]} onChange={boxes=>setGroupBoxes({...groupBoxes,[place]:boxes})}/>
           </fieldset>)}
-        {editingReceipt&&formError&&<p role="alert">{formError}</p>}
+        {editingReceipt&&formError&&<p role="alert">{translateError(formError,locale==='en','Could not update the contract. Check the details and try again.')}</p>}
         <div>{!cargoOnly&&!gaps&&<button type="button" onClick={()=>setForm({...form,shipments:[...form.shipments,newRow()]})}>{t('+ 운송 항목','+ Shipment')}</button>} <button type="submit" disabled={invalidRows}>{cargoOnly?t('화물 수정 저장','Save cargo changes'):gaps&&!manifestJob?t('저장하고 이번 운송에 추가','Save and select'):editingReceipt?t('보완한 카드 저장','Save card details'):t('계약 저장','Save contract')}</button>{(editingReceipt||!simple)&&routeReady(form)&&(!info(form).ready||!!gaps)&&<button type="button" onClick={()=>routeOnly(form,!!gaps&&!invalidRows)}>{gaps&&!invalidRows?t('보완하고 경로 계산','Save and plan route'):t('총 SCU 입력 없이 경로만 계속','Continue route without total SCU')}</button>} <button type="button" onClick={()=>{setForm(null);setPendingForms([]);}}>{t('취소','Cancel')}</button></div>
       </form>;
   const stepTitle=useRef<HTMLHeadingElement>(null);
@@ -362,7 +363,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         </article>;
       })}</div>}
       {!cards.length&&<div className="mission-empty"><InterfaceGlyph kind="mission"/><h3>{t('받은 계약을 이곳에 모읍니다','Your contracts arrive here')}</h3><button type="button" onClick={event=>{const intake=event.currentTarget.closest('.dispatch-contracts')?.querySelector<HTMLDetailsElement>('.dispatch-intake');if(intake){intake.open=true;intake.querySelector<HTMLElement>('summary')?.focus();}}}>{t('첫 계약 가져오기', 'Import your first contract')}</button></div>}
-      {quickError&&<p className="mission-error" role="alert">{quickError}</p>}
+      {quickError&&<p className="mission-error" role="alert">{translateError(quickError,locale==='en','Could not update the contract. Check the details and try again.')}</p>}
       {dismissFailed&&<p role="alert">{t('수신함 정리를 저장하지 못했습니다.','Could not save inbox changes.')}</p>}
       {!!inbox.length&&<details className="manifest-intake receipt-manage" onToggle={e=>{setManaging(e.currentTarget.open);setChecked([]);}}><summary>{t('수신함 정리','Manage inbox')}</summary><div className="receipt-tools"><button type="button" disabled={!selectedCards.length} onClick={()=>dismiss(selectedCards.map(j=>j.id))}>{t('선택 삭제','Delete selected')}</button><button type="button" disabled={!retained.length} onClick={()=>dismiss(retained.map(j=>j.id))}>{t('수신함 비우기','Clear inbox')}</button>{!!restorable.length&&<button type="button" onClick={()=>updateDismissed(restorable.map(j=>j.id),true)}>{t('삭제 카드 복원','Restore cards')} ({restorable.length})</button>}{!!endedCount&&<button type="button" aria-pressed={showEnded} onClick={()=>setShowEnded(!showEnded)}>{t('종료된 계약 보기','Show ended contracts')} ({endedCount})</button>}</div></details>}
     </section>

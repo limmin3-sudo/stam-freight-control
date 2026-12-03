@@ -152,7 +152,7 @@ export function ContractScreenReader(props:Props){
  const labels:Record<string,string>=en?{pickup:'pickup',destination:'destination',quantity:'quantity',cargo:'goods'}:{pickup:'픽업지',destination:'배송지',quantity:'수량',cargo:'품목'};
  return <section aria-label={en?'Game contract capture':'게임 계약 읽기'}>
   <label><input type="checkbox" checked={autoRead} disabled={running||locked} onChange={e=>setAutoRead(e.target.checked)}/>{en?'Automatically read opened accepted contracts':'열어 본 수락 계약 자동 판독'}</label>
-  <label>{en?'Game language':'게임 언어'} <select value={language} disabled={running||locked} onChange={e=>setLanguage(e.target.value==='eng'?'eng':'kor')}><option value="kor">한국어</option><option value="eng">English</option></select></label>{' '}
+  <label>{en?'Game language':'게임 언어'} <select value={language} disabled={running||locked} onChange={e=>setLanguage(e.target.value==='eng'?'eng':'kor')}><option value="kor">{en?'Korean':'한국어'}</option><option value="eng">English</option></select></label>{' '}
   <button type="button" disabled={locked||!navigator.mediaDevices?.getDisplayMedia} onClick={()=>running?controller.current?.abort():void start()}>
    {running?(en?'Stop reading':'게임 화면 읽기 중지'):(en?'Read game contracts':'게임 계약 화면 읽기')}</button>
   {armed&&<button type="button" disabled={busy||locked} onClick={()=>void trigger.current?.()}>{busy?(en?'Reading…':'읽는 중…'):(en?'Read this screen once':'현재 화면 한 번 읽기')}</button>}

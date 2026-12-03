@@ -100,7 +100,10 @@ export function SpaceExperience() {
   const [arrivalView,setArrivalView] = useState<ArrivalView|null>(null);
   const arrivalDestination = useRef<ArrivalView | null>(null);
   const ignitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(() => {
+    try { return localStorage.getItem('stam.effects.enabled') !== 'off'; }
+    catch { return true; }
+  });
   const [motion, setMotion] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [volume, setVolume] = useState(20);
   const [facilityNavigationKey,setFacilityNavigationKey]=useState(0);
@@ -111,6 +114,27 @@ export function SpaceExperience() {
   const hoveredTarget = useRef<string | null>(null);
   const destination = useRef<SpaceScreen | null>(null);
   const audio = useRef<AudioContext | null>(null);
+  const unlockAudio = useCallback(() => {
+    try {
+      audio.current ??= new AudioContext();
+      if (audio.current.state !== 'running') void audio.current.resume().catch(() => {});
+    } catch { /* The browser may not expose Web Audio. */ }
+  }, []);
+  const changeSound = (enabled:boolean) => {
+    if (enabled) unlockAudio();
+    setSound(enabled);
+    try { localStorage.setItem('stam.effects.enabled', enabled ? 'on' : 'off'); } catch {}
+  };
+  useEffect(() => {
+    if (!sound) return;
+    const activate = () => { if (audio.current?.state !== 'running') unlockAudio(); };
+    window.addEventListener('click', activate, true);
+    window.addEventListener('keydown', activate, true);
+    return () => {
+      window.removeEventListener('click', activate, true);
+      window.removeEventListener('keydown', activate, true);
+    };
+  }, [sound, unlockAudio]);
   const lastTone = useRef(0);
   const previousScreen = useRef(route.screen+(route.view??''));
   const returnTarget = useRef<string | null>(null);
@@ -374,13 +398,13 @@ export function SpaceExperience() {
           const next = { ...route, locale: event.target.value as Locale };
           const query=new URLSearchParams(location.hash.split('?')[1]);query.set('lang',next.locale);
           history.replaceState(null, '', `#/${next.screen}?${query}`);setRoute(next);window.dispatchEvent(new HashChangeEvent('hashchange'));
-        }}><option value="ko">한국어</option><option value="mix">한/영</option><option value="en">English</option></select></label>
+        }}><option value="ko">{en?'Korean':'한국어'}</option><option value="mix">{en?'Korean / English':'한/영'}</option><option value="en">English</option></select></label>
       </div>
     </header>
 
     <FlightReceiptReview flight={flight} locale={route.locale}/>
     <main className="space-main">
-      {route.guidedVisit?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading tour…':'둘러보기를 여는 중…'}</p>}><GuidedVisit fromDesk={!!route.fromDesk} en={en} motion={motion} sound={sound} volume={volume} onSound={setSound} onComplete={finishVisit}/></Suspense>:route.screen==='division'?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading freight division…':'운송사업부를 불러오고 있습니다…'}</p>}><>{route.facility?<FacilityLobby guideLesson={route.fromDesk?route.lesson:undefined} onIgnitionChange={setRoomIgniting} sound={sound} volume={volume} key={route.facility} motion={motion} navigationKey={facilityNavigationKey} facility={route.facility} locale={route.locale} room={route.lobbyRoom} tradeScope={route.tradeScope} initialShip={flight.session.draft.ship} onRoom={(room,scope)=>openDivisionFacility(route.facility,room,scope)} onExit={()=>enterDivisionFacility()}/>:<DivisionHub locale={route.locale} onFacility={enterDivisionFacility} onNavigate={(event,screen)=>enter(event,screen)}/>}</></Suspense>:choosePartner?<PartnerChoice locale={route.locale} onChoose={partner=>flight.change({...flight.session.draft,partner,partnerSelected:true,allowUpperBounds:false})}/>:consoleOpen ? <section className="persistent-console-content" aria-label={word(names[route.screen])}>
+      {route.guidedVisit?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading tour…':'둘러보기를 여는 중…'}</p>}><GuidedVisit fromDesk={!!route.fromDesk} en={en} motion={motion} sound={sound} volume={volume} onSound={changeSound} onComplete={finishVisit}/></Suspense>:route.screen==='division'?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading freight division…':'운송사업부를 불러오고 있습니다…'}</p>}><>{route.facility?<FacilityLobby guideLesson={route.fromDesk?route.lesson:undefined} onIgnitionChange={setRoomIgniting} sound={sound} volume={volume} key={route.facility} motion={motion} navigationKey={facilityNavigationKey} facility={route.facility} locale={route.locale} room={route.lobbyRoom} tradeScope={route.tradeScope} initialShip={flight.session.draft.ship} onRoom={(room,scope)=>openDivisionFacility(route.facility,room,scope)} onExit={()=>enterDivisionFacility()}/>:<DivisionHub locale={route.locale} onFacility={enterDivisionFacility} onNavigate={(event,screen)=>enter(event,screen)}/>}</></Suspense>:choosePartner?<PartnerChoice locale={route.locale} onChoose={partner=>flight.change({...flight.session.draft,partner,partnerSelected:true,allowUpperBounds:false})}/>:consoleOpen ? <section className="persistent-console-content" aria-label={word(names[route.screen])}>
         {route.screen==='map'?<MapConsole flight={flight} locale={route.locale}/>:<ControlRoom flight={flight} contractsOpen={contractsOpen||flight.active} onContractsOpen={setContractsOpen}/>}
       </section> : isOverview ? <section className="space-overview" aria-labelledby="space-title" inert={!!conversation||undefined}>
         <div className="space-artwork" data-selected={!!active && !pending} onMouseLeave={leaveTarget} style={{ '--approach-ms': `${departureMs}ms`, '--zoom': spaceConfig.approachScale, '--focus-x': `${pending?.target?.focus[0] ?? 50}%`, '--focus-y': `${pending?.target?.focus[1] ?? 50}%` } as CSSProperties}>
@@ -494,10 +518,7 @@ export function SpaceExperience() {
         <PilotDesk flight={flight} locale={route.locale} onAction={(action,event)=>{openMissionTool(action);enter(event,'mission');}}/>
         <SpaceNavigation facility={route.facility} lobbyRoom={route.lobbyRoom} onFacility={(event,facility,room)=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();setFacilityNavigationKey(key=>key+1);openDivisionFacility(facility,room);}} screen={route.screen} locale={route.locale} view={route.view} pending={!!pending&&!pending.facilityTravel} href={href} onNavigate={enterShortcut}/>
       <details className="space-settings"><summary>{en ? 'Sound & motion' : '소리·연출'}</summary><div>
-        <button aria-pressed={sound} onClick={async () => {
-          if (sound) { setSound(false); return; }
-          try { audio.current ??= new AudioContext(); await audio.current.resume(); setSound(audio.current.state === 'running'); } catch { setSound(false); }
-        }}>{en ? `Sound ${sound ? 'on' : 'off'}` : `효과음 ${sound ? '켜짐' : '꺼짐'}`}</button>
+        <button aria-pressed={sound} onClick={() => changeSound(!sound)}>{en ? `Sound ${sound ? 'on' : 'off'}` : `효과음 ${sound ? '켜짐' : '꺼짐'}`}</button>
         <label>{en ? 'Volume' : '음량'}<input aria-label={en ? 'Effect volume' : '효과음 크기'} type="range" min="0" max="50" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label>
         <button aria-pressed={motion} onClick={() => { setMotion(!motion); cancel(); }}>{en ? `Transitions ${motion ? 'on' : 'off'}` : `이동 연출 ${motion ? '켜짐' : '꺼짐'}`}</button>
       </div></details>

@@ -138,8 +138,9 @@ export default function TradeMarketBoard({data,locale,onPlan,onDetails,quickOpen
   },[automatic,visible,tickers.length]);
   const format=(n:number|null)=>n===null?'—':n.toLocaleString(en?'en-US':'ko-KR',{maximumFractionDigits:2});
   const date=new Intl.DateTimeFormat(en?'en-GB':'ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const title=(item:Commodity)=>en?(item.code||item.name):tradeLabel(item.name,'goods','ko');
-  const caption=(item:Commodity)=><>{title(item)}{en&&variants.get(item.id)&&' · '+variants.get(item.id)}{!en&&item.code&&item.code!==title(item)&&<small className="board-code"> {item.code}</small>}</>;
+  const title=(item:Commodity)=>tradeLabel(item.name,'goods',en?'en':'ko');
+  const tickerCode=(item:Commodity)=>[item.code,variants.get(item.id)].filter(Boolean).join(' · ');
+  const caption=(item:Commodity)=><>{title(item)}{tickerCode(item)&&item.code!==title(item)&&<small className="board-code"> {tickerCode(item)}</small>}</>;
   const selection=tickers.find(entry=>entry.item.id===filters.commodity);
   const ordered=useMemo(()=>{
     if(direction==='default'||automatic)return tickers;
@@ -192,12 +193,11 @@ export default function TradeMarketBoard({data,locale,onPlan,onDetails,quickOpen
         const {item}=entry;
         return <button key={item.id} type="button" title={item.name} aria-controls="trade-commodity-detail" aria-pressed={filters.commodity===item.id}
           onClick={()=>{if(filters.commodity===item.id){closeDetail();return;}if(quickOpen)onQuickToggle();focusDetail.current=true;update({commodity:item.id});}}>
-          <span className="ticker-name" data-value="goods" data-shared-code={variants.has(item.id)||undefined}>
-            {title(item)}
-            {en&&variants.get(item.id)&&<small>{variants.get(item.id)}</small>}
-            {!en&&item.code&&item.code!==title(item)&&<small>{item.code}</small>}
+          <span className="ticker-name" data-value="goods">{title(item)}</span>
+          <span className="ticker-data">
+            {tickerCode(item)&&item.code!==title(item)&&<small className="board-code">{tickerCode(item)}</small>}
+            <TickerValue entry={entry} target={metric} cycle={automatic&&visible} delay={index*80} names={metricNames} locale={locale}/>
           </span>
-          <TickerValue entry={entry} target={metric} cycle={automatic&&visible} delay={index*80} names={metricNames} locale={locale}/>
         </button>;
       })}
     </div>

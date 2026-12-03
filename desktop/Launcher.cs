@@ -108,7 +108,9 @@ internal sealed class BridgeWindow : Form {
     protected override CreateParams CreateParams {get{var p=base.CreateParams;p.ExStyle|=0x02000000;return p;}}
     readonly bool preview;
     bool mixedNames;
-    bool english,quitting,manualStop;
+    bool english,quitting,manualStop,languageLinked;
+    string requestedLinkLanguage;
+    DateTime languageRequestUntil;
     Process child;string pairedAddress;string selected="--auto",phase="idle";
     int failures;
     readonly System.Windows.Forms.Timer retry=new System.Windows.Forms.Timer();
@@ -163,6 +165,7 @@ internal sealed class BridgeWindow : Form {
     string T(string ko,string en){return english?en:ko;}
     static HoloLabel Label(string text,float size,Color colour){return new HoloLabel{Text=text,Font=HoloFonts.At(size),ForeColor=colour,Dock=DockStyle.Fill,Margin=Padding.Empty};}
     void ApplyLanguage(){
+        korean.Text=T("한국어","Korean");englishButton.Text="English";mixedButton.Text=T("한영","Mixed");
         if(overlay!=null){overlay.Dispose();overlay=null;}
         voiceFeedback.Text="";Text=T("STAM 네비게이터","STAM Navigator");
         subtitle.Text="";ChoosePage(settingsPage.Visible&&settingsToggle.Tag!=null);homeOpen.Text=T("미션콘솔 열기","Mission console");homeOverlay.Text=T("게임 오버레이","Game overlay");
@@ -179,7 +182,23 @@ internal sealed class BridgeWindow : Form {
         rideButton.Text=T("동승 모드","Ride along");rideButton.Primary=overlay!=null&&overlay.RideAlong;rideButton.Invalidate();
         continuousButton.Primary=overlay!=null&&overlay.VoiceEnabled;continuousButton.Invalidate();
         overlayButton.Text=T("오버레이 표시/숨김","Show/hide overlay");shortcutsButton.Text=T("단축키 설정","Shortcut settings");voiceButton.Text=overlay==null?T("클릭해 말하기","Click to speak"):overlay.ButtonTalkLabel;voiceButton.Primary=overlay!=null&&overlay.Listening;voiceButton.Invalidate();}
-    void SetLanguage(bool value,bool mixed=false){english=value;mixedNames=mixed;ApplyLanguage();if(!preview)try{Directory.CreateDirectory(Path.GetDirectoryName(languageSettings));File.WriteAllText(languageSettings,english?"en":mixedNames?"mix":"ko");}catch{}}
+    void SetLanguage(bool value,bool mixed=false,bool notifyConsole=true){
+        if(notifyConsole&&languageLinked){
+            requestedLinkLanguage=value?"en":mixed?"mix":"ko";
+            languageRequestUntil=DateTime.UtcNow.AddSeconds(8);
+            SendCommand("ui-language:"+requestedLinkLanguage);
+        }
+        if(english==value&&mixedNames==mixed)return;
+        bool visible=overlay!=null&&overlay.Visible;
+        english=value;
+        mixedNames=mixed;
+        ApplyLanguage();
+        if(visible)Overlay().Toggle();
+        if(!preview)try{
+            Directory.CreateDirectory(Path.GetDirectoryName(languageSettings));
+            File.WriteAllText(languageSettings,english?"en":mixedNames?"mix":"ko");
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
     internal bool CheckLanguages(){SetLanguage(true);bool ok=Text=="STAM Navigator"&&open.Text=="Open mission console  ↗"&&choose.Text=="Choose Game.log";SetLanguage(false);return ok&&Text=="STAM 네비게이터"&&open.Text=="미션콘솔 열기  ↗"&&choose.Text=="파일 직접 선택"&&shortcutsButton.Text=="단축키 설정"&&voiceButton.Text=="클릭해 말하기"&&continuousButton.Text=="연속 듣기 켜기";}
     internal static void CaptureDesign(string directory){
         Directory.CreateDirectory(directory);HoloFonts.CheckSelection(Path.Combine(directory,"font-selection.json"));
@@ -323,8 +342,17 @@ internal sealed class BridgeWindow : Form {
             var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(line);string type=Convert.ToString(data["type"]);
             if(type=="contract-read"){Overlay().ContractNotice(data);return;}
             if(type=="display"){
-                if(overlay!=null||data["display"]!=null){
-                    Overlay().UpdateDisplay(data["display"]);
+                object languageValue;
+                var display=data["display"] as Dictionary<string,object>;
+                string linked=display!=null&&display.TryGetValue("language",out languageValue)?Convert.ToString(languageValue):null;
+                languageLinked=linked=="en"||linked=="ko"||linked=="mix";
+                if(languageLinked){
+                    if(requestedLinkLanguage!=null&&linked!=requestedLinkLanguage&&DateTime.UtcNow<languageRequestUntil)return;
+                    requestedLinkLanguage=null;
+                    SetLanguage(linked=="en",linked=="mix",false);
+                }
+                if(overlay!=null||display!=null){
+                    Overlay().UpdateDisplay(display);
                     RenderNavigation();
                 }return;
             }

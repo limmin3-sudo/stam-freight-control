@@ -1,0 +1,9 @@
+.academy-trade-reference {
+  display: block;
+  width: 100%;
+  min-height: 550px;
+  margin-block: 1rem;
+  border: 1px solid var(--web-line, #655b46);
+  border-radius: .5rem;
+  background: var(--web-panel, #222324);
+}

@@ -11,6 +11,7 @@ public/
 !/apps/control-room/public/
 /apps/control-room/public/*
 !/apps/control-room/public/partner-dialogue/
+!/apps/control-room/public/academy/
 
 vendor/screen/
 dist/

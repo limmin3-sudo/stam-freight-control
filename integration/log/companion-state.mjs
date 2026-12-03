@@ -1,5 +1,5 @@
 // The overlay gets a short-lived display copy, never the ledger or account token.
-const commands=new Set(['open-trade','open-flight','show-prices','show-my-work','toggle-overlay']);
+const commands=new Set(['open-trade','open-flight','show-prices','show-my-work','toggle-overlay','ui-language:ko','ui-language:en','ui-language:mix']);
 const fail=code=>{throw Error(code);};
 const text=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u0008\u000b-\u001f]/.test(v)?v:fail('invalid-display');
 export function createCompanionState({clock=Date.now,onCommand}={}){
@@ -12,6 +12,7 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
   if(value.clear){session='';sequence=-1;display=null;queue=[];return {accepted:true};}
   const d=value.display;if(!d||!['personal','fleet','flight'].includes(d.mode)||!Array.isArray(d.lines)||d.lines.length>6)fail('invalid-display');
   const next={mode:d.mode,title:text(d.title,100),lines:d.lines.map(v=>text(v,180)),at:clock()};
+  if(d.language==='ko'||d.language==='en'||d.language==='mix')next.language=d.language;
   if(d.mode==='flight'&&d.inbox){
    const v=d.inbox;
    if(!/^[a-f0-9-]{36}$/.test(v.id)||!['','add','plan','start'].includes(v.action)||!Array.isArray(v.options)||v.options.length>100)fail('invalid-inbox');

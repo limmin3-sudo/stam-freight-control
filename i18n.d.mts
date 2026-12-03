@@ -1,0 +1,11 @@
+export const lang: 'ko' | 'mix' | 'en';
+export const isEn: boolean;
+export const gameEn: boolean;
+export function interfaceIsEnglish(): boolean;
+export function setLang(next: string): void;
+export function L(ko: string, en: string): string;
+export function tr(text: string, english?: boolean): string;
+export function translateError(text: string, english: boolean, fallback: string): string;
+export function translateInterface(node: Element): void;
+export function startTranslation(): void;
+export function languageButton(): HTMLDivElement;

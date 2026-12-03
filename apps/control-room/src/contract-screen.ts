@@ -8,7 +8,8 @@ import {parseMissionText} from '../../../ocr.mjs';
 type Goal={item:string;destination:string;pickups:string[];total:number;done:number};
 export type Frame={key:string;acceptedTab?:boolean;header:string;text:string;goals:Goal[];title:string;pay:number|null;missionId:string|null;image:Blob;continuations:{item:string;place:string}[]};
 const norm=(s:string)=>screenKey(s) as string;
-const goods=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[[norm(en),en],[norm(kr),kr]] as [string,string][]));
+const previousGoods:Record<string,string[]>=ko.previousGoods;
+const goods=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[[norm(en),en],...[kr,...(previousGoods[en]??[])].map(name=>[norm(name),kr])] as [string,string][]));
 export function objectiveScore(text:string){
  const goals:Goal[]=screenObjectives(text),locations=currentLocationData().locations;
  const loc=(name:string)=>screenLocation(name,locations,ko.places);
@@ -30,7 +31,7 @@ export function readFrame(text:string,image:Blob,original=text):Frame|null{
 const available=(job:Job)=>job.state==='ready'||job.state==='incomplete';
 function sameGoods(row:Shipment,item:string){return row.cargo.some(c=>norm(c)===norm(item));}
 // Never use a catalogue cargo range or the number of blank fields to break a tie.
-const itemIds=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[[norm(en),en],[norm(kr),en]] as [string,string][]));
+const itemIds=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[en,kr,...(previousGoods[en]??[])].map(name=>[norm(name),en] as const)));
 const untitled=(j:Job)=>!j.title.some(t=>t&&t!=='수신한 계약'&&t!=='—');
 // Korean OCR can render a short Hangul word as Latin glyphs. Both unchanged
 // sides must anchor the same full title. The match still needs log evidence.

@@ -1,3 +1,4 @@
+import {shipLabel} from './ship-catalogue';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {Locale} from './navigation';
 import type {Draft} from './mission-trial';
@@ -32,7 +33,7 @@ export function CargoViewport({ship,packing,locale,selected,onSelect}:{ship:Carg
  useEffect(()=>{const sync=()=>setFull(document.fullscreenElement===stage.current);document.addEventListener('fullscreenchange',sync);return()=>document.removeEventListener('fullscreenchange',sync);},[]);
  const fullscreen=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.current?.requestFullscreen();setFullError(false);}catch{setFullError(true);}};
  return <div className="cargo-stage" ref={stage}>
-  <div className="cargo-stage-heading"><div><small>CARGO / SPATIAL VIEW</small><h3>{ship.name}</h3></div><span>01 <i/> {t('적재 공간','CARGO VOLUME')}</span></div>
+  <div className="cargo-stage-heading"><div><small>CARGO / SPATIAL VIEW</small><h3>{shipLabel(ship.id,ship.name,locale)}</h3></div><span>01 <i/> {t('적재 공간','CARGO VOLUME')}</span></div>
   <div ref={host} className="cargo-render-surface"/>
   {!ready&&!failed&&<p className="cargo-render-message" role="status">{t('적재 공간을 준비하고 있습니다.','Preparing cargo view…')}</p>}
   {failed&&<p className="cargo-render-message" role="alert">{t('3D 화면을 표시할 수 없습니다. 화물 목록은 계속 확인할 수 있습니다.','3D view is unavailable. The cargo list remains accessible.')}</p>}
@@ -72,7 +73,7 @@ export function CargoWorkspace({draft,locale,session}:{draft:Draft;locale:Locale
   <header className="cargo-workspace-heading"><div><small>STAM / CARGO ENGINEERING</small><h2 id="cargo-title">{t('적재 계획','Cargo plan')}</h2><p>{t('화물칸을 돌려 보고, 상자별 목적지와 배치를 확인하세요.','Inspect your hold and each crate’s destination and placement.')}</p></div><span className="cargo-source-badge">{aboard?t('현재 선적 화물','ABOARD'):mode==='demo'?t('예시 화물','SAMPLE CARGO'):mode==='manifest'?t('픽업 화물 예상 구성','PICKUP ESTIMATE'):t('빈 화물칸','EMPTY HOLD')}</span></header>
   <div className="cargo-layout">
    <aside className="cargo-inspector">
-    <label>{t('함선 그리드','Ship grid')}<select aria-label={t('함선 그리드','Ship grid')} disabled={!!aboard} value={ship.id} onChange={e=>{setShipId(e.target.value);reset();}}>{[...cargoShips.filter(s=>s.id!==draft.customShip?.id),...(draft.customShip?[draft.customShip]:[])].map(s=><option key={s.id} value={s.id}>{s.name} · {capacity(s)} SCU</option>)}</select></label>
+    <label>{t('함선 그리드','Ship grid')}<select aria-label={t('함선 그리드','Ship grid')} disabled={!!aboard} value={ship.id} onChange={e=>{setShipId(e.target.value);reset();}}>{[...cargoShips.filter(s=>s.id!==draft.customShip?.id),...(draft.customShip?[draft.customShip]:[])].map(s=><option key={s.id} value={s.id}>{shipLabel(s.id,s.name,locale)} · {capacity(s)} SCU</option>)}</select></label>
     <p className="cargo-profile-note">{!aboard&&shipId!==draftShip&&t('다른 함선의 미리보기입니다. 이번 운송의 함선은 변경되지 않습니다. ','Previewing a different ship. Your flight ship is unchanged. ')}{ship.grids.some(g=>g._stack==='out')?t('중심축에서 바깥쪽으로 부착','Attaches outward from the spine'):ship.grids.some(g=>g._stack==='down')?t('위쪽 부착면에서 아래로 적재','Hangs downward from the upper attachment'):t('바닥에서 위로 적재','Stacks upward from the deck')}</p>
     <div className="cargo-capacity"><strong>{packing?.used||0}<small> / {capacity(ship)} SCU</small></strong><meter min="0" max={Math.max(1,capacity(ship))} value={packing?.used||0}/><span>{packing?`${packing.boxes.length} ${t('상자','crates')}`:t('이 구성은 적재할 수 없습니다.','This load does not fit.')}</span></div>
     <div className="cargo-source-actions">{session?.plan && session.plan.mode!=='simple' && <button aria-pressed={!!aboard} onClick={()=>chooseMode('aboard')}>{t('현재 선적 화물','Cargo aboard')}</button>}<button aria-pressed={mode==='demo'} onClick={()=>chooseMode(mode==='demo'?'empty':'demo')}>{t('예시 화물 보기','Show sample cargo')}</button>{mode!=='empty'&&<button onClick={()=>chooseMode('empty')}>{t('미리보기 비우기','Clear preview')}</button>}</div>
