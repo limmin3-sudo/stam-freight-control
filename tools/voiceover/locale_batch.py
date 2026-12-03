@@ -1,5 +1,6 @@
 """Produce missing localized partner lines in an isolated, resumable recording pack."""
 import csv
+from mixed import mixed_line
 import hashlib
 import json
 import os
@@ -87,6 +88,9 @@ def main():
     lines={}
     for section,role,ko,en,status in rows:
         lines["en",role,en]=None
+        mixed=mixed_line(ko)
+        if mixed!=ko:
+            lines["mix",role,mixed]=None
         if status=="필요":
             lines["ko",role,ko]=None
     extras=ROOT/"tools/voiceover/film-lines.tsv"
@@ -109,7 +113,7 @@ def main():
             continue
         try:
             audio=api("/v1/text-to-speech/"+voices[role]+"?output_format=mp3_44100_128",
-                      {"text":text,"language_code":lang,"model_id":"eleven_multilingual_v2"})
+                      {"text":text,"language_code":"ko" if lang=="mix" else lang,"model_id":"eleven_multilingual_v2"})
         except ServiceError as error:
             failures.append(f"{lang}/{role}: {error}")
             if "quota" in str(error) or "payment" in str(error): break
