@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {parseSpaceRoute} from './space-navigation';
 import {usePartnerReplyVoice} from './use-partner-reply-voice';
 import {serviceControls} from './service-account.mjs';
 import type {FormEvent} from 'react';
@@ -25,7 +26,7 @@ type Props={endpoint:string;partner:string;en:boolean;sound:boolean;volume:numbe
 export function PartnerQuestion({endpoint,partner,en,sound,volume,destinations,disabled,onQuestion}:Props){
  const [question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[room,setRoom]=useState(''),[busy,setBusy]=useState(false);
  const [spokenReply,setSpokenReply]=useState('');
- const voiceUnavailable=usePartnerReplyVoice(spokenReply,partner,en,sound&&!disabled,volume);
+ const voiceUnavailable=usePartnerReplyVoice(spokenReply,partner,en?'en':parseSpaceRoute(location.hash).locale,sound&&!disabled,volume);
  const previous=useRef<{question:string;answer:string}|undefined>(undefined);
  const controller=useRef<AbortController|null>(null);
  useEffect(()=>{
@@ -53,7 +54,7 @@ export function PartnerQuestion({endpoint,partner,en,sound,volume,destinations,d
   setSpokenReply('');
   if(localAnswer){
    onQuestion();
-   setAnswer(localAnswer);setRoom('');setQuestion('');previous.current=undefined;return;
+   setAnswer(localAnswer);setSpokenReply(localAnswer);setRoom('');setQuestion('');previous.current=undefined;return;
   }
   const request=new AbortController();
   controller.current=request;setBusy(true);setAnswer('');setRoom('');

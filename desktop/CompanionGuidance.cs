@@ -166,7 +166,7 @@ internal sealed partial class CompanionOverlay {
     internal void PreviewNarrator(){
         if(Narrator=="off"){ReportTalk(T("먼저 음성 안내 목소리를 선택하세요.","Choose a guidance voice first."));return;}
         if(!english&&Narrator=="partner"){
-            Say("다음 목적지는 로어빌입니다. 금 8 SCU를 적재해 주십시오.",false,"pickup");return;
+            Say(MixedNames?"다음 목적지는 Lorville입니다. Gold 8 SCU를 적재해 주십시오.":"다음 목적지는 로어빌입니다. 금 8 SCU를 적재해 주십시오.",false,"pickup");return;
         }
         if(!english&&Narrator.StartsWith("supertonic-")){
             PreviewSample();return;
@@ -217,7 +217,7 @@ internal sealed partial class CompanionOverlay {
     string PartnerRecording(string cue){
         if(cue==null)return null;
         if(recordings==null){
-            var index=Path.Combine(recordingFolder,"index.json");
+            var index=Path.Combine(recordingFolder,english?"index-en.json":MixedNames?"index-mix.json":"index.json");
             try{recordings=new JavaScriptSerializer().Deserialize<Dictionary<string,Dictionary<string,string>>>(File.ReadAllText(index));}
             catch(IOException){/* Older or incomplete installation: read the line locally. */}
             catch(ArgumentException){/* Invalid catalogue: keep live guidance available. */}
@@ -229,14 +229,38 @@ internal sealed partial class CompanionOverlay {
         var path=Path.Combine(recordingFolder,name);
         return File.Exists(path)?path:null;
     }
+    sealed class SpokenDictionary {
+        public Dictionary<string,string> places {get;set;}
+        public Dictionary<string,string> goods {get;set;}
+    }
+    Regex spokenNamePattern;
+    Dictionary<string,string> spokenNames;
+    string SpokenGameNames(string text){
+        if(spokenNames==null){
+            spokenNames=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+            string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","data","stam-korean.json");
+            try{
+                var dict=new JavaScriptSerializer().Deserialize<SpokenDictionary>(File.ReadAllText(file));
+                foreach(var group in new[]{dict.places,dict.goods})foreach(var item in group){
+                    string from=english||MixedNames?item.Value:item.Key,to=english||MixedNames?item.Key:item.Value;
+                    if(!String.IsNullOrWhiteSpace(from)&&!String.IsNullOrWhiteSpace(to)&&from!=to)spokenNames[from]=to;
+                }
+                var names=new List<string>(spokenNames.Keys);
+                names.Sort((a,b)=>b.Length.CompareTo(a.Length));
+                if(names.Count>0)spokenNamePattern=new Regex(@"(?<![\p{L}\d])(?:"+String.Join("|",names.ConvertAll(Regex.Escape))+@")(?=(?:으로|에서|까지|부터|이라고|라고|에는|으로는|입니다|이에요|예요|에|의|은|는|이|가|을|를|와|과|로|도|만)?(?![\p{L}\d]))",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+            }catch(IOException){}catch(ArgumentException){}
+        }
+        return spokenNamePattern==null?text:spokenNamePattern.Replace(text,m=>spokenNames[m.Value]);
+    }
     void Say(string text,bool opening=false,string flightCue=null){
         if(Narrator=="off"||Listening||String.IsNullOrEmpty(text))return;
         string clip=null;
-        if(Narrator=="partner"&&!english){
+        if(Narrator=="partner"){
             clip=PartnerRecording(text);
             if(clip!=null){SpeakLocal(null,clip);return;}
             clip=PartnerRecording(flightCue);
         }
+        text=SpokenGameNames(text);
         if(FemaleVoice&&!english)text=Friendly(text,Narrator!="partner"&&opening);
         if(!english)text=text.Replace("? SCU","수량 미확인").Replace("SCU","에스씨유").Replace("aUEC","에이유이씨");
         if(Narrator=="partner"||Narrator.StartsWith("supertonic-")){SpeakLocal(text,clip);return;}

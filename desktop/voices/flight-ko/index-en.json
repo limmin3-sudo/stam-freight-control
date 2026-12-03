@@ -1,0 +1,154 @@
+{
+  "pickup": {
+    "operator": "c2702c71aeba4fa5.wav",
+    "navigator": "a71a49081d65e1db.wav"
+  },
+  "delivery": {
+    "operator": "e96d8c9591c4cefd.wav",
+    "navigator": "e9811ba62bc44f76.wav"
+  },
+  "departure": {
+    "operator": "8fb094cbe0a6ad43.wav",
+    "navigator": "6b2595023d566953.wav"
+  },
+  "jump": {
+    "operator": "84db6b5d0cc1276c.wav",
+    "navigator": "f79d74b31e3e41bb.wav"
+  },
+  "stop": {
+    "operator": "b84c6ec9e2c0fd5c.wav",
+    "navigator": "5a2c6dd857555152.wav"
+  },
+  "Request a change to review first.": {
+    "operator": "1e8c8ca03f607651.wav",
+    "navigator": "1d6ed1dc00896c82.wav"
+  },
+  "How many SCU? Please repeat the number.": {
+    "operator": "55410f12d35021a8.wav",
+    "navigator": "0d8b2a889f0bc706.wav"
+  },
+  "Which commodity? For example, titanium.": {
+    "operator": "3ab35a4f89b00e6a.wav",
+    "navigator": "46388653fa55cd3f.wav"
+  },
+  "Are you looking to buy or to sell?": {
+    "operator": "c27343132008d23f.wav",
+    "navigator": "4085a428e5cf28f6.wav"
+  },
+  "How many SCU are you trading?": {
+    "operator": "11c68353c7fc6092.wav",
+    "navigator": "5680a641c2cd7876.wav"
+  },
+  "Question cancelled.": {
+    "operator": "5b7642ac2b92cc54.wav",
+    "navigator": "2d3328efc690ecbe.wav"
+  },
+  "Include an item and whether you are buying or selling, for example where can I sell gold.": {
+    "operator": "7cacd9933fc4de88.wav",
+    "navigator": "92827a481bca8aea.wav"
+  },
+  "No current connected view.": {
+    "operator": "724d94b3bfa1bb76.wav",
+    "navigator": "7e13596756d31a75.wav"
+  },
+  "That information is unavailable in this view.": {
+    "operator": "02a7691736664ff9.wav",
+    "navigator": "5784ae15bb7e379b.wav"
+  },
+  "Haul complete.": {
+    "operator": "1801e80f1204010d.wav",
+    "navigator": "08d4d837000aafb0.wav"
+  },
+  "Open the mission console in Control. Choose your ship, departure and flight partner, then continue to import contracts.": {
+    "operator": "5bb7b805864dd2b5.wav",
+    "navigator": "8b03b4fcd938e067.wav"
+  },
+  "Choose the navigator for route and cargo planning, or the operator for routes with manual loading.": {
+    "operator": "483a495a4e9f190d.wav",
+    "navigator": "37004da25397648d.wav"
+  },
+  "Check the log companion connection in Import contracts. You can also select Game.log, import screenshots or enter a contract manually.": {
+    "operator": "09875c624f3250ad.wav",
+    "navigator": "285da50004b70186.wav"
+  },
+  "Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops.": {
+    "operator": "787026240395461b.wav",
+    "navigator": "96f6f4aedb0935a8.wav"
+  },
+  "Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control.": {
+    "operator": "bc5708b2f8ff9b25.wav",
+    "navigator": "5e5a49c273285945.wav"
+  },
+  "Finish the task in game, then use the completion button or Space in Control. With the companion connected, you can say loading complete or delivery complete.": {
+    "operator": "e7096558a0bde8a7.wav",
+    "navigator": "9403baf35d134b75.wav"
+  },
+  "Use Undo in Control, then check the current step and cargo before continuing.": {
+    "operator": "4a82036dae53b3ea.wav",
+    "navigator": "efd46802b6b189e2.wav"
+  },
+  "Enter known quantities in contract details, or use the operator for route-only planning when quantities are unknown.": {
+    "operator": "5876feecfff344f0.wav",
+    "navigator": "528919cdb9949798.wav"
+  },
+  "In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result.": {
+    "operator": "f2df3be9253eb3eb.wav",
+    "navigator": "c1672761361d4aeb.wav"
+  },
+  "Choose Manual entry in Import contracts. Use Import text if you already have the contract text.": {
+    "operator": "33695a2e2f0197fc.wav",
+    "navigator": "c3864e1ad1ce8b3a.wav"
+  },
+  "Select the active Game.log in the companion, then connect the log app in the mission console and check for incoming contracts.": {
+    "operator": "c1eb63d1f86cc758.wav",
+    "navigator": "4be55bf9f7b4eb33.wav"
+  },
+  "Enable Show this view in companion in freight or trade, then select Show overlay in the log app.": {
+    "operator": "859951bb7f6165db.wav",
+    "navigator": "b207a00b0caf179a.wav"
+  },
+  "Hold the talk key while speaking, then release it to send. The default is the Back side button (Mouse 4). Change it in Navigator shortcut settings, or turn on continuous listening.": {
+    "operator": "3f494a06c442bb1e.wav",
+    "navigator": "a62c0c011bc85c05.wav"
+  },
+  "Choose a narrator in Guidance voice. The Korean Supertonic previews are bundled. Live synthesis uses the local voice server.": {
+    "operator": "f372849fd45746dc.wav",
+    "navigator": "9667312ff0511d8b.wav"
+  },
+  "Open Shortcut settings in the companion to check or change the overlay, prices, work and talk shortcuts.": {
+    "operator": "54d86aac6074e210.wav",
+    "navigator": "4cb3c535c0bb8069.wav"
+  },
+  "Select a commodity in Market prices to compare terminal buy and sell quotes. Check stock, demand and report time.": {
+    "operator": "3f50ddb40b20242f.wav",
+    "navigator": "a9fdbb665fdc1a1b.wav"
+  },
+  "Spoken quotes use current-patch reports from the last 24 hours with stock to buy or demand to sell. Missing reports are marked unavailable.": {
+    "operator": "7db43ae4b5a27b06.wav",
+    "navigator": "0c532966c55951d8.wav"
+  },
+  "Set your funds, cargo capacity and origin in Trade. Calculate a plan, review the expected result, then record actual purchases and sales.": {
+    "operator": "65b633cec2b1a2b6.wav",
+    "navigator": "c23bac62b2e3595f.wav"
+  },
+  "Projected profit uses planning quotes. Check realized results against your recorded trades and expenses.": {
+    "operator": "98d1bfaabf045bdd.wav",
+    "navigator": "5d533661b08f9279.wav"
+  },
+  "Open Fleet trading and join with an invite code. Check your assignment and report the trades you actually complete.": {
+    "operator": "cfab4a61eebe3b25.wav",
+    "navigator": "7b7093068d1a7822.wav"
+  },
+  "Choose a hauling or trading tutorial with the professor in the Academy. The lounge guide can also take you to the practice.": {
+    "operator": "d7eafb227dd070b8.wav",
+    "navigator": "f32a8cf995fd533b.wav"
+  },
+  "Open Flight backup and restore on the freight screen. For the contract inbox alone use contract backup and import in the mission console.": {
+    "operator": "3e1c8db6190d1774.wav",
+    "navigator": "2517d5a831e01e09.wav"
+  },
+  "Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts.": {
+    "operator": "a7edb07423d922d2.wav",
+    "navigator": "a42f4442d82ece99.wav"
+  }
+}

@@ -18,6 +18,7 @@ internal sealed partial class CompanionOverlay : Form {
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h,int id);
     readonly Action<string> send;
     readonly bool english;
+    internal bool MixedNames {get;set;}
     readonly string settings;
     readonly HoloLabel heading=new HoloLabel(),body=new HoloLabel(),status=new HoloLabel();
     readonly PartnerPortrait portrait=new PartnerPortrait(true);

@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {useKoreanDialogue} from './korean-dialogue';
+import {useDialogue} from './korean-dialogue';
 import {drawFromPoses} from './dialogue-poses';
 import {partnerEndpoint} from './partner-endpoint';
 import {PartnerQuestion,type GuideDestination} from './PartnerQuestion';
@@ -36,7 +36,7 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
  const nextAction=useRef<(()=>void)|undefined>(undefined),completed=useRef(false);
  const useDirectorStill=id==='director'&&!motion;
  const ready=phase==='idle'&&(idleReady||idleFailed);
- useKoreanDialogue(id,introduction?.introduction??line,ready && sound && !en,volume);
+ useDialogue(id,introduction?.introduction??line,ready && sound,volume,en?'en':'ko');
  const [pose,setPose]=useState<ReturnType<typeof drawFromPoses>>();
  const reactionScenes=scenesByPartner.get(id);
  const idleScene=media&&!idleFailed&&media.idle.type==='image'?media.idle.src:reactionScenes?.[0];
@@ -62,11 +62,11 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
 
  useEffect(()=>{
   let active=true;
-  loadPartnerPlayback(id).then(entry=>{
+  loadPartnerPlayback(id,en).then(entry=>{
    if(active){setMedia(entry);setPhase('approach');}
   }).catch(()=>{if(active){setIdleFailed(true);setPhase('idle');}});
   return ()=>{active=false;};
- },[id]);
+ },[id,en]);
 
  useLayoutEffect(()=>{
   const node=dialog.current!,overview=origin.closest('.space-overview,.facility-lobby');

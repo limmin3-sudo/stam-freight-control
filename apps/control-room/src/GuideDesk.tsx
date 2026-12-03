@@ -5,6 +5,8 @@ import {mountGuideDesk} from './guide-desk-controller.mjs';
 import type {GuideDeskApi} from './guide-desk-controller.mjs';
 import template from './guide-desk-template.html?raw';
 import approach from './assets/guide/approach.mp4';
+import approachEn from './assets/guide/approach-en.mp4';
+import returningEn from './assets/guide/return-en.mp4';
 import idle from './assets/guide/idle-ab.mp4';
 import returning from './assets/guide/return.mp4';
 import desk from './assets/guide/desk-end.png';
@@ -47,7 +49,7 @@ export const GuideDesk=forwardRef<GuideDeskHandle,Props>(function GuideDesk(prop
   // Approved approach flows into the new idle loop under live panels.
   // High-resolution PNGs remain fallback and the lounge destination background.
   let html=template;
-  for(const [token,url] of Object.entries({'__APPROACH__':approach,'__IDLE__':idle,'__RETURN__':returning,'__LOUNGE__':lounge,'__DESK__':desk,'__RETURN_END__':returnEnd}))html=html.replaceAll(token,url);
+  for(const [token,url] of Object.entries({'__APPROACH__':props.locale==='en'?approachEn:approach,'__IDLE__':idle,'__RETURN__':props.locale==='en'?returningEn:returning,'__LOUNGE__':lounge,'__DESK__':desk,'__RETURN_END__':returnEnd}))html=html.replaceAll(token,url);
   root.innerHTML=html;
   // Keep the original single-panel DOM and controller hooks; only its skin changes.
   const panel=root.querySelector<HTMLElement>('.unified');

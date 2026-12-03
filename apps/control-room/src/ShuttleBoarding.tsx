@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import boardingEn from './assets/travel/lounge-to-shuttle-boarding-en.mp4';
 import boarding from './assets/travel/lounge-to-shuttle-boarding.mp4';
 import './shuttle-boarding.css';
 
@@ -26,7 +27,7 @@ export function ShuttleBoarding({en,sound,volume,onSound,onComplete,onCancel}:{
  },[]);
  useEffect(()=>{if(video.current){video.current.muted=!sound;video.current.volume=Math.max(0,Math.min(1,volume/100));}},[sound,volume]);
  return <dialog ref={dialog} className="shuttle-boarding" aria-label={en?'Gate travel and shuttle boarding':'게이트 이동과 셔틀 탑승'} onCancel={event=>{event.preventDefault();event.stopPropagation();onCancel();}}>
-  <video ref={video} src={boarding} autoPlay playsInline muted={!sound} preload="auto"
+  <video ref={video} src={en?boardingEn:boarding} autoPlay playsInline muted={!sound} preload="auto"
    aria-label={en?'Approved gate travel and shuttle boarding film':'게이트 이동 및 셔틀 탑승 영상'}
    onEnded={complete} onError={()=>setFailed(true)} onPlaying={()=>{setBlocked(false);setSlow(false);}}/>
   <header><span>STAM / GATE TRANSFER</span><h2>{en?'To the gate and shuttle':'게이트를 거쳐 셔틀로 이동합니다'}</h2></header>
