@@ -28,7 +28,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   const evidence = new LogEvidence({locations});
   let timer, busy = false, stopped = false, paused = false, fatal = false;
   let phase = 'starting', revision = 0, dirty = false, lastReadAt = null, lastChangeAt = null, lastError = null;
-  let contractCount=0,lastSnapshotReadAt=null,playerFix=null,lastLogPlace=null,mixedPlayers=false;
+  let contractCount=0,lastSnapshotReadAt=null,lastLogPlace=null;
   let published = JSON.stringify({ revision, snapshot: evidence.snapshot() });
   const reader = new ReadOnlyLog(file, {
     onLine: (line, n) => {
@@ -37,7 +37,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
       dirty ||= parsed || evidence.events.size !== before;
     },
     onInvalid: code => { evidence.note(code); dirty = true; },
-    onReset: () => { playerFix=lastLogPlace=null;evidence.note('log-generation-changed'); dirty = true; },
+    onReset: () => { lastLogPlace=null;evidence.note('log-generation-changed'); dirty = true; },
   });
   // Include unsupported-format diagnostics even when a line emits no event.
   const originalNote = evidence.note.bind(evidence);
@@ -60,9 +60,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
         const snapshot=evidence.snapshot();
         snapshot.navigation.activeGeneration=reader.generation;
         const scope=snapshot.navigation.scopes.find(s=>s.input==='live-log'&&s.generation===reader.generation);
-        mixedPlayers=!!snapshot.identity?.mixedPlayers;
-        lastLogPlace=mixedPlayers?null:scope?.lastPlace??null;
-        if(mixedPlayers||scope?.sessionAt&&Date.parse(scope.sessionAt)>playerFix?.at)playerFix=null;
+        lastLogPlace=snapshot.identity?.mixedPlayers?null:scope?.lastPlace??null;
         const candidate = JSON.stringify({ revision: revision + 1, snapshot });
         if (Buffer.byteLength(candidate) > 8 * 1024 * 1024) throw new Error('snapshot-limit');
         published = candidate;contractCount=snapshot.contracts.length;
@@ -84,7 +82,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   }
   function status() {
     return { protocol: 1, capabilities:{display:2,commands:1,flightVoice:1,copilot:1,navigator:1,tradeActions:1,tradeStart:1,inbox:1}, webUpdate:webUpdateStatus?.() || null, phase: paused && !fatal ? 'paused' : phase, revision, lastReadAt, lastChangeAt,
-      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError,playerPosition:playerFix, generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
+      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError,generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
       gameIntegrationVerified: false, planningAllowed: false };
   }
   let origin;
@@ -117,28 +115,6 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
         const expected = Buffer.from('Bearer ' + token);
         const received = Buffer.from(typeof credential === 'string' ? credential : '');
         if (received.length !== expected.length || !timingSafeEqual(received, expected)) { send(401, '{"error":"pairing-required"}'); return; }
-        if(url.pathname==='/api/player-position'){
-          if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json'){send(403,'{}');return;}
-          const chunks=[];let size=0;
-          for await(const chunk of req){size+=chunk.length;if(size>512){send(413,'{}');return;}chunks.push(chunk);}
-          let fix;try{fix=JSON.parse(Buffer.concat(chunks).toString());}catch{send(400,'{}');return;}
-          const age=Date.now()-fix?.at;
-          if(!/^SolarSystem_\d{1,20}$/i.test(fix?.frame)||!Array.isArray(fix.xyz)||fix.xyz.length!==3||
-             !fix.xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<1e15)||!Number.isSafeInteger(fix.at)||age<0||age>30000){
-            send(400,'{}');return;
-          }
-          if(mixedPlayers){send(409,'{}');return;}
-          const local=fix.local;
-          if(local&&(!/^Zone_\d{1,9}$/.test(local.frame)||!Array.isArray(local.xyz)||local.xyz.length!==3||
-             !local.xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<1e15))){send(400,'{}');return;}
-          const sameSample=playerFix?.at===fix.at&&playerFix.frame===fix.frame&&fix.xyz.every((v,i)=>v===playerFix.xyz[i]);
-          if(!playerFix||fix.at>playerFix.at||sameSample){
-            const details=sameSample?playerFix:{};
-            playerFix={frame:fix.frame,xyz:fix.xyz,at:fix.at,...(local?{local:{frame:local.frame,xyz:local.xyz}}:{}),
-              ...(['Gaslight','Lorville'].includes(fix.place)?{place:fix.place}:{}),...details};
-          }
-          send(200,'{}');return;
-        }
         if(url.pathname==='/api/screens'){
           if(req.method==='GET'&&url.searchParams.get('wait')==='read'){
             const remove=assist.wait(read=>{clearTimeout(timeout);send(200,JSON.stringify({read}));});
@@ -219,7 +195,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   schedule(0);
   return {
     origin, url: origin + '/index.html#token=' + token, token, status, companion, assist, screenReply:screens.reply, screenPreview:()=>screens.preview(),
-    nativePosition:()=>({fix:playerFix,place:lastLogPlace}),
+    nativePosition:()=>({place:lastLogPlace}),
     async close() {
       stopped = true;
       clearTimeout(timer);

@@ -1,4 +1,6 @@
 import departureFilm from './assets/first-departure/stam-first-departure.mp4';
+import departureEnglish from './assets/first-departure/stam-first-departure-en.mp4';
+import introEnglishAudio from '../media/voiceover/en/intro.m4a';
 import departurePoster from './assets/first-departure/screening-poster.webp';
 import fleetFilm from './assets/freight-intro-4k.mp4';
 import fleetFilmHD from './assets/freight-intro-hd.mp4';
@@ -13,6 +15,8 @@ export type Screening = Readonly<{
   playLabel: Localized;
   video: string;
   mobileVideo?: string;
+  englishVideo?: string;
+  englishAudio?: string;
   poster: string;
   downloadName: string;
 }>;
@@ -22,6 +26,7 @@ export const firstDeparture: Screening = {
   length: ['1분 44초', '1 min 44 sec'],
   playLabel: ['첫 출항 영상 재생', 'Play First Departure'],
   video: departureFilm,
+  englishVideo: departureEnglish,
   poster: departurePoster,
   downloadName: 'STAM-First-Departure.mp4',
 };
@@ -31,6 +36,7 @@ export const fleetIntroduction: Screening = {
   length: ['2분 52초', '2 min 52 sec'],
   playLabel: ['STAM 소개영상 재생', 'Play STAM introduction'],
   video: fleetFilm,
+  englishAudio: introEnglishAudio,
   mobileVideo: fleetFilmHD,
   poster: fleetPoster,
   downloadName: 'STAM-Freight-Division-4K.mp4',

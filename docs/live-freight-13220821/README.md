@@ -31,6 +31,16 @@
 
 ## 로컬 보고서 재현
 
+### 화면 없이 확인한 위치 데이터
+
+LIVE 빌드 `13220821`의 `Game.log`와 같은 빌드의 백업 15개에서 이동 흔적을 확인했다. `ZonePos`가 있는 `CObjectiveMarkerComponent::AddToPlayerDataBank` 1,236건은 계약 목표 마커에 좌표를 붙인다. 플레이어의 이동을 연속해서 기록한 월드 좌표는 이 표본에서 찾지 못했다.
+
+12월 3일 실제 비행의 UTC 기록은 다음과 같다. 3861줄의 `Calculate Route`는 출발지 파이로 게이트웨이와 목적지 `NewBabbage_LOC`를 기록했다. 4090줄의 `OnQuantumDriveArrived`는 11:10:51.035에 도착했다고만 기록했다. 4181줄의 `RequestLocationInventory`에서 11:11:29.564에 `Stanton4_NewBabbage` 창고가 확인됐다. STAM은 마지막 창고 조회 또는 항로 계산 출발지에 출처·시각을 붙인다. 목표 선택과 도착 알림은 화물 작업을 완료시키지 않는다.
+
+설치된 `Bin64/StarCitizen.exe`의 `sc/game/telemetry/v1/api.proto`와 `types.proto` 메시지 정의도 읽었다. `GameTelemetryService.TelemetryStream`의 `VehicleFlightInstruments`에는 `speed`, `altitude`, `radar_altitude`, `vertical_speed_indicator`, `heading`이 있다. `FeedbackAxes.x/y/z`는 각각 `AxisFeedback`이고 저항과 감쇠를 담는다. 이 스트림의 메시지에는 함선 또는 플레이어의 월드 위치 벡터가 없다. 실행 중 스트림 수신·퀀텀 궤적은 검증하지 않았다. 게임의 `/showlocation`은 명령을 입력한 시점의 좌표를 클립보드로 보내는 수단이다. [VerseGuide Desktop 사용 설명](https://verseguide.com/tools/desktop)
+
+### 운송 보고서 생성
+
 개발 검증에는 Node 26.13과 StarBreaker CLI 0.3.2를 사용했다. 저장소 루트에서 아래 명령을 실행하면 설치 파일을 읽고 지정한 출력 폴더에 개인 보고서를 쓴다. 플레이 시 네비게이터의 일반 로그 연결은 이 명령을 요구하지 않는다.
 
 ```powershell

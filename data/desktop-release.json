@@ -1,13 +1,13 @@
 {
   "status": "published",
-  "url": "https://github.com/limmin3-sudo/stam-freight-control/releases/download/app.1.6.10/STAM-app.1.6.10-win-x64.zip",
-  "version": "app.1.6.10",
-  "bytes": 180545541,
-  "sha256": "a7127da47eac7b6bf8d908784a5ee0f782de14d422e0724daa742e980094e812",
+  "url": "https://github.com/limmin3-sudo/stam-freight-control/releases/download/app.1.6.11/STAM-app.1.6.11-win-x64.zip",
+  "version": "app.1.6.11",
+  "bytes": 621756023,
+  "sha256": "3607b983651c510f6e529ab323c11ee1bf3a4fcfceea1ba30ccb2213216f193c",
   "installer": {
-    "url": "https://github.com/limmin3-sudo/stam-freight-control/releases/download/app.1.6.10/STAM-app.1.6.10-setup-win-x64.exe",
-    "sha256": "408a378fbf5168b4a9a0fbaac8c13ea8bd003dbdc28ab8114d467082c2523d1d",
-    "bytes": 138622378
+    "url": "https://github.com/limmin3-sudo/stam-freight-control/releases/download/app.1.6.11/STAM-app.1.6.11-setup-win-x64.exe",
+    "sha256": "0846aace9df0b12bdb35746950dad64d35947593f17bdc57df214630120cfe13",
+    "bytes": 557373958
   },
   "launcherBlobSha": "ecfdff62bcb5de64b2072f28bea65941cd49dfbb",
   "launcherSha256": "a5ebbdd72cb4592078412278da49831e835045bfaa978a75f4461c2894030381"

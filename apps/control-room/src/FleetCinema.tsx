@@ -16,7 +16,8 @@ export function FleetCinema({english}: {english: boolean}) {
         active={playingFilm === screening.video} onPlay={() => setPlayingFilm(screening.video)} />
       <div className="space-cinema-caption">
         <p>{screening.length[lang]}</p>
-        <a href={screening.video} download={screening.downloadName}>{english ? 'Download MP4' : 'MP4 다운로드'}</a>
+        <a href={english&&screening.englishVideo||screening.video} download={screening.downloadName}>{english ? (screening.englishAudio?'Original MP4 · Korean audio':'Download MP4') : 'MP4 다운로드'}</a>
+        {english&&screening.englishAudio&&<a href={screening.englishAudio} download="STAM-Introduction-English.m4a">English soundtrack</a>}
       </div>
     </article>)}
   </div>;

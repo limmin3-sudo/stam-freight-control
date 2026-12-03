@@ -18,7 +18,7 @@ export function ScreenOriginals({frames,en}:{frames:Frame[];en:boolean}){
  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>{en?'Captured contract':'게임 계약 원본'} · {frames.length}</summary>
   {open&&frames.map(f=><OriginalFrame key={f.key} frame={f}/>)}</details>;
 }
-type Props={jobs:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>;onVideo?:(video:HTMLVideoElement|null)=>void};
+type Props={jobs:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>};
 export function ContractScreenReader(props:Props){
  const {en,locked,jobs}=props,latest=useRef(props);latest.current=props;
  const controller=useRef<AbortController|null>(null),alive=useRef(false),trigger=useRef<ReadOnce|null>(null);
@@ -86,7 +86,7 @@ export function ContractScreenReader(props:Props){
     ctl.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
    }
    void waitForReadButton(ctl.signal,once);
-  },props.onVideo);}
+  });}
   catch(e){if(alive.current&&!ctl.signal.aborted)setNotice(e instanceof Error?e.message:String(e));}
   finally{ctl.abort();controller.current=null;trigger.current=null;if(alive.current){setRunning(false);setArmed(false);}}
  }

@@ -1,0 +1,1022 @@
+[
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Welcome. Let me show you our four facilities before departure. This is the lounge welcome desk.",
+    "file": "1d0fc956e63ab76d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "desk",
+    "text": "When you come back, you can start preparing a haul here or take the tour again.",
+    "file": "59890d2da1c010e5.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "desk",
+    "text": "다시 오시면 여기서 운송 준비를 시작하거나 시설 안내를 다시 받으실 수 있어요.",
+    "file": "6656ece3cef15a90.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "This way, Captain. The cinema has screening times and introductory films.",
+    "file": "5e51c78f76128c83.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Next door is the archive. Look here for ship capacities and cargo specifications.",
+    "file": "6d86a40bea80559a.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Visit the service centre for past hauls and account settings.",
+    "file": "b0cf46a5e160437e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "desk",
+    "text": "For the control centre, take the shuttle from the boarding gate beside this desk.",
+    "file": "296a3f9c6f733a74.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "desk",
+    "text": "관제센터로 가시려면 데스크 옆 탑승 게이트를 이용하세요. 셔틀은 거기서 타시면 돼요.",
+    "file": "6ebd340bfa8c0f13.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Through those glass doors. Come with me. I’ll introduce you to the operator when we arrive.",
+    "file": "aa23f4f7c9cc7d59.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Operator, we have a visitor getting ready for a first haul.",
+    "file": "cf1a80c32acad57c.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Perfect timing! I’ve got the contract list open.",
+    "file": "d2b5c6deb6a5e7c6.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "At the mission console, compare pickup sites, destinations and payouts, then choose a job.",
+    "file": "3e22e291d47b17d3.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Once you’ve picked a job, bring up the star map. It shows where to load and the order of your stops.",
+    "file": "23ffc48b29f83d07.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "의뢰를 골랐으면 지도를 봐요. 어디서 싣고 어느 순서로 내릴지 한눈에 보이지.",
+    "file": "665d6f2b812e5e63.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Once you’re flying, open the control console. Your cargo and your next task are right there together!",
+    "file": "d17aff407b089b86.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Here we are at the trade centre. Let me introduce our newest visitor.",
+    "file": "958de04d19df2303.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "senior",
+    "text": "Good to meet you. If you’re staying in this system, I’ll help you find a run.",
+    "file": "75599577e73a23b4.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "senior",
+    "text": "아이고, 잘 왔어요. 이 행성계 안에서 다닐 길은 내가 같이 찾아 줄게요.",
+    "file": "391a745093277dda.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "senior",
+    "text": "Start with prices in trade control, behind the glass. You can plan a route for your ship and budget there.",
+    "file": "4706cf8a3bc67bbd.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "senior",
+    "text": "유리벽 안 무역관제실에서 시세부터 봐요. 내 배와 가진 돈에 맞춰 경로도 짤 수 있지.",
+    "file": "614d171ef2848956.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "broker",
+    "text": "I handle routes between systems. Tell me which system you intend to depart from.",
+    "file": "bf5de86369d15d54.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "broker",
+    "text": "행성계 간 항로는 제가 맡고 있어요. 어느 행성계에서 출발하실지 알려 주시죠.",
+    "file": "773379313365641b.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "broker",
+    "text": "After trading, visit the records room next door. Log your purchases and sales, then tally your stock and profit.",
+    "file": "af8d97a6e6272770.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "broker",
+    "text": "거래를 마치면 옆 거래기록실로 오세요. 실제 매입·판매를 기록하고 남은 화물과 수익을 정산할 수 있어요.",
+    "file": "ed78f58cf7b2f3b9.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Our last stop is the academy. Professor, where should a new pilot look before choosing a first job?",
+    "file": "f5670d5fdba4b218.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "I’m glad you asked. If a ship or mission is unfamiliar, look it up in the freight reference room.",
+    "file": "690e43641b1f6c91.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "In the classroom, compare contracts for your ship and reputation rank. Shall we start there?",
+    "file": "647371e6e8cb1f53.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "If you’re thinking of pairing two contracts, come to operations study. You can compare one combined run with two separate trips.",
+    "file": "950d4a4f7405e32f.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "That concludes our tour. Back at the facility map, you can choose where you’d like to go first.",
+    "file": "5f07b47369b9c6ef.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "At the trade centre, inspect the market and plan around your cash and ship. Choose your scope, then practice a purchase through settlement without saving anything.",
+    "file": "a6389998614d23a9.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "A promising price is only part of the picture: check demand, supply and timestamps too. These numbers are for practice; verify the live situation in game before trading.",
+    "file": "106cb6855db91afd.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Our example buys 32 SCU for 32,000, expects 38,400 from the sale and allows 1,000 aUEC in costs. The expected net result is 5,400, but it is not realized until the sale happens.",
+    "file": "158b5c93384a2f61.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Use the example buttons in order. Buying reduces cash and adds cargo. Travelling does not sell it: record the actual transactions and costs, then close the trade.",
+    "file": "3eda692fcaf2e772.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Practice complete. Open the real planning screen for your chosen advisor; your existing data stays intact. For joint trading, use Fleet mode with invite codes and its existing approval and settlement flow.",
+    "file": "e1d2bd125a63733b.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "We’ll collect freight in Stanton and take it to Pyro aboard a Hull B: six confirmed contracts, 363 SCU. This practice never saves to your real flight or account.",
+    "file": "e7018cc90bfc83c3.mp3"
+  },
+  {
+    "locale": "mix",
+    "speaker": "professor",
+    "text": "오늘은 Hull B로 스탠턴의 화물을 모아 파이로까지 운송해 볼게요. 확인된 6계약, 총 363 SCU예요. 연습 내용은 실제 운항이나 계정에 저장되지 않아요.",
+    "file": "2d784dabacee6370.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Our ship is a Hull B, departing Orison. The navigator handles routes and loading; the operator guides the route while you handle cargo. Choose your partner.",
+    "file": "44770165384332b5.mp3"
+  },
+  {
+    "locale": "mix",
+    "speaker": "professor",
+    "text": "함선은 Hull B, 출발지는 오리슨이에요. 항해사는 경로와 적재를 함께, 오퍼레이터는 경로만 안내해요. 원하는 방식을 골라 주세요.",
+    "file": "3cc61a6f779061c5.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Load the practice contracts and select all six. Check pickup, delivery and quantities first. For a real haul, import a log or screenshot, or enter the details yourself.",
+    "file": "45d73f34bd4440e3.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Calculate the route, then select stops to inspect the map and tasks. With the navigator, you can also inspect the expected cargo after each stop.",
+    "file": "000be2b237371234.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Start the practice run and confirm each task. During a real haul, confirm only after moving the cargo in the game. You can undo the previous task if needed.",
+    "file": "63cbe5015b7dfd82.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Practice complete. Continue to the real mission console when ready. Practice contracts are discarded; any contracts or flight you already had remain unchanged.",
+    "file": "2f7b30216b64345d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Choose a partner at the control centre, then check your ship and departure in the mission console. If the total SCU is unknown, the operator guides the route and you handle loading.",
+    "file": "1cff071cf9b26c70.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Start the game before STAM Navigator. Connect the app or read a log file in the mission console. Screenshots are recognized for review; manual entry is also available.",
+    "file": "33fc04c9dd2edbb4.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Check locations and quantities against your accepted contracts, then select this haul’s contracts. Review stop order and cargo at each stop. Total freight differs from the amount aboard at once.",
+    "file": "01472426ce83185e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Start the run and confirm work after doing it in game. Review logged contract changes before recalculating. Cargo already aboard for a cancelled contract is not silently removed.",
+    "file": "81ca54d252d08745.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "The archive shows ship capacity, cargo grids, performance and sources. Select the ship for your real flight in the mission console.",
+    "file": "5848b01e8cd43b30.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Check container sizes and loading rules. A cryopod counts as 1 SCU and stacks differently from ordinary crates. Reference data does not replace your accepted contract’s actual quantities.",
+    "file": "11f04bedc34d2451.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Use the sidebar for quick access to a screen. Select a place or marker in the scene to enter with its connected travel sequence. On mobile, open Spaces for the shortcuts.",
+    "file": "29ccd6fa90ad0afd.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "We’ll visit the academy and trade centre before the lounge. From its gate, the shuttle takes us to the orbital control centre.",
+    "file": "854668ecbcdcf7ae.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "A place for freight tips and know-how. Explore the lobby; training content will follow.",
+    "file": "ca52c9b31dda4175.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Where commerce meets logistics. Explore the lobby; trading services will follow.",
+    "file": "28a18c47e8671f1b.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Prepare for your next haul. Visit the welcome desk, service centre, archive and cinema.",
+    "file": "fdf4664dbb8a547d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Choose your flight partner here. The operator guides routes; the navigator handles routes and loading together.",
+    "file": "405a7342e790038f.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "At the left mission console, check your ship, departure and contracts, then calculate. Review contracts imported from logs, screenshots or manual entry here.",
+    "file": "5dab5a2cc139d6b7.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Inspect stop order and tasks on the central star map. Review the current route in realistic or holographic presentation.",
+    "file": "16050cef1ebb2781.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "During a run, the control console shows your current destination and tasks. Shall we practice a haul first? Your real flight records remain untouched.",
+    "file": "d9bd321045c8483f.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Captain, let me put you through to the academy. Professor, would you walk the Captain through a first hauling contract?",
+    "file": "80f561081fd8bda0.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Of course. Good to meet you, Captain. Shall we read the contract together? Let’s find two places first. Where do we pick up the cargo, and where do we deliver it?",
+    "file": "f4a39b738e8f31c5.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Captain, let me put you through to the academy. Professor, the Captain is preparing for a first trade. Could you start with the price board?",
+    "file": "a71107202d443f61.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Of course. Welcome, Captain. The same cargo can fetch a different price at each port. Let’s look at the board together and pick where to buy and where to sell.",
+    "file": "9a8fad9554dd7b7d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "There you are. Is the lounge to your liking? Allow me to show you around.",
+    "file": "7644eca3ada7774c.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "No need to rush. A fine departure deserves a little preparation.",
+    "file": "5fa870e63b50e2fe.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "guide",
+    "text": "Lost your way? Quite all right. You found me, so you are in the right place.",
+    "file": "77f4574b32090b89.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Oh, you’re here! Where are we heading today? I’m already excited!",
+    "file": "705fe1be31e96e05.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Over here! Have a moment for a chat?",
+    "file": "929243ea0cc384d9.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Good to see you! Space is huge, but I never miss someone saying hello.",
+    "file": "0822e1c0b9c53955.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Welcome. We will review the pre-departure checks in order.",
+    "file": "f01cd2a172873729.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "오셨습니까. 출발 전 확인할 사항부터 차례로 살펴보겠습니다.",
+    "file": "4864ef0cdcab6644.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Go ahead. Sound judgement requires sufficient information.",
+    "file": "29a04d866327882d.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "말씀하십시오. 정확한 판단에는 충분한 정보가 필요합니다.",
+    "file": "965a94174b6cc098.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "There is no need to hurry. It is better to move once preparations are complete.",
+    "file": "217630552f636057.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "서두를 필요는 없습니다. 준비를 마친 뒤 움직이는 편이 낫습니다.",
+    "file": "e5e8c1a444235bb8.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "senior",
+    "text": "Come in, Captain. Thinking of trading close to home? Let’s see what your ship can carry. A small load will do nicely for a first run.",
+    "file": "f4f4c025d92da836.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "senior",
+    "text": "어서 와요, 함장님. 이번 장사는 같은 행성계 안에서 해볼까요? 배에 얼마나 실을 수 있는지부터 봅시다. 첫 거래라면 작은 짐으로 다녀와도 충분해요.",
+    "file": "5f3193e3a7e2e839.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "broker",
+    "text": "Which system did you have in mind, Captain? I’d want more than someone’s word that there’s a buyer across the jump. When was demand there last checked?",
+    "file": "b8a3db5583c66bcf.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "broker",
+    "text": "어느 행성계로 가실 생각이죠, 함장님? 살 사람이 있다는 말만 듣고 건너가긴 이르죠. 그쪽 수요가 언제 확인됐는지부터 볼까요?",
+    "file": "a6145f883eb585a1.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "professor",
+    "text": "Pull up a chair, Captain. Any contracts catch your eye? Lay them out here beside me. Let’s see which loads would travel well together.",
+    "file": "26a21be04b72f5c2.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Open the mission console in Control. Choose your ship, departure and flight partner, then continue to import contracts.",
+    "file": "5bb7b805864dd2b5.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "관제센터 미션 콘솔에서 함선, 출발지, 운항 파트너를 정하십시오. 다음을 누르면 계약을 불러올 수 있습니다.",
+    "file": "581c7244ae4aef99.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Choose the navigator for route and cargo planning, or the operator for routes with manual loading.",
+    "file": "483a495a4e9f190d.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "항해사는 경로와 적재를 함께 계산합니다. 오퍼레이터는 경로를 안내하며 적재는 직접 관리합니다.",
+    "file": "f7f93c0b378a8417.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Check the log companion connection in Import contracts. You can also select Game.log, import screenshots or enter a contract manually.",
+    "file": "09875c624f3250ad.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "미션 콘솔의 계약 불러오기에서 로그 앱 연결 상태를 확인하십시오. 수신한 계약이 없으면 Game.log 선택, 스크린샷 인식, 직접 입력도 사용할 수 있습니다.",
+    "file": "e868b368889a14e2.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops.",
+    "file": "787026240395461b.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "계약 불러오기에서 이번 운송에 포함할 카드를 선택하십시오. 선택한 계약의 경유지를 함께 계산하며, 이번 운송에서 합계를 확인할 수 있습니다.",
+    "file": "a6a597902d67fb1d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control.",
+    "file": "bc5708b2f8ff9b25.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "미션 콘솔에서 계약을 선택하고 경로 계산을 누르십시오. 항로 지도에서 방문 순서를 검토한 뒤 운송 시작을 누르면 관제 콘솔로 이동합니다.",
+    "file": "262ed56f19382d19.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Finish the task in game, then use the completion button or Space in Control. With the companion connected, you can say loading complete or delivery complete.",
+    "file": "e7096558a0bde8a7.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "게임에서 작업을 마친 다음 관제 콘솔의 완료 버튼이나 스페이스를 누르십시오. 로그 앱이 연결되어 있으면 해당 단계에서 적재 완료 또는 배송 완료라고 말할 수 있습니다.",
+    "file": "0c13d521bb675061.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Use Undo in Control, then check the current step and cargo before continuing.",
+    "file": "4a82036dae53b3ea.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "관제 콘솔에서 직전 작업 되돌리기를 사용하십시오. 현재 단계와 선내 화물 상태를 확인한 뒤 계속 진행하십시오.",
+    "file": "09ceae7b8eb0d5d8.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Enter known quantities in contract details, or use the operator for route-only planning when quantities are unknown.",
+    "file": "5876feecfff344f0.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "계약 상세에서 확인한 수량을 보완할 수 있습니다. 수량을 모르면 오퍼레이터로 경로를 계산하고 적재는 직접 관리하십시오.",
+    "file": "70ce0921e1e029ac.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result.",
+    "file": "f2df3be9253eb3eb.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "계약 불러오기에서 스크린샷 여러 장 선택을 누르십시오. 인식한 뒤 계약별 픽업지, 배송지, 수량을 검토하십시오.",
+    "file": "aa9ab6341b791993.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Choose Manual entry in Import contracts. Use Import text if you already have the contract text.",
+    "file": "33695a2e2f0197fc.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "계약 불러오기에서 직접 입력을 선택하십시오. 계약 내용이 텍스트로 있으면 텍스트 가져오기도 사용할 수 있습니다.",
+    "file": "5735eeca5314ca81.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Select the active Game.log in the companion, then connect the log app in the mission console and check for incoming contracts.",
+    "file": "c1eb63d1f86cc758.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "로그 앱에서 현재 플레이 중인 Game.log를 선택하십시오. 웹 미션 콘솔의 계약 불러오기에서 로그 앱 연결을 누른 뒤 새 계약 수신을 확인하십시오.",
+    "file": "ac445515d6dcba8e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Enable Show this view in companion in freight or trade, then select Show overlay in the log app.",
+    "file": "859951bb7f6165db.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "운송이나 무역 화면의 로그 앱 오버레이에서 이 화면을 로그 앱에 표시를 켜십시오. 로그 앱에서 오버레이 표시를 누르십시오.",
+    "file": "ba9f50048d8d6345.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Hold the talk key while speaking, then release it to send. The default is the Back side button (Mouse 4). Change it in Navigator shortcut settings, or turn on continuous listening.",
+    "file": "3f494a06c442bb1e.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "말하기 키를 누른 채 말하고 손을 떼면 요청을 보냅니다. 기본은 마우스 옆면의 뒤로 버튼(마우스 4)이며, 네비게이터 단축키 설정에서 바꿀 수 있습니다. 계속 들으려면 연속 듣기를 켜세요.",
+    "file": "13793b579cf559e7.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Choose a narrator in Guidance voice. The Korean Supertonic previews are bundled. Live synthesis uses the local voice server.",
+    "file": "f372849fd45746dc.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "로그 앱의 안내 목소리에서 여성 또는 남성을 고르십시오. Supertonic 한국어 샘플은 바로 들을 수 있으며, 실시간 합성은 로컬 음성 서버를 사용합니다.",
+    "file": "e7bd066395371c0b.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Open Shortcut settings in the companion to check or change the overlay, prices, work and talk shortcuts.",
+    "file": "54d86aac6074e210.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "로그 앱의 단축키 설정에서 오버레이, 가격 보기, 내 작업, 눌러서 말하기 키를 확인하거나 변경하십시오.",
+    "file": "d5c23988b56f3610.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Select a commodity in Market prices to compare terminal buy and sell quotes. Check stock, demand and report time.",
+    "file": "3f50ddb40b20242f.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "무역센터 시세에서 품목을 선택하면 거래소별 매입가와 판매가를 볼 수 있습니다. 수요, 재고, 보고 시각도 함께 확인하십시오.",
+    "file": "4b4022a33a34fbd4.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Spoken quotes use current-patch reports from the last 24 hours with stock to buy or demand to sell. Missing reports are marked unavailable.",
+    "file": "7db43ae4b5a27b06.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "음성 시세는 현재 패치의 최근 24시간 보고 중 매입 재고나 판매 수요가 확인된 곳을 사용합니다. 조건에 맞는 보고가 없으면 가격 미확인으로 안내합니다.",
+    "file": "4bf5731bd84d50c0.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Set your funds, cargo capacity and origin in Trade. Calculate a plan, review the expected result, then record actual purchases and sales.",
+    "file": "65b633cec2b1a2b6.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "무역센터에서 자본, 함선 적재량과 출발지를 설정한 뒤 계획을 계산하십시오. 경로와 예상 손익을 검토하고 실제 매입과 판매를 기록하십시오.",
+    "file": "f5e92d5951c15d92.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Projected profit uses planning quotes. Check realized results against your recorded trades and expenses.",
+    "file": "98d1bfaabf045bdd.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "예상 수익은 계획 시세로 계산합니다. 실현 손익은 기록한 실제 판매와 비용을 바탕으로 확인하십시오.",
+    "file": "acbd727371434af8.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Open Fleet trading and join with an invite code. Check your assignment and report the trades you actually complete.",
+    "file": "cfab4a61eebe3b25.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "무역센터에서 함대 공동 교역을 열고 초대 코드로 참여하십시오. 내 담당 화물과 수량을 확인하고 실제 거래를 보고하십시오.",
+    "file": "19a34fdbf47c6848.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Choose a hauling or trading tutorial with the professor in the Academy. The lounge guide can also take you to the practice.",
+    "file": "d7eafb227dd070b8.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "아카데미 교수에게 운송 또는 무역 튜토리얼을 선택하십시오. 라운지 가이드에게서도 교수의 연습으로 이동할 수 있습니다.",
+    "file": "88409fb5a25dc71f.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Open Flight backup and restore on the freight screen. For the contract inbox alone use contract backup and import in the mission console.",
+    "file": "3e1c8db6190d1774.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "운송 화면에서 운항 백업·복원을 펼치십시오. 수신한 계약만 옮기려면 미션 콘솔의 계약 백업·불러오기를 사용하십시오.",
+    "file": "c65d69b2a4ef4a66.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "operator",
+    "text": "Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts.",
+    "file": "a7edb07423d922d2.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "operator",
+    "text": "다음 목적지, 적재 수량, 자본이나 품목 시세를 물어보십시오. 계약 불러오기, 항로 계산, 무역, 로그 연결, 마이크와 단축키 사용법도 안내합니다.",
+    "file": "c55b27f435254a5a.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Open the mission console in Control. Choose your ship, departure and flight partner, then continue to import contracts.",
+    "file": "8b03b4fcd938e067.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "관제센터 미션 콘솔에서 함선, 출발지, 운항 파트너를 정하십시오. 다음을 누르면 계약을 불러올 수 있습니다.",
+    "file": "981c399c6c3c1e27.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Choose the navigator for route and cargo planning, or the operator for routes with manual loading.",
+    "file": "37004da25397648d.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "항해사는 경로와 적재를 함께 계산합니다. 오퍼레이터는 경로를 안내하며 적재는 직접 관리합니다.",
+    "file": "fc675e7dfa747203.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Check the log companion connection in Import contracts. You can also select Game.log, import screenshots or enter a contract manually.",
+    "file": "285da50004b70186.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "미션 콘솔의 계약 불러오기에서 로그 앱 연결 상태를 확인하십시오. 수신한 계약이 없으면 Game.log 선택, 스크린샷 인식, 직접 입력도 사용할 수 있습니다.",
+    "file": "b4203780a1f07b10.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops.",
+    "file": "96f6f4aedb0935a8.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "계약 불러오기에서 이번 운송에 포함할 카드를 선택하십시오. 선택한 계약의 경유지를 함께 계산하며, 이번 운송에서 합계를 확인할 수 있습니다.",
+    "file": "28891d460ef06093.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control.",
+    "file": "5e5a49c273285945.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "미션 콘솔에서 계약을 선택하고 경로 계산을 누르십시오. 항로 지도에서 방문 순서를 검토한 뒤 운송 시작을 누르면 관제 콘솔로 이동합니다.",
+    "file": "3d2d7c048ff6733e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Finish the task in game, then use the completion button or Space in Control. With the companion connected, you can say loading complete or delivery complete.",
+    "file": "9403baf35d134b75.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "게임에서 작업을 마친 다음 관제 콘솔의 완료 버튼이나 스페이스를 누르십시오. 로그 앱이 연결되어 있으면 해당 단계에서 적재 완료 또는 배송 완료라고 말할 수 있습니다.",
+    "file": "bdccfd670363653d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Use Undo in Control, then check the current step and cargo before continuing.",
+    "file": "efd46802b6b189e2.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "관제 콘솔에서 직전 작업 되돌리기를 사용하십시오. 현재 단계와 선내 화물 상태를 확인한 뒤 계속 진행하십시오.",
+    "file": "b2689f4c9d4b3dbf.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Enter known quantities in contract details, or use the operator for route-only planning when quantities are unknown.",
+    "file": "528919cdb9949798.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "계약 상세에서 확인한 수량을 보완할 수 있습니다. 수량을 모르면 오퍼레이터로 경로를 계산하고 적재는 직접 관리하십시오.",
+    "file": "0fdc1c2960427f70.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result.",
+    "file": "c1672761361d4aeb.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "계약 불러오기에서 스크린샷 여러 장 선택을 누르십시오. 인식한 뒤 계약별 픽업지, 배송지, 수량을 검토하십시오.",
+    "file": "b93bc77a6cfa4199.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Choose Manual entry in Import contracts. Use Import text if you already have the contract text.",
+    "file": "c3864e1ad1ce8b3a.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "계약 불러오기에서 직접 입력을 선택하십시오. 계약 내용이 텍스트로 있으면 텍스트 가져오기도 사용할 수 있습니다.",
+    "file": "fefc2c6961cb387e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Select the active Game.log in the companion, then connect the log app in the mission console and check for incoming contracts.",
+    "file": "4be55bf9f7b4eb33.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "로그 앱에서 현재 플레이 중인 Game.log를 선택하십시오. 웹 미션 콘솔의 계약 불러오기에서 로그 앱 연결을 누른 뒤 새 계약 수신을 확인하십시오.",
+    "file": "a5fc734ddd4c1c7a.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Enable Show this view in companion in freight or trade, then select Show overlay in the log app.",
+    "file": "b207a00b0caf179a.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "운송이나 무역 화면의 로그 앱 오버레이에서 이 화면을 로그 앱에 표시를 켜십시오. 로그 앱에서 오버레이 표시를 누르십시오.",
+    "file": "252b12983e2e216d.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Hold the talk key while speaking, then release it to send. The default is the Back side button (Mouse 4). Change it in Navigator shortcut settings, or turn on continuous listening.",
+    "file": "a62c0c011bc85c05.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "말하기 키를 누른 채 말하고 손을 떼면 요청을 보냅니다. 기본은 마우스 옆면의 뒤로 버튼(마우스 4)이며, 네비게이터 단축키 설정에서 바꿀 수 있습니다. 계속 들으려면 연속 듣기를 켜세요.",
+    "file": "98b95c3f9e3e89b8.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Choose a narrator in Guidance voice. The Korean Supertonic previews are bundled. Live synthesis uses the local voice server.",
+    "file": "9667312ff0511d8b.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "로그 앱의 안내 목소리에서 여성 또는 남성을 고르십시오. Supertonic 한국어 샘플은 바로 들을 수 있으며, 실시간 합성은 로컬 음성 서버를 사용합니다.",
+    "file": "b711cc6b1bf7359e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Open Shortcut settings in the companion to check or change the overlay, prices, work and talk shortcuts.",
+    "file": "4cb3c535c0bb8069.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "로그 앱의 단축키 설정에서 오버레이, 가격 보기, 내 작업, 눌러서 말하기 키를 확인하거나 변경하십시오.",
+    "file": "ff28cbd867ba1b5e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Select a commodity in Market prices to compare terminal buy and sell quotes. Check stock, demand and report time.",
+    "file": "a9fdbb665fdc1a1b.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "무역센터 시세에서 품목을 선택하면 거래소별 매입가와 판매가를 볼 수 있습니다. 수요, 재고, 보고 시각도 함께 확인하십시오.",
+    "file": "a2be7d98118800a6.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Spoken quotes use current-patch reports from the last 24 hours with stock to buy or demand to sell. Missing reports are marked unavailable.",
+    "file": "0c532966c55951d8.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "음성 시세는 현재 패치의 최근 24시간 보고 중 매입 재고나 판매 수요가 확인된 곳을 사용합니다. 조건에 맞는 보고가 없으면 가격 미확인으로 안내합니다.",
+    "file": "099efd96e8199c39.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Set your funds, cargo capacity and origin in Trade. Calculate a plan, review the expected result, then record actual purchases and sales.",
+    "file": "c23bac62b2e3595f.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "무역센터에서 자본, 함선 적재량과 출발지를 설정한 뒤 계획을 계산하십시오. 경로와 예상 손익을 검토하고 실제 매입과 판매를 기록하십시오.",
+    "file": "9948b159d147ced8.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Projected profit uses planning quotes. Check realized results against your recorded trades and expenses.",
+    "file": "5d533661b08f9279.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "예상 수익은 계획 시세로 계산합니다. 실현 손익은 기록한 실제 판매와 비용을 바탕으로 확인하십시오.",
+    "file": "7f0277b03b25cb7e.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Open Fleet trading and join with an invite code. Check your assignment and report the trades you actually complete.",
+    "file": "7b7093068d1a7822.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "무역센터에서 함대 공동 교역을 열고 초대 코드로 참여하십시오. 내 담당 화물과 수량을 확인하고 실제 거래를 보고하십시오.",
+    "file": "068b9fa24abd6ebd.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Choose a hauling or trading tutorial with the professor in the Academy. The lounge guide can also take you to the practice.",
+    "file": "f32a8cf995fd533b.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "아카데미 교수에게 운송 또는 무역 튜토리얼을 선택하십시오. 라운지 가이드에게서도 교수의 연습으로 이동할 수 있습니다.",
+    "file": "46d8d968d151006c.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Open Flight backup and restore on the freight screen. For the contract inbox alone use contract backup and import in the mission console.",
+    "file": "2517d5a831e01e09.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "운송 화면에서 운항 백업·복원을 펼치십시오. 수신한 계약만 옮기려면 미션 콘솔의 계약 백업·불러오기를 사용하십시오.",
+    "file": "920fb763150f018b.mp3"
+  },
+  {
+    "locale": "en",
+    "speaker": "navigator",
+    "text": "Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts.",
+    "file": "a42f4442d82ece99.mp3"
+  },
+  {
+    "locale": "ko",
+    "speaker": "navigator",
+    "text": "다음 목적지, 적재 수량, 자본이나 품목 시세를 물어보십시오. 계약 불러오기, 항로 계산, 무역, 로그 연결, 마이크와 단축키 사용법도 안내합니다.",
+    "file": "cb117ba52fe4ce1f.mp3"
+  }
+]

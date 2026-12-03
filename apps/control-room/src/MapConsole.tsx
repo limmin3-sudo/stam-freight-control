@@ -7,7 +7,7 @@ import type {Locale} from './navigation';
 import {NavigationChart} from './NavigationChart';
 import type {ChartCommand} from './NavigationChart';
 import {PortSearch} from './PortSearch';
-import {PositionMap} from './PositionMap';
+import {LogPlace} from './LogPlace';
 import {GameMapView} from './GameMapView';
 import {placeName} from './mission-trial';
 const CargoViewport=lazy(()=>import('./CargoWorkspace').then(m=>({default:m.CargoViewport})));
@@ -18,9 +18,7 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
  const {plan,run}=flight.session;
  // Review variants share the same real map and flight state. The approved shell stays unchanged.
  const {look,choose:chooseLook,saved:lookSaved}=useChartLook();
- const [mapMode,setMapMode]=useState<'observed'|'route'|'window'|null>(null);
- const track=flight.receipts.positionTrack;
- const observed=mapMode==='observed'||(mapMode===null&&track.length>0);
+ const [mapMode,setMapMode]=useState<'route'|'window'>('route');
  const [selected,setSelected]=useState(Math.min(run?.index||0,Math.max(0,(plan?.visits.length||1)-1)));
  const [command,setCommand]=useState<ChartCommand>();
  const [orbits,setOrbits]=useState(true),[explore,setExplore]=useState(!plan),[cargo,setCargo]=useState(false),[box,setBox]=useState<string|null>(null),[location,setLocation]=useState('');
@@ -59,8 +57,8 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
   <div className="chart-layout" inert={cargo}>
    <section className="chart-space" aria-labelledby="chart-title">
     <header className="chart-title"><div><small>STAM / STELLAR CARTOGRAPHY</small><h1 id="chart-title" tabIndex={-1}>{t('입체 항로지도','3D navigation')}</h1></div><span><i/>{look==='hologram'?t('항법 홀로그램','NAVIGATION HOLOGRAM'):t('실사 항로지도','CELESTIAL NAVIGATION')}</span></header>
-    <div className="chart-look-switch" role="group" aria-label={t('지도 표현','Map appearance')}>{(['physical','hologram'] as const).map(value=><button key={value} aria-pressed={!observed&&mapMode!=='window'&&look===value} onClick={()=>{setMapMode('route');chooseLook(value);}}>{value==='physical'?t('실사','Physical'):t('홀로그램','Hologram')}</button>)}<button aria-pressed={observed} onClick={()=>setMapMode('observed')}>{t('내 위치','My position')}</button><button aria-pressed={mapMode==='window'} onClick={()=>setMapMode('window')}>{t('게임 지도 화면','In-game map')}</button>{!lookSaved&&<small role="status">{t('선택을 저장하지 못했습니다.','Could not remember this choice.')}</small>}</div>
-    {mapMode==='window'?<div className="chart-observed-position"><GameMapView en={en}/></div>:observed?<div className="chart-observed-position"><PositionMap track={track} connected={!['offline','off','error'].includes(flight.receipts.connection)} en={en}/></div>:<>
+    <div className="chart-look-switch" role="group" aria-label={t('지도 표현','Map appearance')}>{(['physical','hologram'] as const).map(value=><button key={value} aria-pressed={mapMode==='route'&&look===value} onClick={()=>{setMapMode('route');chooseLook(value);}}>{value==='physical'?t('실사','Physical'):t('홀로그램','Hologram')}</button>)}<button aria-pressed={mapMode==='window'} onClick={()=>setMapMode('window')}>{t('게임 지도 화면','In-game map')}</button>{!lookSaved&&<small role="status">{t('선택을 저장하지 못했습니다.','Could not remember this choice.')}</small>}</div>
+    {mapMode==='window'?<div className="chart-observed-position"><GameMapView en={en}/></div>:<>
     <NavigationChart locale={locale} look={look} plan={plan} index={selected} command={command} orbits={orbits} quality={quality} onSelect={p=>chooseLocation(p.id)}/>
     <div className="chart-view-tools" aria-label={t('지도 시점','Map camera')}>
      <button onClick={()=>send({kind:'home'})}>{t('전체 보기','Reset view')}</button><button onClick={()=>send({kind:'top'})}>{t('위에서','Top view')}</button><button onClick={()=>send({kind:'zoom',value:1.3})} aria-label={t('확대','Zoom in')}>＋</button><button onClick={()=>send({kind:'zoom',value:1/1.3})} aria-label={t('축소','Zoom out')}>−</button><button aria-pressed={orbits} onClick={()=>setOrbits(!orbits)}>{t('궤도','Orbits')}</button>
@@ -71,6 +69,7 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
    </section>
    <aside className="chart-itinerary" aria-label={t('운항 순서','Flight itinerary')}>
     <header><small>FLIGHT / ITINERARY</small><h2>{t('방문 순서','Stop order')} <span>{stopGroups.length}</span></h2><p>{plan?t('거점 선택으로 지도와 작업을 함께 확인하세요.','Select a stop to inspect its route and tasks.'):t('미션을 선택하면 계산한 항로가 여기에 표시됩니다.','Your calculated route appears here after selecting contracts.')}</p>{plan&&<div className="chart-route-summary"><span>{t('작업 단계','Task steps')} <b>{plan.visits.length}</b></span><span>{t('총 예상','Estimated total')} <b>{minutes(plan.seconds)}</b></span><span>{plan.mode==='simple'?t('경로 전용','Route only'):t('경로 · 적재','Route & cargo')}</span></div>}{plan&&plan.visits.length>0&&<button className="chart-current-stop" onClick={()=>go(current)}>{run?.finished?t('마지막 방문 보기','View final stop'):run?.started?t('현재 작업으로','Current task'):t('출발지로','Departure')} ↗</button>}</header>
+    <LogPlace place={flight.receipts.lastPlace} en={en} gameLanguage={locale==='ko'?'ko':'en'}/>
     <MapSaleGoal locale={locale} focus={id=>{chooseLocation(id);send({kind:'focus',id});}}/>
     <button className="chart-explore-toggle" aria-expanded={explore} onClick={()=>setExplore(!explore)}>{t('거점 검색 · 항성계 탐색','Search · Explore systems')} <span>{explore?'−':'＋'}</span></button>
     {explore&&<section className="chart-explore"><PortSearch locale={locale} label={t('거점 검색','Search locations')} onSelect={id=>{chooseLocation(id);send({kind:'focus',id});}}/>

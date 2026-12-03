@@ -1,5 +1,5 @@
 import {useEffect, useReducer, useRef, useState, type CSSProperties} from 'react';
-import {koreanRecording,stopRecording} from './korean-dialogue';
+import {dialogueRecording,stopRecording} from './korean-dialogue';
 import greetingGuide from './assets/dialogue-poses/director/02.webp';
 import gateGuide from './assets/dialogue-poses/director/04.webp';
 import {boardingGate, visitChapters, speakers} from './guided-visit-content';
@@ -76,7 +76,7 @@ export default function GuidedVisit({fromDesk,en,motion,sound,volume,onSound,onC
     if (!ready || entering) return;
     const advance=()=>dispatch({from:position,kind:'line'});
     let timer=window.setTimeout(advance,duration);
-    const recording=sound && !en && koreanRecording(cue.speaker,text);
+    const recording=sound && dialogueRecording(cue.speaker,text,en?'en':'ko');
     if(recording){
       const audio=new Audio(recording);
       audio.volume=volume/50;
@@ -90,23 +90,7 @@ export default function GuidedVisit({fromDesk,en,motion,sound,volume,onSound,onC
       void audio.play().catch(()=>{}); // The caption timer also covers blocked autoplay.
       return ()=>{clearTimeout(timer);stopRecording(audio);};
     }
-    const synth=window.speechSynthesis;
-    const voice=sound && synth?.getVoices().find(v=>v.localService && v.lang.toLowerCase().startsWith(en?'en':'ko'));
-    let speech:SpeechSynthesisUtterance|undefined;
-    if (voice && synth) {
-      speech=new SpeechSynthesisUtterance(text);
-      speech.voice=voice;
-      speech.lang=voice.lang;
-      speech.volume=volume/50;
-      speech.rate=cue.speaker==='operator'?1.09:1;
-      speech.onstart=()=>{clearTimeout(timer);timer=window.setTimeout(advance,duration*3);};
-      speech.onend=advance;
-      synth.speak(speech);
-    }
-    return ()=>{
-      clearTimeout(timer);
-      if(speech){speech.onstart=null;speech.onend=null;synth.cancel();}
-    };
+    return ()=>clearTimeout(timer);
   },[position,boarding,ready,entering,visible,en,text,duration,sound,volume,cue.speaker,travelMs,nextSection,onComplete]);
 
   const controlsLocked=position.traveling || entering;

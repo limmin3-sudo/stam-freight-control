@@ -59,7 +59,7 @@ export type ReadOutcome={code:'complete'|'partial'|'choose'|'unreadable'|'error'
 export type ReadOnce=(changedOnly?:boolean)=>Promise<ReadOutcome>;
 
 export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
- onFrame:(frame:Frame)=>Promise<ReadOutcome>,onReady:(read:ReadOnce)=>void,onVideo?:(video:HTMLVideoElement|null)=>void){
+ onFrame:(frame:Frame)=>Promise<ReadOutcome>,onReady:(read:ReadOnce)=>void){
  const stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'window'},audio:false});
  const video=document.createElement('video'),track=stream.getVideoTracks()[0]!;
  const reader=createOCRReader(language);
@@ -69,7 +69,7 @@ export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
  function stop(){
   if(stopped)return;
   stopped=true;signal.removeEventListener('abort',stop);track.removeEventListener('ended',stop);
-  stream.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;onVideo?.(null);void reader.close();finish();
+  stream.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;void reader.close();finish();
  }
  let lastPrint:Uint8ClampedArray|undefined;
  async function read(changedOnly=false):Promise<ReadOutcome>{
@@ -140,7 +140,7 @@ export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
   signal.addEventListener('abort',stop,{once:true});track.addEventListener('ended',stop,{once:true});
   if(track.getSettings().displaySurface!=='window')throw Error(language==='kor'?'공유 목록에서 Star Citizen 창을 선택하세요.':'Choose the Star Citizen application window.');
   video.muted=true;video.srcObject=stream;await video.play();
-  if(!stopped){onVideo?.(video);onReady(read);}
+  if(!stopped)onReady(read);
   await ended;
  }finally{stop();}
 }

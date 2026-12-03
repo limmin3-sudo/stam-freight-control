@@ -1,4 +1,6 @@
 import {useEffect, useRef} from 'react';
+import type {Locale} from './navigation';
+import localized from './voiceover-localized.json';
 import catalogue from './voiceover-ko.json';
 
 const assets = import.meta.glob<string>('./assets/voiceover-ko/*.mp3', {
@@ -8,9 +10,19 @@ const recordings = new Map(catalogue.map(({id,speaker,text}) => [
   speaker+'\n'+text, assets['./assets/voiceover-ko/'+id+'.mp3'],
 ]));
 
-export function koreanRecording(speaker:string, text:string) {
-  const role = speaker==='director'?'guide':speaker==='academic-advisor'?'professor':speaker;
-  return recordings.get(role+'\n'+text);
+const extraAssets = import.meta.glob<string>('./assets/voiceover-localized/*.mp3', {
+  eager:true, query:'?url&no-inline', import:'default',
+});
+const extra = new Map(localized.map(line => [
+  [line.locale,line.speaker,line.text].join('\n'), extraAssets['./assets/voiceover-localized/'+line.file],
+]));
+const aliases:Record<string,string> = {
+  director:'guide','academic-advisor':'professor','ling-broker':'broker','senior-trade-officer':'senior',
+};
+export function dialogueRecording(speaker:string, text:string, locale:Locale) {
+  const role=aliases[speaker]??speaker;
+  const key=role+'\n'+text;
+  return extra.get(locale+'\n'+key) ?? (locale==='en'?undefined:extra.get('ko\n'+key)??recordings.get(key));
 }
 
 export function stopRecording(audio:HTMLAudioElement) {
@@ -23,8 +35,8 @@ export function stopRecording(audio:HTMLAudioElement) {
 }
 
 // Manual dialogue advances only on the player's next action.
-export function useKoreanDialogue(speaker:string,text:string,enabled:boolean,volume:number) {
-  const url = enabled ? koreanRecording(speaker,text) : undefined;
+export function useDialogue(speaker:string,text:string,enabled:boolean,volume:number,locale:Locale) {
+  const url = enabled ? dialogueRecording(speaker,text,locale) : undefined;
   const current = useRef<HTMLAudioElement|null>(null);
   const level = useRef(volume);
   useEffect(()=>{

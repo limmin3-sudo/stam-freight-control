@@ -15,12 +15,14 @@ const station = code => Object.hasOwn(STATIONS,code||'') ? {name:STATIONS[code],
 // Only locations corroborated in the LIVE 13220821 client and local log.
 // Other inventory and route text may be player-defined. Do not expose it.
 const inventoryNames = new Map([
-  ['RR_P5_L2', 'Gaslight'], ['Stanton1_Lorville', 'Lorville'],
+  ['RR_P5_L2', 'Gaslight'], ['Stanton1_Lorville', 'Lorville'], ['Stanton4_NewBabbage', 'New Babbage'],
   ['RR_JP_PyroStanton', 'Stanton Gateway'], ['RR_JP_StantonPyro', 'Pyro Gateway'],
 ]);
 const routeOrigins = new Map([
   ['허스턴', 'Hurston'], ['Hurston', 'Hurston'],
   ['스탠턴 게이트웨이', 'Stanton Gateway'], ['Stanton Gateway', 'Stanton Gateway'],
+  ['가스라이트', 'Gaslight'], ['Gaslight', 'Gaslight'],
+  ['파이로 게이트웨이', 'Pyro Gateway'], ['Pyro Gateway', 'Pyro Gateway'],
 ]);
 const validStamp = at => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at||'') && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at;
 export const isNavigationEvent = e => e.type.startsWith('navigation-');
