@@ -1,3 +1,4 @@
+import {shipLabel} from './ship-catalogue';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import type {Locale} from './navigation';
@@ -85,7 +86,7 @@ export function CopilotStation({flight,locale,dock}:Props){
  const [rowPage,setRowPage]=useState({raw:store.raw,index:0});
  const pageIndex=rowPage.raw===store.raw?rowPage.index:0;
  const perPage=48;
- const actionId=useMemo(()=>crypto.randomUUID(),[store.raw,store.owner,selectedMode,pageIndex]);
+ const actionId=useMemo(()=>crypto.randomUUID(),[store.raw,store.owner,selectedMode,pageIndex,en]);
  type Buyer={label:string;terminalId:number;quantity:number;lotId:string};
  const [buyerMenu,setBuyerMenu]=useState<{id:string;token:string;rows:Buyer[]}|null>(null);
  const menu=buyerMenu?.id===actionId?buyerMenu:null;
@@ -136,6 +137,17 @@ export function CopilotStation({flight,locale,dock}:Props){
  const live=useRef(revision);live.current=revision;
  const proposal=(p:Proposal|null)=>{pendingRef.current=p;setPending(p);};
  function clear(){resetChat();setRideChat(false);filling.current=null;manual.current=null;unitFollowup.current=null;recordContext.current=null;generation.current++;proposal(null);choiceRef.current=null;setChoices([]);undoRef.current=null;setAnswer('');follow.current=null;}
+ useEffect(()=>{
+  generation.current++;
+  filling.current=null;
+  manual.current=null;
+  unitFollowup.current=null;
+  pendingRef.current=null;
+  choiceRef.current=null;
+  setPending(null);
+  setChoices([]);
+  setAnswer('');
+ },[en]);
  const unitFollowup=useRef<{stamp:string;until:number;kind:'buy'|'sell';index:number;qty:number}|null>(null);
  const recordContext=useRef<{lot:string;revision:string}|null>(null);
  const follow=useRef<{lot:string;at:number;revision:string}|null>(null);
@@ -377,6 +389,7 @@ export function CopilotStation({flight,locale,dock}:Props){
     const data=await response.json();
     if(request.signal.aborted)return '';
     if(!response.ok||typeof data.answer!=='string')return t('온라인 답변을 받지 못했어요. 로그인과 대화 사용 한도를 확인해 주세요.','Online reply unavailable. Check sign-in and conversation quota.');
+    if(en&&/[가-힣]/.test(data.answer))return 'Could not get an English reply. Please ask again.';
     previousChat.current={question,answer:data.answer.slice(0,1000)};return data.answer;
    }catch{return chatRequest.current===request?t('온라인 대화 연결을 확인해 주세요.','Check the online conversation connection.'):'';}
    finally{clearTimeout(timeout);if(chatRequest.current===request)chatRequest.current=null;}
@@ -521,6 +534,16 @@ export function CopilotStation({flight,locale,dock}:Props){
   return t('경유지 변경, 수신 계약 추가·제외, 판매 계획이나 실제 판매 기록을 말해 주세요.','Request a stop, add or remove a contract, plan a sale or record an actual sale.');
  }
  async function execute(command:string):Promise<string|void>{
+  if(command==='ui-language:en'||command==='ui-language:ko'||command==='ui-language:mix'){
+   const language=command.slice(12);
+   const [path,search]=location.hash.split('?');
+   const query=new URLSearchParams(search);
+   if(query.get('lang')!==language){
+    query.set('lang',language);
+    location.hash=(path||'#/division')+'?'+query;
+   }
+   return;
+  }
   try{
    if(command.startsWith('inbox:')){
     const [,stamp,op,index]=command.split(':');
@@ -640,7 +663,11 @@ export function CopilotStation({flight,locale,dock}:Props){
    if(command==='complete-flight:'+stepId&&stepId){flight.progress('complete',session);return;}
    const view=dock.read();if(view){view.onCommand(command);return;}
    if(['open-flight','show-my-work','open-trade','show-prices'].includes(command))location.hash=(command==='open-flight'||command==='show-my-work'?'#/operations?lang=':'#/division?facility=trade&room='+(command==='show-prices'?'market':'trade-operations')+'&lang=')+locale;
-  }catch(e){const message=e instanceof Error?e.message:stale();setAnswer(message);return message;}
+  }catch(e){
+  const detail=e instanceof Error?e.message:'';
+  const message=detail&&(!en||!/[가-힣]/.test(detail))?detail:stale();
+  setAnswer(message);return message;
+ }
  }
  const stepId=useMemo(()=>flight.active&&!flight.blocked&&!flight.busy&&!flight.receiptChanges.length&&visit?crypto.randomUUID():undefined,[session,flight.active,flight.blocked,flight.busy,flight.receiptChanges.length,visit]);
  const step=visit?.jumps[run?.jump??0]?'jump':visit?.events.some(e=>e.type==='departure')?'departure':visit?.events.every(e=>e.type==='pickup')?'pickup':visit?.events.every(e=>e.type==='delivery')?'delivery':'stop';
@@ -665,14 +692,14 @@ export function CopilotStation({flight,locale,dock}:Props){
   const events=jump||run?.finished?[]:(visit?.events??[]).filter(e=>(e.type==='pickup'||e.type==='delivery')&&!e.reservationContinuation);
   const navigation=main.mode==='flight'&&run&&plan?{
    destination:(run.finished?'':jump?jump.exitName:destination?name(destination.locationId):'').slice(0,100),
-   ship:plan.ship.name.slice(0,100),shipArt:shipImageRecord(plan.ship.id)?.file??'',
+   ship:shipLabel(plan.ship.id,plan.ship.name,locale).slice(0,100),shipArt:shipImageRecord(plan.ship.id)?.file??'',
    visitNumber:Math.min(run.index+1,plan.visits.length),visitCount:plan.visits.length,finished:!!run.finished,route:run.finished?[]:visits.slice(0,3).map(v=>name(v.locationId).slice(0,100)),
    cargo:events.slice(0,128).map(e=>({action:e.type as 'pickup'|'delivery',item:tradeLabel(e.commodity,'goods',locale).slice(0,100),scu:e.pickupQuantityUnknown||!e.scu?null:e.scu})),
    extra:Math.max(0,events.length-128)
   }:undefined;
   return {...main,inbox:main.mode==='flight'?inbox:undefined,switchable:true,navigation,partner,lines:[...new Set(notes.length?notes:[recommendation])].slice(0,6),guidance:{...main.guidance,task:[main.guidance?.task,selectedMode==='flight'?'':sale,suggestion].filter(Boolean).join(' / ').slice(0,220)||recommendation.slice(0,220)}};
  }
- const status=useCompanionLink(enabled,{receiptReadback:!!pending?.receipt,rideChat,display,receiptView,receiptHints,placePrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.placePrompt:undefined,quantityPrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.quantityPrompt:undefined,receiptFollowup:()=>!!filling.current&&filling.current.until>Date.now(),awaitingDetails:()=>manual.current?.stamp===live.current&&manual.current.until>Date.now()||unitFollowup.current?.stamp===actionId&&unitFollowup.current.until>Date.now(),proposal:pending&&pending.label.length<=210?pending.id:undefined,proposalText:pending?.label,execute,clear});
+ const status=useCompanionLink(enabled,{language:locale,receiptReadback:!!pending?.receipt,rideChat,display,receiptView,receiptHints,placePrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.placePrompt:undefined,quantityPrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.quantityPrompt:undefined,receiptFollowup:()=>!!filling.current&&filling.current.until>Date.now(),awaitingDetails:()=>manual.current?.stamp===live.current&&manual.current.until>Date.now()||unitFollowup.current?.stamp===actionId&&unitFollowup.current.until>Date.now(),proposal:pending&&pending.label.length<=210?pending.id:undefined,proposalText:pending?.label,execute,clear});
  const linkLabel:Record<string,string>={connected:t('앱 연결됨','App connected'),older:t('음성 편집은 앱 업데이트 필요','Update app for voice editing'),offline:t('네비게이터 연결 대기','Waiting for companion'),busy:t('다른 탭 연결 중','Connected in another tab'),upgrade:t('앱 업데이트 필요','App update required'),connecting:t('연결 중','Connecting')};
  return <><button type="button" className="copilot-open" onClick={()=>show(true)}>{t('부조종사','Copilot')}</button>{opened&&createPortal(<dialog className="copilot-dialog" ref={dialog} onClose={()=>show(false)} aria-labelledby="copilot-heading"><header><h2 id="copilot-heading">{t('운항 부조종사','Flight copilot')}</h2><button onClick={()=>dialog.current?.close()}>{t('닫기','Close')}</button></header>
  <p className="copilot-position">{task||sale||recommendation}</p>{task&&sale&&<p>{sale}</p>}

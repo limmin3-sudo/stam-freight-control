@@ -71,18 +71,17 @@
 }
 .ticker-modes button[aria-pressed=true] {color:#efd79f;border-color:#b19767}
 .trade-market-board .board-ticker {
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:4px;padding:8px 0 12px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 146px),1fr));align-items:stretch;gap:6px;padding:8px 0 12px;
 }
-.trade-market-board .board-ticker:lang(en) {grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .trade-market-board .board-ticker button {
-  display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;min-height:36px;
-  text-align:left;padding:3px 6px;background:#0e1d28;border:1px solid #334a59;border-radius:3px;
-  font:600 14px/1.12 BarlowAirReview,SUIT,sans-serif;color:#e0e8ed;
+  display:grid;grid-template-rows:1fr auto;align-items:start;gap:5px;min-width:0;min-height:55px;
+  text-align:left;padding:6px 8px;background:#0e1d28;border:1px solid #334a59;border-radius:3px;
+  font:600 14px/1.25 BarlowAirReview,SUIT,sans-serif;color:#e0e8ed;
 }
-.board-ticker .ticker-name {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board-ticker .ticker-name[data-shared-code] {white-space:normal;overflow-wrap:anywhere}
-.ticker-name small {display:block;font-size:12px;letter-spacing:.035em;color:#b1c0cc}
-.board-ticker button b {flex:none;font-size:15px}
+.board-ticker .ticker-name {min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.board-ticker .ticker-data {display:flex;min-width:0;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap}
+.ticker-data small {min-width:0;font-size:12px;letter-spacing:.035em;overflow-wrap:anywhere}
+.board-ticker button b {margin-inline-start:auto;font-size:15px;white-space:nowrap}
 .board-ticker [data-tone=buy],.trade-market-board .price-buy,.board-ticker [data-tone=low] {color:#ffac9d}
 .board-ticker [data-tone=sell],.trade-market-board .price-sell,.board-ticker [data-tone=high] {color:#9ad4ff}
 .board-ticker [data-tone=neutral] {color:#e1d9c3}
@@ -102,7 +101,7 @@
 .ticker-terminals thead th {position:sticky;top:0;background:#192a37;color:#dfd5bd}
 .pair-toolbar {padding-top:10px}
 
-.trade-market-board .board-ticker[data-expanded=false] {max-height:8rem;overflow-y:auto;align-content:start;scrollbar-gutter:stable}
+.trade-market-board .board-ticker[data-expanded=false] {max-height:11rem;overflow-y:auto;align-content:start;scrollbar-gutter:stable}
 .board-policy,.board-spread > small {display:block;font-size:.86rem;line-height:1.35}
 .board-policy {color:#f3cb8d}
 .ticker-detail summary {cursor:pointer;padding:.45rem}

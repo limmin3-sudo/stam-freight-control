@@ -78,7 +78,12 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   useOpeningMotion(root, visible);
 
   useEffect(() => {
+    const setPageLanguage = () => {
+      const route = parseSpaceRoute(location.hash || ('#' + location.search));
+      document.documentElement.lang = route.locale === 'en' ? 'en' : 'ko';
+    };
     const followRoute = () => {
+      setPageLanguage();
       const hash = location.hash;
       if (isOpeningReplay(hash)) {
         setHidden(readPreference('localStorage', openingHiddenKey) === '1');
@@ -91,6 +96,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
         window.scrollTo({top: 0, behavior: 'instant'});
       }
     };
+    setPageLanguage();
     window.addEventListener('hashchange', followRoute);
     return () => window.removeEventListener('hashchange', followRoute);
   }, [mode]);

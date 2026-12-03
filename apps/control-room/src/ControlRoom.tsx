@@ -1,3 +1,4 @@
+import {translateError} from '../../../i18n.mjs';
 import {ActiveFlightLog} from './ActiveFlightLog';
 import {FlightBackup} from './FlightBackup';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -78,7 +79,7 @@ export function ControlRoom({flight,contractsOpen,onContractsOpen}:{flight:Retur
         const next = { ...route, locale: event.target.value as Locale };
         history.replaceState(null, '', routeHash(next)+(route.screen==='operations'&&!controlMode?'&mode=workspace':'')); setRoute(next);
       }}>
-        <option value="ko">한국어</option><option value="mix">한/영</option><option value="en">English</option>
+        <option value="ko">{route.locale==='en'?'Korean':'한국어'}</option><option value="mix">{route.locale==='en'?'Korean / English':'한/영'}</option><option value="en">English</option>
       </select></label>
     </header>
 
@@ -96,7 +97,7 @@ export function ControlRoom({flight,contractsOpen,onContractsOpen}:{flight:Retur
         </div>
         <div className="bridge-bottom"><span className="scene-caption" aria-hidden="true">STAM / ORBITAL FREIGHT DIVISION</span><p>{copy.status}</p></div>
       </section> : <section className={`console-workspace workspace-${route.screen}`} aria-labelledby="workspace-title">
-        <div className="console-heading">{missionScreen&&<nav className="monitor-navigation" aria-label={copy.navigate}><a href={routeHash({...route,screen:'mission'})} aria-current="page">{copy.mission}</a><a href={routeHash({...route,screen:'map'})}>{route.locale==='en'?'Navigation hologram':'항법 홀로그램'}</a><a href={routeHash({...route,screen:'operations'})}>{copy.operations}</a><label>{copy.language}<select value={route.locale} onChange={e=>{const next={...route,locale:e.target.value as Locale};history.replaceState(null,'',routeHash(next));setRoute(next);}}><option value="ko">한국어</option><option value="mix">한/영</option><option value="en">English</option></select></label></nav>}<div><p className="eyebrow">STAM / {route.screen.toUpperCase()}</p><h1 id="workspace-title" ref={heading} tabIndex={-1}>{copy[route.screen]}</h1><p>{copy.descriptions[route.screen]}</p></div></div>
+        <div className="console-heading">{missionScreen&&<nav className="monitor-navigation" aria-label={copy.navigate}><a href={routeHash({...route,screen:'mission'})} aria-current="page">{copy.mission}</a><a href={routeHash({...route,screen:'map'})}>{route.locale==='en'?'Navigation hologram':'항법 홀로그램'}</a><a href={routeHash({...route,screen:'operations'})}>{copy.operations}</a><label>{copy.language}<select value={route.locale} onChange={e=>{const next={...route,locale:e.target.value as Locale};history.replaceState(null,'',routeHash(next));setRoute(next);}}><option value="ko">{route.locale==='en'?'Korean':'한국어'}</option><option value="mix">{route.locale==='en'?'Korean / English':'한/영'}</option><option value="en">English</option></select></label></nav>}<div><p className="eyebrow">STAM / {route.screen.toUpperCase()}</p><h1 id="workspace-title" ref={heading} tabIndex={-1}>{copy[route.screen]}</h1><p>{copy.descriptions[route.screen]}</p></div></div>
         <div className="console-display-content" tabIndex={0} role="region" aria-label={copy[route.screen]}>
         <div className="workspace-layout" data-screen={route.screen}>
           {route.screen==='mission'&&flight.active&&<ActiveFlightLog receipts={receipts} locale={route.locale}/>}
@@ -117,7 +118,7 @@ export function ControlRoom({flight,contractsOpen,onContractsOpen}:{flight:Retur
             {route.locale==='en'?(flight.locationUpdate==='invalid'?'Saved personal locations need review. Current coordinates are retained.':'Personal locations have changed. Current flight coordinates are retained.'):(flight.locationUpdate==='invalid'?'저장된 개인 장소를 확인하세요. 현재 좌표는 유지됩니다.':'개인 장소가 변경됐습니다. 현재 운항의 좌표는 유지됩니다.')}
             {!flight.session.run?.started&&<button disabled={flight.busy||flight.blocked} onClick={flight.refreshLocations}>{route.locale==='en'?'Apply to preparation · Replan required':'운항 준비에 적용 · 경로 재계산 필요'}</button>}
           </p>}
-          {(route.screen!=='operations'||!controlMode) && flight.error && <p role="alert">{flight.error}</p>}
+          {(route.screen!=='operations'||!controlMode) && flight.error && <p role="alert">{translateError(flight.error,route.locale==='en','Could not complete the flight action.')}</p>}
           {(route.screen!=='operations'||!controlMode) && flight.storageError && <p role="alert">{flight.storageError} <button onClick={flight.backup}>JSON</button></p>}
           {(route.screen!=='operations'||!controlMode) && flight.busy && <p role="status">{route.locale==='en'?'Calculating route…':'항로 계산 중…'}</p>}
           {route.screen==='mission' && plan && <a className="return-link" href={routeHash({...route,screen:'map'})}>{route.locale==='en'?'View flight route':'계산된 항로 보기'} →</a>}

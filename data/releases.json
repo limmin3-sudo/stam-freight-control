@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-03-beta-3-13-1",
+    "channel": "beta",
+    "version": "3.13.1",
+    "date": "2026-12-03",
+    "title": "영어 화면과 무역 상세공략",
+    "changes": [
+      "계정·운항 기록과 네비게이터·오버레이의 언어 연결을 개선했습니다. 업데이트 기록은 날짜까지만 표시합니다.",
+      "시세판에 긴 품목명이 표시되고 공식 한글패치 2.8.11의 용어를 사용합니다. 아카데미 운송 정보실에서 한·영 무역 상세공략과 항로 자료를 열 수 있습니다.",
+      "효과음은 첫 방문 시 켜져 있으며 선택한 설정을 기억합니다."
+    ],
+    "en": {
+      "title": "English interface and detailed trade guides",
+      "changes": [
+        "Account and flight screens, Navigator and the overlay follow the selected language. Release notes show dates only.",
+        "The market board wraps long commodity names. Academy Freight Information includes the full trade guides and route data. Korean terms follow STAM patch 2.8.11.",
+        "Sound effects are enabled on your first visit and remember your preference."
+      ]
+    }
+  },
+  {
     "id": "2026-12-03-beta-3-13-0",
     "channel": "beta",
     "version": "3.13.0",
@@ -323,7 +343,17 @@
       "라운지·관제센터·무역센터·아카데미에서 파트너를 누르면 접근 영상과 대화 패널이 열립니다. 대화 종료 후 시설 전경으로 돌아옵니다.",
       "가이드에게서 시설 둘러보기와 이용안내를 열 수 있습니다. 가이드와 지도 교수의 튜토리얼 메뉴는 아카데미의 같은 운송·무역 실습으로 연결됩니다.",
       "관제·무역 파트너 패널은 질문 중심으로 구성했습니다. 파트너 이름과 버튼은 한글 SUIT와 영문 Barlow의 실제 SemiBold 서체를 사용합니다."
-    ]
+    ],
+    "en": {
+      "title": "Facility partner conversations, academy practice, and freight and trade improvements",
+      "changes": [
+        "Compare commodities and terminals on the price board, then find a route for your ship and budget. After a partial sale, find another buyer for cargo still aboard.",
+        "The freight map groups consecutive stops and shows the contracts and quantities for each task. The navigator's console displays both the current load and the expected load after the stop.",
+        "Select a partner in the lounge, control centre, trade centre, or academy to open their approach sequence and dialogue. Ending the conversation takes you back to the facility.",
+        "The guide opens the facility tour and user guide. Both the guide and the professor link to the same academy freight and trade exercises.",
+        "Control-centre and trade partner panels focus on questions. Names and buttons use the SemiBold weights of SUIT for Korean and Barlow for English."
+      ]
+    }
   },
   {
     "id": "2026-11-18-beta-3-4-0",
@@ -336,7 +366,16 @@
       "무역센터의 오른쪽 문에서 거래기록실을 엽니다. 매입·판매·비용과 선내 잔량, 최종 손익을 확인할 수 있습니다. 수석 무역관은 행성계 내부 계획, 링 가문 중개인은 행성계 간 계획을 엽니다.",
       "아카데미에서 운송·무역 팁을 검색할 수 있습니다. 안내데스크의 가이드와 네 시설을 둘러본 뒤 사업부 지도로 돌아옵니다.",
       "시설 공통 상단바와 사이드바를 개편하고 기존 비행 도구에도 승인된 오퍼레이터·항해사 초상을 적용했습니다. 웹은 태블릿과 데스크톱 화면을 지원합니다."
-    ]
+    ],
+    "en": {
+      "title": "Price board, trade records, and guided facility tour",
+      "changes": [
+        "Search Trade Control by Korean name or UEX code and compare terminal-level buy prices, sell prices, and quantities. Open the selected quote in a route plan for your ship and budget.",
+        "The right-hand door at the trade centre opens Trade Records, with purchases, sales, costs, remaining cargo and results. The senior trade officer opens in-system plans and the House Ling broker opens interstellar plans.",
+        "Search for freight and trade tips in the academy. The welcome desk guide visits four facilities and returns to the division map.",
+        "The facility header and sidebar were redesigned, and the approved operator and navigator portraits were added to the flight tools. The web app supports tablet and desktop screens."
+      ]
+    }
   },
   {
     "id": "2026-11-18-beta-3-3-0",
@@ -350,7 +389,17 @@
       "무역센터·아카데미의 장소와 인물을 누르면 가까이 접근하며 기존 내부 화면으로 연결됩니다. 사이드바에서는 빠르게 이동할 수 있습니다.",
       "관제 파트너·수석 무역관·링 가문 중개인·지도 교수의 근접 대화를 연결했습니다. 담당 무역 범위와 아카데미 세 방을 선택하고 전경으로 돌아갈 수 있습니다.",
       "기존 무역 튜토리얼과 개인·함대 무역, 운송·저장 기능을 유지했습니다. 로그 앱은 기존 1.5.1을 계속 제공합니다."
-    ]
+    ],
+    "en": {
+      "title": "Shared interface and facility and partner approach sequences",
+      "changes": [
+        "The division and facilities use a shared black-glass header and sidebar with gold trim. The current location appears in amber, with a shortcut to the division grounds.",
+        "The flight console has metal instruments and ship images. Ship, partner and mission management, expansion and pinning remain available.",
+        "Selecting a destination or staff member at the trade centre or academy approaches them before opening the existing feature. The sidebar offers direct navigation.",
+        "Added close-up encounters for control-centre partners, the senior trade officer, the House Ling broker and the professor. Choose a trade scope or one of the three academy rooms, then return to the lobby.",
+        "Trade tutorials, personal and fleet trade, freight and saving remain available. The log app stays on version 1.5.1."
+      ]
+    }
   },
   {
     "id": "2026-11-17-beta-3-2-0",
@@ -363,7 +412,16 @@
       "연습 내용은 메모리에서만 관리하며 실제 운항·교역 장부·계정에 저장하지 않습니다. 연습을 마치면 선택한 담당자의 실제 무역 계획 화면으로 이동합니다.",
       "로그 앱1.5.1에 승인된 검은 유리·금색 프레임, 금속 계기판, 청록 유리 버튼과 사업부 전경 배경을 적용했습니다. Barlow/SUIT Medium 500 서체, 버튼 중앙 정렬과 작은 창 스크롤을 보완했습니다.",
       "기존 운송 연습·시설 투어·로그 연결·자동 탐색·언어와 경로 저장·트레이·단축키·오버레이 기능을 유지했습니다. 기존 앱1.5.0 설치 파일은 그대로 보존합니다."
-    ]
+    ],
+    "en": {
+      "title": "Trade tutorial and log app redesign",
+      "changes": [
+        "Start the trade tutorial from the welcome desk. Practice choosing a scope, checking sample quotes and plans, buying, travelling, selling, recording expenses and closing a run.",
+        "Practice stays in memory and does not write to a flight, trade ledger or account. After the exercise, open the real planner for the chosen advisor.",
+        "Log app 1.5.1 uses the approved black glass, gold trim, metal controls, teal glass buttons and division panorama. Barlow and SUIT Medium 500, button alignment and scrolling in small windows were refined.",
+        "Hauling practice, tours, log linking and discovery, saved language and path, tray controls, shortcuts and overlays remain available. The previous 1.5.0 installer was retained."
+      ]
+    }
   },
   {
     "id": "2026-11-17-beta-3-1-0",
@@ -378,7 +436,18 @@
       "교역 후보 비교·조건 요약·품목과 지역 검색, 갤럭시 화물 모듈 등 함선 변형별 검색을 보완했습니다. 아카데미 설명을 현재 제공하는 교역 흐름에 맞췄습니다.",
       "로그 앱 1.5는 선택한 운송·교역 요약을 오버레이로 표시합니다. 전역 단축키와 선택형 로컬 음성은 STAM 화면·조회·오버레이만 조작합니다. 음성 인식은 Windows에 설치된 언어 엔진이 필요합니다.",
       "기존 로그인·운항과 무역 기록·백업·로그 수신은 유지합니다. 공개 모집·권한 위임·종료 후 알림·푸시·UEX 직접 제출은 포함하지 않습니다."
-    ]
+    ],
+    "en": {
+      "title": "Personal and fleet trade operations and log app 1.5",
+      "changes": [
+        "Switch between personal and fleet trade in Trade Control. Personal trade separates current tasks, inventory, records and settlement, with price comparison and partial transactions.",
+        "Join a fleet trade with an invite code and report assigned cargo, contributions and transactions. The captain approves reports and reviews remaining cargo and pending reports before settlement.",
+        "Added fleet chat, captain announcements, allocation suggestions based on shared cash and demand, and a signed-in buy and sell board. The app does not transfer aUEC or execute game trades.",
+        "Improved quote comparison, criteria summaries, commodity and region searches, and ship variants such as the Galaxy cargo module. Academy material follows the live trade workflow.",
+        "Log app 1.5 shows the selected flight or trade summary in its overlay. Global shortcuts and optional local voice commands control STAM views, lookups and overlays. Recognition requires the relevant Windows speech language.",
+        "Sign-in, flight and trade records, backups and log intake remain available. Public recruiting, delegated permissions, post-close notifications, push messaging and direct UEX submissions are outside this release."
+      ]
+    }
   },
   {
     "id": "2026-11-17-beta-3-0-0",
@@ -393,7 +462,18 @@
       "실제 매입·부분 판매·보관·회수·비용·마감을 확인 후 기록하고 백업할 수 있습니다. 계정 저장을 연결하면 무역 기록도 다른 기기에서 비교·확인 후 이어갈 수 있습니다.",
       "아카데미에 운송 정보실·교육실·작전 연구실을 추가했습니다. 미션·함선·화물 자료, 초반 미션 조합, 확인된 6계약·363 SCU 사례의 경로·적재 비교를 제공합니다.",
       "공용 모니터·유리 패널과 Barlow/SUIT 서체를 두 센터에 적용했습니다. 기존 운송 기록·계정·로그 앱 연결은 유지하며, 새 통합 둘러보기와 운송·무역별 튜토리얼은 후속 작업입니다."
-    ]
+    ],
+    "en": {
+      "title": "STAM Freight Division, Trade Centre and Academy",
+      "changes": [
+        "Open the lounge, control centre, trade centre or academy from the division grounds. The grounds replace the previous arrival film as the starting view.",
+        "The trade centre adds market information, route planning and operations. Compare in-system and interstellar advisors, risk and legality, reserves, mixed cargo, round trips, consecutive trades and buyers for cargo you already own.",
+        "Trade Control focuses on inventory and terminal prices, demand and margin. It includes a compact comparison chart and regional search, with optional map, loading and advisor panels.",
+        "Confirm and log purchases, partial sales, storage, retrieval, expenses and settlement. Back up trade records or compare them on another device with account saving.",
+        "The academy adds freight information, education and operations study. It includes mission, ship and cargo references, early contract combinations and a confirmed six-contract, 363 SCU case study.",
+        "Both centres use the shared monitor, glass panels and Barlow and SUIT. Freight records, accounts and the log link remain available. The combined tour and separate freight and trade tutorials are follow-up work."
+      ]
+    }
   },
   {
     "id": "2026-11-16-beta-2-10-0",
@@ -406,7 +486,16 @@
       "안내데스크의 운송 절차 안내를 새 이용안내에 연결했습니다. 로그 연결 순서는 게임 실행 → STAM 로그 앱 실행 → 미션 콘솔 연결로 안내합니다.",
       "로그인·회원가입에 Firebase 인증, Google 기본 프로필·이메일 사용 범위와 계정 운항 저장에 대한 설명을 추가했습니다.",
       "첫 입장 영상이 끝나거나 마우스로 건너뛸 때 라운지 메뉴에 불필요한 사각 포커스 테두리가 나타나는 현상을 수정했습니다. 키보드 이동 표시와 기존 고정 메뉴·운항 데이터는 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Illustrated user guide and sign-in disclosures",
+      "changes": [
+        "The service centre and archive cover first haul, importing missions, flight controls, saving and resuming, and troubleshooting, with screenshots and direct links.",
+        "The welcome desk links to the new freight guide. The log setup sequence is to start the game, launch the STAM log app, then connect from Mission Console.",
+        "Sign-in and registration explain Firebase authentication, the Google profile and email fields used, and account flight saving.",
+        "Fixed stray rectangular focus outlines on lounge links after the opening video or a mouse skip. Keyboard focus, the fixed menu and saved flights remain available."
+      ]
+    }
   },
   {
     "id": "2026-11-15-beta-2-9-0",
@@ -420,7 +509,17 @@
       "아카이브에 함선·화물 검색과 상세 자료, 관련 미션 연결을 추가했습니다. 지도에서 실사·홀로그램을 선택하고 관제에서도 선택을 유지합니다.",
       "4.10.3 기준 미션·함선 성능·기본 퀀텀·좌표 자료와 신규 함선 구성을 반영했습니다. 자료가 없는 구성은 기존 값을 보존하고 출처 차이를 구분합니다.",
       "서비스센터 내부 구성과 FLIGHT CONSOLE의 계정·로그 연결 표시를 정리하고 지도·적재 재질을 보강했습니다. 기존 역할별 관제·운항 진행·백업과 라운지 투어를 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Resume account flights, installable log app, and 4.10.3 references",
+      "changes": [
+        "Save a flight from the service centre, then compare and resume it on another device. Cargo locations and progress are preserved, and concurrent save conflicts are shown.",
+        "The STAM log link app 1.4 has an installer. A single STAM icon launches or restores it, reconnects to a previous log, receives updates in the tray and links to Mission Console.",
+        "The archive adds ship and cargo search, details, and related missions. The map offers photographic and holographic modes and shares that choice with flight operations.",
+        "Updated missions, ship performance, default quantum equipment, coordinates and ship configurations for 4.10.3. Existing values are kept where data is unavailable, with source differences identified.",
+        "Refined the service centre, flight console account and log status, and map and cargo materials. Partner consoles, flight progress, backups and the lounge tour remain available."
+      ]
+    }
   },
   {
     "id": "2026-11-14-beta-2-8-0",
@@ -434,7 +533,17 @@
       "서비스센터에서 계정·운송기록·피드백·업데이트를 확인합니다. 미션 자료의 출처와 차이를 비교하고 개인 장소를 운항에 사용할 수 있습니다.",
       "계약 종료·취소·변경은 확인 후 남은 경로에 반영합니다. 실린 취소 화물은 선내 보류하고, 실제로 내린 상자만 확인해서 정리합니다.",
       "탭 안에서 수신함과 보완 내용을 유지하며 계정 전환·저장 실패 시 운항 보호를 보강했습니다. 운항 백업과 적재 구역별 유효 용량 표시를 개선했습니다."
-    ]
+    ],
+    "en": {
+      "title": "Lounge guide tour, service centre and changes to active flights",
+      "changes": [
+        "Start the lounge tour from the welcome desk and follow the guide through the cinema, archive, service centre and gate. Use the real menus at each stop as you advance.",
+        "The lounge and control-centre sidebar, Flight Console, archive references, first haul and normal travel remain available. The large space buttons follow the selected language.",
+        "The service centre hosts the account, flight records, feedback and updates. Compare mission sources and use personal locations in a flight.",
+        "Confirm completed, cancelled or changed contracts before updating the remaining route. Cancelled cargo stays aboard until its actual unloading is confirmed.",
+        "The inbox and corrections stay in the tab, with additional safeguards when changing accounts or a save fails. Flight backups and effective capacity per cargo grid were improved."
+      ]
+    }
   },
   {
     "id": "2026-11-13-beta-2-7-0",
@@ -448,7 +557,17 @@
       "적재 카메라 선택 표시, 비활성 그리드 숨김과 방향 글자 배치를 정리했습니다. 실제 화물 위치와 계약 소유권은 유지합니다.",
       "안내데스크와 파트너 대화에 정면 단일 유리 홀로그램을 적용했습니다. 기존 가이드 접근·대기·복귀 영상은 유지합니다.",
       "일반 공간 이동과 게이트는 깊은 확대, STAM 로고와 짧은 점등으로 연결합니다. 장소명 클릭과 금빛 강조를 지원하며 효과음은 켜짐 설정을 따릅니다."
-    ]
+    ],
+    "en": {
+      "title": "Navigator console, cargo controls, and shared holographic transitions",
+      "changes": [
+        "The route map, operations console and cargo view share typography, even glass borders and gold highlights. Map locations use unboxed labels.",
+        "The navigator always shows the map and 3D load together, with the current destination and task. The bridge operator shows the route and visit order.",
+        "Refined the cargo camera selector, visibility of inactive grids and direction labels while retaining physical cargo positions and contract ownership.",
+        "The welcome desk and partner conversations use a single front-facing glass panel. Existing guide approach, idle and return footage remain available.",
+        "Travel and gate sequences use a deep zoom, the STAM logo and a brief ignition. Location labels are clickable and effects follow the sound setting."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-6-0",
@@ -462,7 +581,17 @@
       "스크린샷 OCR 검토와 배송지별 총 SCU 입력을 보완했습니다. 여러 픽업의 배송 총량은 한 번만 예약합니다.",
       "총 SCU 없이 계속하면 오퍼레이터가 경로만 계산하며 관제에서 적재 3D를 표시하지 않습니다. 항해사는 알려진 배송 총량으로 경로와 적재를 계산합니다.",
       "SCMDB 자료를 우선하고 누락 정보는 같은 정의 ID의 위키 자료로 보충합니다. 출처와 버전을 표시하고 실제 수주 정보는 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Fixed facility navigation and improved mission setup",
+      "changes": [
+        "The lounge, control centre and consoles retain a fixed header and a collapsible sidebar. A smaller input area brings contract cards into view sooner.",
+        "Aligned fonts and holographic borders in Mission Console, Service Centre, Archive and Cinema, and removed duplicate return buttons.",
+        "Improved screenshot OCR review and entry of total SCU per destination. The total for a delivery served by several pickups is reserved once.",
+        "Continuing without a total SCU gives an operator route without a 3D cargo display. The navigator uses known delivery totals to calculate route and loading.",
+        "SCMDB remains the primary reference, with missing fields filled from the same Wiki definition ID. Sources and versions are shown and accepted contract data is preserved."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-5-0",
@@ -473,7 +602,14 @@
     "changes": [
       "라운지에서 게이트까지 이동하고 셔틀이 도착·착륙한 뒤 탑승하는 확정 영상 순서를 복원했습니다.",
       "약 24초의 한 영상으로 이어 재생하며 소리 전환·취소·관제센터 바로 이동을 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Restored boarding gate sequence",
+      "changes": [
+        "Restored the approved sequence from the lounge to the gate, including shuttle arrival, landing and boarding.",
+        "The sequence plays as one film of about 24 seconds and retains sound, cancel and direct access to the control centre."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-4-0",
@@ -485,7 +621,15 @@
       "관제 콘솔에서 현재 위치·다음 거점·픽업과 배송·완료 및 되돌리기를 한곳에서 확인합니다. 모바일에서도 운항 진행이 먼저 보입니다.",
       "적재 3D를 필요할 때 열고 선적 기록과 작업 전·후 예상 배치를 구분합니다. 예상 배치를 보거나 닫아도 운항은 진행되지 않습니다.",
       "지도·관제·선택한 상자에 상자 구성 확인, 총량 확인, 최대치 기준을 표시합니다. 배송 총량 예약과 미확인 픽업 분배를 구분합니다."
-    ]
+    ],
+    "en": {
+      "title": "Flight-progress console and quantity evidence",
+      "changes": [
+        "Flight Operations groups current position, next stop, pickups, deliveries, completion and undo. Progress appears first on mobile.",
+        "Open the 3D cargo view on demand to distinguish recorded loads from projections before and after work. Opening or closing a projection does not advance the flight.",
+        "The map, console and selected crates distinguish confirmed container counts, known totals and upper bounds. Delivery reservations are separated from unknown pickup allocation."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-3-0",
@@ -497,7 +641,15 @@
       "미션 카드를 직접 선택하고 배송 수량을 보완해 파트너별 항로와 적재 계획을 계산할 수 있습니다.",
       "관제센터 전경에는 원본의 큰 푸른 행성이 보이고, 테이블을 선택하면 입체 항로지도에서 방문 순서와 적재 상태를 확인할 수 있습니다.",
       "원본 라운지와 가이드 전신을 복원하고 안내데스크 왕복·대기 영상과 셔틀 탑승을 연결했습니다."
-    ]
+    ],
+    "en": {
+      "title": "Mission Console, 3D route map and lounge sequences",
+      "changes": [
+        "Select contracts and fill in delivery quantities before calculating each partner's route and loading plan.",
+        "The control-centre backdrop includes the original large blue planet. Select the table to view visit order and cargo on the 3D route map.",
+        "Restored the original lounge and full-length guide, and connected the welcome desk approach, idle and return sequences and shuttle boarding."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-2-0",
@@ -509,7 +661,15 @@
       "라운지 탑승 게이트에서 확정된 셔틀 탑승 영상을 재생하고, 종료 후 관제센터로 이동합니다.",
       "영상 중 소리 전환·바로 이동·취소를 제공하고, 모바일 인라인 재생과 재생 실패 시 이동을 지원합니다.",
       "공간 바로가기와 연출 끄기, 저장된 계약·적재·운항 진행을 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Shuttle boarding and control-centre link",
+      "changes": [
+        "The lounge boarding gate plays the approved shuttle sequence and then opens the control centre.",
+        "The film includes sound, skip and cancel. Inline mobile playback and recovery from playback failure are supported.",
+        "Space shortcuts, reduced transitions, saved contracts, cargo and flight progress remain available."
+      ]
+    }
   },
   {
     "id": "2026-11-12-beta-2-1-0",
@@ -523,7 +683,17 @@
       "항로 지도와 관제 콘솔의 지도·적재·파트너 안내를 정리하고 서비스센터에서 완료 운송기록과 계정 메뉴를 열 수 있습니다.",
       "플라이트 가이드 접근 영상, 두 대기 영상의 교대 반복, 통합 홀로그램과 수납 완료 후 라운지 복귀 영상을 실제 안내데스크에 연결했습니다.",
       "기존 운송 도구와 저장된 계약·운항 진행을 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "Live freight operations and welcome desk approach and return",
+      "changes": [
+        "Review and supplement received contracts in Mission Console, combine them into a flight and calculate a route. Review multiple screenshots and adjust quantities and container sizes before departure.",
+        "Connected the operator's route, navigator's detailed loading, changing the visit order, flight progress and undo.",
+        "Refined the map, load and partner guidance in route and operations tools. Open completed flight records and account controls in the service centre.",
+        "Connected the guide's approach, two alternating idle clips, the combined hologram and the return-to-lounge video after the desk panel retracts.",
+        "Existing freight tools, saved contracts and flight progress remain available."
+      ]
+    }
   },
   {
     "id": "2026-11-11-beta-2-0-0",
@@ -537,7 +707,17 @@
       "지도의 확대·축소 제한과 시점 초기화를 제공하고, 현재 메뉴를 주황빛으로 표시합니다.",
       "실제 계약·운송·적재 기능은 상단 기존 운송 도구에서 계속 사용할 수 있습니다. 새 공간 화면의 업무 연결은 개발 중입니다.",
       "Windows 연결 앱의 기존 운송 화면과 사용자 저장 데이터는 유지합니다."
-    ]
+    ],
+    "en": {
+      "title": "STAM lounge and control centre",
+      "changes": [
+        "The director's subtitled lounge preparation film opens the experience. Finish or skip it to enter the new STAM lounge.",
+        "Added the lounge, control centre, hologram menus, star-system explorer, station and Lagrange markers.",
+        "The map provides zoom limits and a camera reset, and the active menu appears in amber.",
+        "Contracts, freight and loading remain available through the original freight tool in the header while the new rooms are being connected.",
+        "The Windows bridge's freight view and saved user data remain available."
+      ]
+    }
   },
   {
     "id": "2026-11-09-beta-1-2-0",
@@ -552,7 +732,18 @@
       "로그의 실제 수량을 우선하며, 미확인 수량의 최대치 예상과 실제 수량을 구분합니다.",
       "골렘 OX 화물을 래프트처럼 상단 그리드에서 아래로 매달아 표시합니다.",
       "업데이트 후 이전 수신 모듈이 캐시에서 섞이지 않도록 배포 처리를 개선했습니다."
-    ]
+    ],
+    "en": {
+      "title": "Regional freight receipt and Korean patch compatibility",
+      "changes": [
+        "Corrected grouping of regional Covalex contracts and preserved each contract's commodity, destination and quantity.",
+        "Recognizes delivery wording and alternate names from Korean patches, including silicon, corundum and work centres.",
+        "Improved matching of NB Int. Spaceport to New Babbage and recognition of Riker Memorial Spaceport.",
+        "Prioritizes actual quantities from the log and distinguishes projected upper bounds from known quantities.",
+        "Golem Ox cargo hangs from the upper grid like RAFT cargo.",
+        "Improved cache handling so obsolete intake modules are not mixed into an update."
+      ]
+    }
   },
   {
     "id": "2026-11-09-beta-1-1-0",

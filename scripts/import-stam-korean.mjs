@@ -65,6 +65,13 @@ const savedGoodNames=['CryoPod','CryoPod (Vanduul)', ...[...additionalKeys.keys(
 const places={},goods={};
 for(const n of [...new Set([...savedPlaceNames,...locations.map(p=>p.name)])].sort()){if(placeholder(n))continue;const v=translate(n,placeRank);if(v)places[n]=v;}
 for(const n of [...new Set([...savedGoodNames,...missions.flatMap(m=>m.orders.map(o=>o[0]))])].sort()){if(placeholder(n))continue;const v=translate(n,goodRank);if(v)goods[n]=v;}
-const out={schema:1,source:label,patch:{build:patch.meta.build||null,count:patch.meta.count??ko.size},englishBuild,places,goods};
+const previous=fs.existsSync('data/stam-korean.json')?JSON.parse(fs.readFileSync('data/stam-korean.json','utf8')):{};
+const previousGoods={};
+for(const [name,current] of Object.entries(goods)){
+ const aliases=[...(previous.previousGoods?.[name]||[]),previous.goods?.[name]];
+ const kept=[...new Set(aliases.filter(value=>value&&value!==current))];
+ if(kept.length)previousGoods[name]=kept;
+}
+const out={schema:1,source:label,patch:{build:patch.meta.build||null,count:patch.meta.count??ko.size},englishBuild,places,goods,previousGoods};
 fs.writeFileSync('data/stam-korean.json',JSON.stringify(out,null,2)+'\n');
 console.log({places:Object.keys(places).length,goods:Object.keys(goods).length,patchBuild:out.patch.build,englishBuild});

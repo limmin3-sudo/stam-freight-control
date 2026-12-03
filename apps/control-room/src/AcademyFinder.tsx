@@ -6,11 +6,12 @@ import {shipLabel, shipMatches} from './ship-catalogue';
 
 export type AcademyDestination =
   | {room:'education'; section:'lessons' | 'combinations'; lesson?:string}
-  | {room:'freight-information'; section:'ships' | 'cargo' | 'issues' | 'missions' | 'audit'; ship?:string}
+  | {room:'freight-information'; section:'ships' | 'cargo' | 'issues' | 'missions' | 'audit' | 'trade-tips'; ship?:string}
   | {room:'operations-study'};
 
 type Entry = {title:AcademyText; terms:string; destination:AcademyDestination};
 const featured:Entry[] = [
+  {title:['무역 노하우와 자본별 항로','Trade know-how and routes by capital'],terms:'무역 경로 시세 아이언클래드 헐 C 판매 수요 후기 적재 trade profit prices budget hull c ironclad terminal',destination:{room:'freight-information',section:'trade-tips'}},
   {title:['초반 평판용 계약을 어떻게 묶을까?', 'Which early contracts can I combine?'], terms:'초보 미션 조합 묶기 묶는 법 신입 평판 beginner reputation missions bundles', destination:{room:'education', section:'combinations'}},
   {title:['내 함선에는 얼마나 실을 수 있을까?', 'How much cargo can my ship carry?'], terms:'함선 적재량 용량 상자 화물 그리드 ship capacity scu grids', destination:{room:'freight-information', section:'ships'}},
   {title:['Hull B로 6계약을 함께 운송한 경로', 'How a Hull B hauled six contracts together'], terms:'헐비 헐 B 363 SCU 오리슨 스탠턴 파이로 실제 사례 orison stanton pyro interstellar study', destination:{room:'operations-study'}},

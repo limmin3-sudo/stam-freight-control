@@ -1,3 +1,5 @@
+import {translateError} from '../../../i18n.mjs';
+import {shipLabel} from './ship-catalogue';
 import {useEffect,useRef,useState} from 'react';
 import type {Locale} from './navigation';
 import type {useFlight} from './use-flight';
@@ -31,13 +33,13 @@ export function FlightBackup({flight,locale}:{flight:Flight;locale:Locale}){
    <button type="button" disabled={reading||flight.busy} onClick={()=>{try{preview(flight.previousBackup(),t('복원 전 운항','Flight before last restore'));}catch(e){setMessage((e as Error).message);}}}>{t('복원 전 운항 확인','Review previous flight')}</button>
    <button type="button" disabled={reading||flight.busy||flight.blocked} onClick={()=>{try{preview(flight.loginBackup(),t('로그인 전 운항','Flight before login'));}catch(e){setMessage((e as Error).message);}}}>{t('로그인 전 운항 확인','Review flight before login')}</button>
   </div>
-  {reading&&<p role="status">{t('백업 확인 중…','Checking backup…')}</p>}{message&&<p role="status">{message}</p>}
+  {reading&&<p role="status">{t('백업 확인 중…','Checking backup…')}</p>}{message&&<p role="status">{translateError(message,en,'Could not complete the flight backup action.')}</p>}
   <dialog ref={dialog} className="flight-restore-dialog" aria-labelledby="flight-restore-title" onCancel={e=>{e.preventDefault();setPending(null);}} onKeyDown={e=>{if(e.key==='Escape')e.stopPropagation();}}>
    <h2 id="flight-restore-title">{t('운항 백업 확인','Review flight backup')}</h2>
    {restored&&<><p className="flight-backup-filename">{pending?.name}</p><dl>
     <dt>{t('계약','Contracts')}</dt><dd>{restored.draft.jobs.length}</dd>
     <dt>{t('파트너','Partner')}</dt><dd>{restored.draft.partner==='navigator'?t('수석 항해사','Chief navigator'):t('브리지 오퍼레이터','Bridge operator')}</dd>
-    <dt>{t('함선','Ship')}</dt><dd>{restored.plan?.ship.name??restored.draft.ship}</dd>
+    <dt>{t('함선','Ship')}</dt><dd>{restored.plan?shipLabel(restored.plan.ship.id,restored.plan.ship.name,locale):restored.draft.ship}</dd>
     <dt>{t('진행','Progress')}</dt><dd>{run?`${run.index} / ${restored.plan?.visits.length}`:t('운항 준비','Preparing')}</dd>
     <dt>{t('현재 위치','Current position')}</dt><dd>{placeName(run?.positionId??restored.draft.start,en?1:0)}</dd>
     {restored.draft.partner==='navigator'&&<><dt>{t('선적된 상자','Aboard boxes')}</dt><dd>{run?.aboard.length??0}</dd></>}

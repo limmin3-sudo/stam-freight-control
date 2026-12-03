@@ -4,6 +4,7 @@ const names:Record<string,{ko:string;en:string;aliases:string[]}>={
  'rsi-galaxy-cargo':{ko:'RSI 갤럭시 · 화물 모듈',en:'RSI Galaxy · Cargo Module',aliases:['갤럭시','갈럭시','galaxy','화물 모듈','cargo module','RSI_Galaxy_TEMP_Cargo']},
  'rsi-galaxy-medical':{ko:'RSI 갤럭시 · 의료 모듈',en:'RSI Galaxy · Medical Module',aliases:['갤럭시','갈럭시','galaxy','의료 모듈','medical module','RSI_Galaxy_TEMP_Medical']},
  'anvil-liberator':{ko:'앤빌 리버레이터',en:'Anvil Liberator',aliases:['리버레이터','리버레이터','liberator','anvil','앤빌']},
+ 'aegis-retaliator-modules':{ko:'Aegis Retaliator (화물 모듈 장착 시)',en:'Aegis Retaliator (cargo modules fitted)',aliases:['레탈리에이터','화물 모듈','cargo modules']},
 };
 const normalize=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[\s_·()\-]+/g,'');
 export function shipLabel(id:string,name:string,locale:Locale){const value=names[id];return value?(locale==='ko'?value.ko:value.en):name;}

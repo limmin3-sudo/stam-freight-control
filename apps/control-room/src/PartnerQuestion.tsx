@@ -75,7 +75,7 @@ export function PartnerQuestion({endpoint,partner,en,sound,volume,destinations,d
    if(result.reason==='budget-unavailable'){setAnswer(en?'The server could not check the question budget.':'서버에서 질문 예산을 확인할 수 없습니다.');return;}
    if(result.reason==='missing-key'){setAnswer(en?'Partner answers are not configured on this server yet.':'이 서버에는 아직 파트너 답변용 API 키가 설정되지 않았어요.');return;}
    if(!response.ok)throw Error();
-   if(typeof result.answer!=='string')throw Error();
+   if(typeof result.answer!=='string'||(en&&/[가-힣]/.test(result.answer)))throw Error();
    previous.current={question:question.trim(),answer:result.answer.slice(0,1000)};
    setQuestion('');setAnswer(result.answer);setRoom(result.room);setSpokenReply(result.answer);
   }catch{if(!request.signal.aborted)setAnswer(en?'The partner could not answer. Please try again.':'답변을 가져오지 못했습니다. 잠시 뒤 다시 질문해 주세요.');}

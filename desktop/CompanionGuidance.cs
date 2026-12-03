@@ -287,7 +287,10 @@ internal sealed partial class CompanionOverlay {
             narrator.SpeakAsyncCancelAll();
             ignoreUtterance=true;narrating=true;
             narrator.SpeakAsync(text);
-        }catch(Exception e){StopNarration();ReportTalk(e.Message);}
+        }catch(Exception){
+            StopNarration();
+            ReportTalk(T("Windows의 한국어 읽기 음성을 확인해 주세요.","Check that an English Windows text-to-speech voice is installed."));
+        }
     }
     // Keep the one-semitone lift identical to the bundled Korean preview. Adjust
     // both PCM rates; the sample data and its block alignment stay unchanged.

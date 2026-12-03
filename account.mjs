@@ -1,3 +1,4 @@
+import {interfaceIsEnglish, tr, translateInterface} from './i18n.mjs';
 import {readCloudFlight,writeCloudFlight} from './flight-cloud.mjs';
 import {createCrewCloud} from './crew-cloud.mjs';
 import {historyTotalsMarkup,readHistory,HISTORY_KEY} from './history.mjs';
@@ -16,7 +17,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const readJSON=k=>JSON.parse(localStorage.getItem(k)||'null');
 const writeJSON=(k,v)=>v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));
 const ERRORS={'auth/invalid-credential':'아이디 또는 비밀번호가 맞지 않습니다.','auth/wrong-password':'아이디 또는 비밀번호가 맞지 않습니다.','auth/user-not-found':'아이디 또는 비밀번호가 맞지 않습니다.','auth/email-already-in-use':'이미 사용 중인 아이디입니다.','auth/weak-password':'비밀번호는 6자 이상으로 만들어 주십시오.','auth/too-many-requests':'시도가 너무 많습니다. 잠시 후 다시 하십시오.','auth/popup-closed-by-user':'로그인 창이 닫혔습니다.','auth/popup-blocked':'브라우저가 로그인 창을 막았습니다. 팝업을 허용하십시오.','auth/unauthorized-domain':'이 주소가 Firebase 승인된 도메인에 없습니다.','auth/network-request-failed':'네트워크에 연결할 수 없습니다.','permission-denied':'계정 저장이 거부되었습니다. 새로고침해 최신 버전을 연 뒤 다시 확인하세요. 계속되면 서비스센터에 문의하세요. 기존 자료는 유지됩니다.'};
-const message=e=>ERRORS[e?.code]||e?.message||String(e);
+const copy=text=>tr(text,interfaceIsEnglish());
+const message=e=>copy(ERRORS[e?.code]||e?.message||String(e));
 
 const device=()=>{const ua=navigator.userAgent||'';const os=/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'Mac':/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Linux/.test(ua)?'Linux':'기기';const br=/Edg\//.test(ua)?'Edge':/Whale\//.test(ua)?'Whale':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'브라우저';return `${os} · ${br}`;};
 // Login is optional. Shown wherever the account is offered.
@@ -26,6 +28,7 @@ const HISTORY_LINK='<div class="account-actions"><button type="button" data-act=
 export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,resetHistory,historyContext=false}={}){
  const loginNote=historyContext?'<p>로그인 없이도 이 브라우저의 완료 운송기록을 볼 수 있습니다. 로그인하면 다른 기기와 기록을 동기화할 수 있습니다.</p>':LOGIN_NOTE;
  let fb=null,user=null,timer=null,paused=true,status='',generation=0,inflight=false,pending=null;
+ let viewName='login',english=interfaceIsEnglish();
  const legacyArchive=o=>'stam.account-local.v1:'+encodeURIComponent(o);
  const rawSnapshot=()=>Object.fromEntries(Object.keys(snapshotPatch({})).map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!==null));
  const stop=()=>{clearInterval(timer);timer=null;paused=true;};
@@ -36,7 +39,7 @@ export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,
  const dialog=document.createElement('dialog');dialog.className='account-dialog';document.body.append(dialog);
  const show=()=>{if(!dialog.open)(dialog.dataset.inline?dialog.setAttribute('open',''):dialog.showModal());};
  dialog.addEventListener('close',()=>{if(dialog.dataset.inline&&!dialog.open)open(user?'account':'login');});
- const setButton=()=>{button.innerHTML=user?`<span class="account-dot ${paused?'warn':''}"></span><span><small>${paused?'확인 필요':'동기화 연결됨'}</small><b>${esc(user.label)}</b></span>`:`<span><small>계정</small><b>${FIREBASE_CONFIG?'로그인':'로그인 준비 중'}</b></span>`;button.title=status;};
+ const setButton=()=>{button.innerHTML=user?`<span class="account-dot ${paused?'warn':''}"></span><span><small>${paused?'확인 필요':'동기화 연결됨'}</small><b>${esc(user.label)}</b></span>`:`<span><small>계정</small><b>${FIREBASE_CONFIG?'로그인':'로그인 준비 중'}</b></span>`;button.title=copy(status);translateInterface(button);};
  async function load(){if(fb)return fb;
   const [app,auth,store]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(SDK+f)));
   const a=app.getApps()[0]||app.initializeApp(FIREBASE_CONFIG);fb={...auth,...store,auth:auth.getAuth(a),db:store.getFirestore(a)};return fb;}
@@ -120,6 +123,7 @@ export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,
   await fb.signOut(fb.auth); // The observer archives the outgoing flight and restores the guest.
  }
  function open(view='login'){
+  viewName=view;
   if(pending&&['flight-owner','first-upload','first-conflict','conflict'].includes(view))pending.view=view;
   if(!FIREBASE_CONFIG){dialog.innerHTML=`<div class="dialog-title"><h2>계정 로그인</h2><button type="button" data-close aria-label="닫기">×</button></div>${loginNote}<section class="account-run-totals">${historyTotalsMarkup()}</section>${HISTORY_LINK}<p>로그인 기능을 준비하고 있습니다. 지금은 이 브라우저에 자동 저장됩니다.</p>`;bind();show();return;}
   const choices={
@@ -128,9 +132,9 @@ export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,
    'first-conflict':['어느 데이터를 쓸까요?','계정에 저장된 데이터와 이 브라우저의 데이터가 다릅니다. 자동으로 덮어쓰지 않았습니다.',[['use-cloud','계정 데이터 불러오기','primary'],['use-local','이 브라우저 데이터로 계정 덮어쓰기',''],['sign-out','취소하고 로그아웃','quiet']]],
    'conflict':['다른 기기에서 더 최근에 저장했습니다','다른 PC에서 저장한 뒤 이 브라우저에서도 바뀐 내용이 있습니다. 어느 쪽을 쓸지 골라 주십시오.',[['use-cloud','다른 기기 데이터 불러오기','primary'],['use-local','이 브라우저 데이터로 덮어쓰기',''],['close','나중에','quiet']]]};
   if(choices[view]){const [t,p,bs]=choices[view];dialog.innerHTML=`<div class="dialog-title"><h2>${t}</h2></div><p>${p}</p><div class="account-actions">${bs.map(([a,l,c])=>`<button type="button" class="${c}" data-act="${a}">${l}</button>`).join('')}</div><p class="account-msg" role="status"></p>`;bind();show();return;}
-  if(user){dialog.innerHTML=`<div class="dialog-title"><h2>${esc(user.label)} 님</h2><button type="button" data-close aria-label="닫기">×</button></div><p>${paused?'⚠ '+esc(status||'자동 저장이 멈춰 있습니다.'):historyContext?'완료한 운송기록이 계정에 자동 저장됩니다.':'미션·함선·설정·운항 기록이 계정에 자동 저장됩니다.'}</p><p class="small subtle">진행 중 운항은 서비스센터의 ‘다른 기기에서 이어하기’에서 계정에 저장하고 복원할 수 있습니다. 이 브라우저의 운항과 백업도 유지됩니다.</p><div class="account-actions">${paused?'<button type="button" class="primary" data-act="open-conflict">어느 쪽을 쓸지 고르기</button>':''}<button type="button" data-act="history">운항 기록 보기</button><button type="button" data-act="reset-history" class="quiet danger">운항기록 초기화</button><button type="button" data-act="sign-out">로그아웃</button></div><section class="account-run-totals">${historyTotalsMarkup()}</section>
+  if(user){dialog.innerHTML=`<div class="dialog-title"><h2><span data-i18n-skip>${esc(user.label)}</span>${english?'':' 님'}</h2><button type="button" data-close aria-label="닫기">×</button></div><p>${paused?'⚠ '+esc(status||'자동 저장이 멈춰 있습니다.'):historyContext?'완료한 운송기록이 계정에 자동 저장됩니다.':'미션·함선·설정·운항 기록이 계정에 자동 저장됩니다.'}</p><p class="small subtle">진행 중 운항은 서비스센터의 ‘다른 기기에서 이어하기’에서 계정에 저장하고 복원할 수 있습니다. 이 브라우저의 운항과 백업도 유지됩니다.</p><div class="account-actions">${paused?'<button type="button" class="primary" data-act="open-conflict">어느 쪽을 쓸지 고르기</button>':''}<button type="button" data-act="history">운항 기록 보기</button><button type="button" data-act="reset-history" class="quiet danger">운항기록 초기화</button><button type="button" data-act="sign-out">로그아웃</button></div><section class="account-run-totals">${historyTotalsMarkup()}</section>
    <details class="account-change-history"${dialog.dataset.inline?'':' open'}><summary>수정 기록</summary><ol class="change-log"><li class="subtle">불러오는 중…</li></ol><p class="small subtle">이 계정에서 저장된 변경만 표시됩니다. 로그아웃하면 이 브라우저는 로그인 전의 게스트 데이터로 돌아갑니다.</p></details>`;bind();show();
-   const historyToken=token();load().then(f=>{assertCurrent(historyToken);return f.getDocs(f.query(f.collection(f.db,'users',historyToken.uid,'changes'),f.orderBy('at','desc'),f.limit(50)));}).then(r=>{assertCurrent(historyToken);const ol=dialog.querySelector('.change-log');if(!ol)return;const rows=[];r.forEach(d=>rows.push(d.data()));ol.innerHTML=rows.length?rows.map(x=>`<li><span>${new Date(x.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(x.device||'')}</span>${(x.items||[]).map(t=>`<div>${esc(t)}</div>`).join('')}</li>`).join(''):'<li class="subtle">아직 수정 기록이 없습니다.</li>';}).catch(e=>{if(historyToken.epoch!==generation)return;const ol=dialog.querySelector('.change-log');if(ol)ol.innerHTML=`<li class="subtle">${esc(message(e))}</li>`;});return;}
+   const historyToken=token();load().then(f=>{assertCurrent(historyToken);return f.getDocs(f.query(f.collection(f.db,'users',historyToken.uid,'changes'),f.orderBy('at','desc'),f.limit(50)));}).then(r=>{assertCurrent(historyToken);const ol=dialog.querySelector('.change-log');if(!ol)return;const rows=[];r.forEach(d=>rows.push(d.data()));ol.innerHTML=rows.length?rows.map(x=>`<li><span>${new Date(x.at).toLocaleString(interfaceIsEnglish()?'en-US':'ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${esc(x.device||'')}</span>${(x.items||[]).map(t=>`<div>${esc(t)}</div>`).join('')}</li>`).join(''):'<li class="subtle">아직 수정 기록이 없습니다.</li>';}).catch(e=>{if(historyToken.epoch!==generation)return;const ol=dialog.querySelector('.change-log');if(ol)ol.innerHTML=`<li class="subtle">${esc(message(e))}</li>`;});return;}
   const signup=view==='signup';
   dialog.innerHTML=`<div class="dialog-title"><h2>${signup?'아이디 만들기':'로그인'}</h2><button type="button" data-close aria-label="닫기">×</button></div>
    ${loginNote}
@@ -140,18 +144,26 @@ export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,
    <button class="primary full" type="submit">${signup?'아이디 만들기':'로그인'}</button></form>
    <p class="account-msg" role="status"></p>
    <div class="account-alt"><button type="button" data-act="${signup?'to-login':'to-signup'}" class="text-button">${signup?'이미 아이디가 있어요 · 로그인':'처음이에요 · 아이디 만들기'}</button><span>또는</span><button type="button" data-act="google" class="google-btn">Google로 로그인</button></div>
-   <div class="account-auth-info" data-i18n-skip>${AUTH_INFO.map((copy,i)=>`<p class="small subtle" data-auth-info-index="${i}">${esc(copy[authInfoEnglish()?1:0])}</p>`).join('')}</div><p class="small subtle">아이디 방식은 이메일이 없어 비밀번호를 잊으면 찾을 수 없습니다.</p>`;
+   <div class="account-auth-info" data-i18n-skip>${AUTH_INFO.map((copy,i)=>`<p class="small subtle" data-auth-info-index="${i}">${esc(copy[interfaceIsEnglish()?1:0])}</p>`).join('')}</div><p class="small subtle">아이디 방식은 이메일이 없어 비밀번호를 잊으면 찾을 수 없습니다.</p>`;
   bind(signup);show();setTimeout(()=>{if(!dialog.dataset.inline)dialog.querySelector('input')?.focus();},50);
  }
- function refreshTotals(){const target=dialog.querySelector('.account-run-totals');if(target)target.innerHTML=historyTotalsMarkup();const reset=dialog.querySelector('[data-act="reset-history"]');if(reset)reset.disabled=!readHistory().length;}
+ function refreshTotals(){const target=dialog.querySelector('.account-run-totals');if(target){target.innerHTML=historyTotalsMarkup();translateInterface(target);}const reset=dialog.querySelector('[data-act="reset-history"]');if(reset)reset.disabled=!readHistory().length;}
  window.addEventListener('sfc-history-changed',refreshTotals);
  window.addEventListener('storage',e=>{if(!e.key||e.key===HISTORY_KEY)refreshTotals();if(!e.key||[ACCOUNT_META,'stam.flight-owner.v1',STORAGE_JOURNAL].includes(e.key)){stop();generation++;pending=null;setAccountBoundary('error',user?.uid);status='다른 탭에서 계정 자료가 변경됐습니다. 새로고침해 주세요.';setButton();}});
- function authInfoEnglish(){const query=new URLSearchParams(location.hash.split('?')[1]||location.search);return (query.get('lang')||document.documentElement.lang)==='en';}
- function refreshAuthInfo(){for(const element of dialog.querySelectorAll('[data-auth-info-index]'))element.textContent=AUTH_INFO[Number(element.dataset.authInfoIndex)][authInfoEnglish()?1:0];}
- window.addEventListener('hashchange',refreshAuthInfo);
+ window.addEventListener('hashchange',()=>{
+  const next=interfaceIsEnglish();
+  if(next===english)return;
+  english=next;
+  setButton();
+  if(!dialog.open)return;
+  const values=new Map([...dialog.querySelectorAll('input[name]')].map(input=>[input.name,input.value]));
+  open(viewName);
+  for(const input of dialog.querySelectorAll('input[name]'))input.value=values.get(input.name)??'';
+ });
  function bind(signup=false){
   refreshTotals();
-  const msg=t=>{const m=dialog.querySelector('.account-msg');if(m)m.textContent=t;};
+  translateInterface(dialog);
+  const msg=t=>{const m=dialog.querySelector('.account-msg');if(m)m.textContent=copy(t);};
   dialog.querySelector('[data-close]')?.addEventListener('click',()=>dialog.close());
   const act={close:()=>dialog.close(),'to-login':()=>open('login'),'to-signup':()=>open('signup'),'open-conflict':()=>{if(pending)open(pending.view);else onSignedIn({uid:user.uid,displayName:user.label});},
    'adopt-flight':()=>{pending.adopt=true;try{finishLogin();}catch(e){fail(e);msg(message(e));}},'separate-flight':()=>{pending.adopt=false;try{finishLogin();}catch(e){fail(e);msg(message(e));}},
@@ -184,7 +196,7 @@ export function createAccount(button,{notify=()=>{},shipName=id=>id,openHistory,
  }
  function resume(){if(FIREBASE_CONFIG)observeAuth().catch(e=>{
   setAccountBoundary('error');stop();
-  const text='로그인 연결 실패: '+message(e);
+  const text=copy('로그인 연결 실패: ')+message(e);
   const target=dialog.querySelector('.account-msg');
   if(dialog.open&&target)target.textContent=text;
   notify(text,true);
