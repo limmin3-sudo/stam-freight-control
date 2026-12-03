@@ -1,0 +1,24 @@
+영상	초	오디오 스트림	처리
+apps/control-room/public/partner-dialogue/academic-advisor/approach.mp4	10.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/academic-advisor/return.mp4	10.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/director/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/director/idle.mp4	15.041667	True	무음 루프
+apps/control-room/public/partner-dialogue/director/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/ling-broker/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/ling-broker/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/navigator/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/navigator/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/operator/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/operator/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/senior-trade-officer/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/public/partner-dialogue/senior-trade-officer/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/guide/approach.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/guide/idle-ab.mp4	15.041667	True	무음 루프
+apps/control-room/src/assets/guide/return.mp4	6.041667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/travel/lounge-to-shuttle-boarding.mp4	23.833333	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/travel/shuttle-boarding.mp4	9.208333	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/first-departure/stam-first-departure.mp4	104.166667	True	실제 대사·효과음 구분 후 더빙
+apps/control-room/src/assets/freight-intro-hd.mp4	171.500000	True	실제 대사·효과음 구분 후 더빙
+assets/intro/intro.mp4	171.520000	True	실제 대사·효과음 구분 후 더빙
+assets/intro/teaser.mp4	3.500000	False	음성 없음
+구버전 시네마 · 원본 8ec6673	52	AAC	원본 제작 기록상 음악·효과음 중심. 실제 발화 여부 확인

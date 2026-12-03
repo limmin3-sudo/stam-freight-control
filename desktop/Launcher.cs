@@ -37,10 +37,19 @@ internal static class Launcher {
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,WakeEvent))
             using(var window=new BridgeWindow()) {
                 var wake=ThreadPool.RegisterWaitForSingleObject(signal,(state,timedOut)=>window.ShowFromLauncher(),null,Timeout.Infinite,false);
-                try{Application.Run(window);}finally{wake.Unregister(null);}
+                var speech=StartBundledSpeech();
+                try{Application.Run(window);}finally{wake.Unregister(null);Stop(speech);}
             }
         }
         return 0;
+    }
+    static Process StartBundledSpeech() {
+        string directory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"voice");
+        var start=new ProcessStartInfo(Path.Combine(directory,"runtime","python.exe"),"-I -B -u \""+Path.Combine(directory,"serve.py")+"\""){
+            WorkingDirectory=directory, UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true
+        };
+        try{return Process.Start(start);}
+        catch(System.ComponentModel.Win32Exception error){Trace.WriteLine(error.Message);return null;}
     }
     internal static Process StartBridge(string file, bool test) {
         string root = AppDomain.CurrentDomain.BaseDirectory;
@@ -98,6 +107,7 @@ internal sealed class BridgeWindow : Form {
     // Present the glass surfaces and their transparent child controls in one repaint.
     protected override CreateParams CreateParams {get{var p=base.CreateParams;p.ExStyle|=0x02000000;return p;}}
     readonly bool preview;
+    bool mixedNames;
     bool english,quitting,manualStop;
     Process child;string pairedAddress;string selected="--auto",phase="idle";
     int failures;
@@ -106,7 +116,7 @@ internal sealed class BridgeWindow : Form {
     readonly ToolTip hints=new ToolTip();
     readonly HoloLabel title=new HoloLabel(),subtitle=new HoloLabel(),state=new HoloLabel(),detail=new HoloLabel(),fileLabel=new HoloLabel(),filePath=new HoloLabel(),bytes=new HoloLabel(),updated=new HoloLabel(),footer=new HoloLabel();
     readonly DeckButton readContract=new DeckButton();
-    readonly DeckButton choose=new DeckButton(),search=new DeckButton(),open=new DeckButton(),disconnect=new DeckButton(),korean=new DeckButton(),englishButton=new DeckButton(),narratorButton=new DeckButton(),overlayButton=new DeckButton(),shortcutsButton=new DeckButton(),voiceButton=new DeckButton(),continuousButton=new DeckButton(),rideButton=new DeckButton();
+    readonly DeckButton choose=new DeckButton(),search=new DeckButton(),open=new DeckButton(),disconnect=new DeckButton(),korean=new DeckButton(),mixedButton=new DeckButton(),englishButton=new DeckButton(),narratorButton=new DeckButton(),overlayButton=new DeckButton(),shortcutsButton=new DeckButton(),voiceButton=new DeckButton(),continuousButton=new DeckButton(),rideButton=new DeckButton();
     readonly string settings,languageSettings;
     CompanionOverlay overlay;
     readonly HoloLabel voiceFeedback=new HoloLabel();
@@ -141,7 +151,7 @@ internal sealed class BridgeWindow : Form {
         settingsToggle.Text=tools?T("운항으로","Back to flight"):T("설정","Settings");
     }
     CompanionOverlay Overlay(){if(overlay==null||overlay.IsDisposed){
-        overlay=new CompanionOverlay(SendCommand,english,Path.GetDirectoryName(settings));
+        overlay=new CompanionOverlay(SendCommand,english,Path.GetDirectoryName(settings)){MixedNames=mixedNames};
         overlay.TalkChanged+=()=>{UpdateTools();voiceFeedback.Text=overlay.TalkStatus;hints.SetToolTip(voiceFeedback,voiceFeedback.Text);RenderNavigation();};
         overlay.DeckChanged+=RenderNavigation;voiceFeedback.Text=overlay.TalkStatus;
         UpdateTools();
@@ -158,7 +168,7 @@ internal sealed class BridgeWindow : Form {
         subtitle.Text="";ChoosePage(settingsPage.Visible&&settingsToggle.Tag!=null);homeOpen.Text=T("미션콘솔 열기","Mission console");homeOverlay.Text=T("게임 오버레이","Game overlay");
         readContract.Text=T("게임 계약 읽기","Read game contracts");choose.Text=T("파일 직접 선택","Choose Game.log");search.Text=T("자동으로 찾기","Find automatically");open.Text=T("미션콘솔 열기  ↗","Open mission console  ↗");disconnect.Text=manualStop?T("다시 연결","Reconnect"):T("연결 중지","Disconnect");
         footer.Text=T("창을 닫아도 트레이에서 수신합니다. 종료는 트레이 메뉴를 이용하세요.\n게임 로그는 읽기만 하며, 음성 완료는 연결한 STAM 운항에 반영됩니다.","Closing this window keeps the app in your system tray. Quit from its menu.\nRead-only game log access. Spoken confirmations update your linked STAM flight.");
-        korean.Primary=!english;englishButton.Primary=english;korean.Invalidate();englishButton.Invalidate();updated.Text="";RenderStatus(null);UpdateTools();BuildTray();
+        mixedButton.Primary=mixedNames;mixedButton.Invalidate();korean.Primary=!english&&!mixedNames;englishButton.Primary=english;korean.Invalidate();englishButton.Invalidate();updated.Text="";RenderStatus(null);UpdateTools();BuildTray();
     }
     void UpdateTools(){
         homeMic.Text=T("마이크 · ","Mic · ")+(overlay!=null&&overlay.TestingMic?T("점검 취소","Cancel check"):overlay!=null&&overlay.Listening?T("녹음 중","Recording"):overlay!=null&&overlay.VoiceEnabled?T("연속 듣기","Listening"):T("입력 점검","Test input"));
@@ -169,7 +179,7 @@ internal sealed class BridgeWindow : Form {
         rideButton.Text=T("동승 모드","Ride along");rideButton.Primary=overlay!=null&&overlay.RideAlong;rideButton.Invalidate();
         continuousButton.Primary=overlay!=null&&overlay.VoiceEnabled;continuousButton.Invalidate();
         overlayButton.Text=T("오버레이 표시/숨김","Show/hide overlay");shortcutsButton.Text=T("단축키 설정","Shortcut settings");voiceButton.Text=overlay==null?T("클릭해 말하기","Click to speak"):overlay.ButtonTalkLabel;voiceButton.Primary=overlay!=null&&overlay.Listening;voiceButton.Invalidate();}
-    void SetLanguage(bool value){english=value;ApplyLanguage();if(!preview)try{Directory.CreateDirectory(Path.GetDirectoryName(languageSettings));File.WriteAllText(languageSettings,english?"en":"ko");}catch{}}
+    void SetLanguage(bool value,bool mixed=false){english=value;mixedNames=mixed;ApplyLanguage();if(!preview)try{Directory.CreateDirectory(Path.GetDirectoryName(languageSettings));File.WriteAllText(languageSettings,english?"en":mixedNames?"mix":"ko");}catch{}}
     internal bool CheckLanguages(){SetLanguage(true);bool ok=Text=="STAM Navigator"&&open.Text=="Open mission console  ↗"&&choose.Text=="Choose Game.log";SetLanguage(false);return ok&&Text=="STAM 네비게이터"&&open.Text=="미션콘솔 열기  ↗"&&choose.Text=="파일 직접 선택"&&shortcutsButton.Text=="단축키 설정"&&voiceButton.Text=="클릭해 말하기"&&continuousButton.Text=="연속 듣기 켜기";}
     internal static void CaptureDesign(string directory){
         Directory.CreateDirectory(directory);HoloFonts.CheckSelection(Path.Combine(directory,"font-selection.json"));
@@ -197,6 +207,7 @@ internal sealed class BridgeWindow : Form {
     public BridgeWindow(bool? languageOverride=null,string testSettingsDirectory=null){
         string directory=testSettingsDirectory??Path.GetDirectoryName(languageFile);settings=Path.Combine(directory,"log-path.txt");languageSettings=Path.Combine(directory,"ui-language.txt");
         preview=languageOverride.HasValue&&testSettingsDirectory==null;english=languageOverride??ReadEnglish(languageSettings);
+        if(!languageOverride.HasValue)try{mixedNames=File.ReadAllText(languageSettings).Trim()=="mix";}catch(IOException){}
         HoloFonts.Load();AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;Font=HoloFonts.At(11);
         var workArea=Screen.FromPoint(Cursor.Position).WorkingArea;
         MinimumSize=new Size(Math.Min(820,workArea.Width),Math.Min(600,workArea.Height));
@@ -230,8 +241,8 @@ internal sealed class BridgeWindow : Form {
         windowControls[2].AccessibleName=T("트레이로 닫기","Close to tray");windowControls[2].Click+=(a,e)=>Close();
         FlightChrome.Attach(this,null,mast,logo,wordmark);
 
-        var languages=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,Margin=new Padding(0,5,0,0),BackColor=Color.Transparent};korean.Text="한국어";englishButton.Text="English";
-        foreach(var b in new[]{korean,englishButton}){b.Size=new Size(78,35);b.Margin=new Padding(3);languages.Controls.Add(b);}layout.Controls.Add(languages);settingsToggle.Dock=DockStyle.Fill;settingsToggle.Margin=new Padding(4,9,2,9);mast.Controls.Add(settingsToggle,2,0);settingsToggle.Click+=(a,e)=>{settingsToggle.Tag=true;ChoosePage(!settingsPage.Visible);};
+        var languages=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,Margin=new Padding(0,5,0,0),BackColor=Color.Transparent};korean.Text="한국어";mixedButton.Text="한영";englishButton.Text="English";
+        foreach(var b in new[]{korean,mixedButton,englishButton}){b.Size=new Size(62,35);b.Margin=new Padding(3);languages.Controls.Add(b);}layout.Controls.Add(languages);settingsToggle.Dock=DockStyle.Fill;settingsToggle.Margin=new Padding(4,9,2,9);mast.Controls.Add(settingsToggle,2,0);settingsToggle.Click+=(a,e)=>{settingsToggle.Tag=true;ChoosePage(!settingsPage.Visible);};
         var home=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(12)};
         foreach(int h in new[]{132,42,40,34})home.RowStyles.Add(new RowStyle(SizeType.Absolute,h));home.RowStyles.Add(new RowStyle(SizeType.Percent,100));home.RowStyles.Add(new RowStyle(SizeType.Absolute,54));home.RowStyles.Add(new RowStyle(SizeType.Absolute,58));flightHome.Controls.Add(home);
         var hero=new LinkCard{Instrument=false,Dock=DockStyle.Fill,ColumnCount=3,RowCount=3,Padding=new Padding(18,10,10,10)};
@@ -253,7 +264,7 @@ internal sealed class BridgeWindow : Form {
         var rail=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3};rail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));Setup(routeLabel,12,Muted);rail.Controls.Add(routeLabel);homeOverlay.Dock=homeOpen.Dock=DockStyle.Fill;rail.Controls.Add(homeOverlay);rail.Controls.Add(homeOpen);homeOpen.Click+=(a,e)=>Open();homeOverlay.Click+=(a,e)=>Overlay().ToggleFromNavigator();home.Controls.Add(rail);
         var actions=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=5,Margin=Padding.Empty,BackColor=shell.BackColor};
         foreach(float width in new[]{20f,20f,17f,20f,23f})actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,width));
-        foreach(var button in new[]{open,choose,search,disconnect,korean,englishButton,narratorButton,overlayButton,shortcutsButton,voiceButton,continuousButton,rideButton}){button.Font=HoloFonts.At(13);}
+        foreach(var button in new[]{open,choose,search,disconnect,korean,mixedButton,englishButton,narratorButton,overlayButton,shortcutsButton,voiceButton,continuousButton,rideButton}){button.Font=HoloFonts.At(13);}
         foreach(var b in new[]{voiceButton,continuousButton,rideButton,readContract,open}){b.Dock=DockStyle.Fill;b.Margin=new Padding(0,0,8,12);actions.Controls.Add(b);}open.Margin=new Padding(0,0,0,12);layout.Controls.Add(actions);
         var tools=new LinkCard{Dock=DockStyle.Fill,Padding=new Padding(16,10,16,12),ColumnCount=3,RowCount=2,Margin=new Padding(0,0,0,14)};
         tools.RowStyles.Add(new RowStyle(SizeType.Absolute,26));tools.RowStyles.Add(new RowStyle(SizeType.Percent,100));
@@ -270,7 +281,7 @@ internal sealed class BridgeWindow : Form {
         narratorButton.Click+=(s,e)=>guidanceMenu.DropDown.Show(narratorButton,new Point(0,narratorButton.Height));
         overlayButton.Click+=(s,e)=>Overlay().Toggle();shortcutsButton.Click+=(s,e)=>Overlay().Configure();voiceButton.Click+=(s,e)=>Overlay().ToggleButtonTalk();hints.SetToolTip(voiceButton,T("한 번 눌러 녹음을 시작하고 다시 눌러 전송하세요. 게임에서는 설정한 말하기 버튼을 누른 채 바로 질문하세요.","Click to record and click again to send. In game, hold the talk shortcut and ask directly."));continuousButton.Click+=(s,e)=>Overlay().ToggleVoice();rideButton.Click+=(s,e)=>Overlay().ToggleRideAlong();hints.SetToolTip(rideButton,T("호출 없이 질문하고 가벼운 잡담을 나눕니다. 다시 누르면 호출어 듣기로 돌아갑니다.","Ask directly and chat. Click again to return to wake-word listening."));
         Setup(footer,12,Muted);layout.Controls.Add(footer);
-        korean.Click+=(s,e)=>SetLanguage(false);englishButton.Click+=(s,e)=>SetLanguage(true);choose.Click+=(s,e)=>SelectLog();search.Click+=(s,e)=>Start("--auto");open.Click+=(s,e)=>Open();readContract.Click+=(s,e)=>Open(true);disconnect.Click+=(s,e)=>{if(manualStop)Start(selected);else{manualStop=true;StopChild();phase="stopped";ApplyLanguage();}};
+        mixedButton.Click+=(s,e)=>SetLanguage(false,true);korean.Click+=(s,e)=>SetLanguage(false);englishButton.Click+=(s,e)=>SetLanguage(true);choose.Click+=(s,e)=>SelectLog();search.Click+=(s,e)=>Start("--auto");open.Click+=(s,e)=>Open();readContract.Click+=(s,e)=>Open(true);disconnect.Click+=(s,e)=>{if(manualStop)Start(selected);else{manualStop=true;StopChild();phase="stopped";ApplyLanguage();}};
         retry.Tick+=(s,e)=>{retry.Stop();if(!manualStop&&!quitting)Start(selected,false);};
         tray.Icon=Icon;tray.DoubleClick+=(s,e)=>Reveal();ApplyLanguage();
         Shown+=(s,e)=>{if(preview)return;Overlay();tray.Visible=true;try{string prior=File.ReadAllText(settings).Trim();if(Path.IsPathRooted(prior)&&prior.EndsWith(".log",StringComparison.OrdinalIgnoreCase))selected=prior;}catch{}Start(selected);};
@@ -288,10 +299,9 @@ internal sealed class BridgeWindow : Form {
         }
         guidance.DropDownItems.Add(new ToolStripSeparator());
         guidance.DropDownItems.Add(T("예시 항로 미리 듣기","Preview a route announcement"),null,(s,e)=>Overlay().PreviewNarrator());
-        guidance.DropDownItems.Add(T("Supertonic 사용 안내","Supertonic setup"),null,(s,e)=>MessageBox.Show(T(
-            "Supertonic은 PC에서 실행하는 선택형 한국어 음성입니다. Python이 설치된 PC에서 다음 명령으로 준비한 뒤 미리 듣기를 누르세요.",
-            "Supertonic is an optional local voice engine. With Python installed, run these commands and then choose Preview.")+
-            "\n\npy -m pip install supertonic[serve]==1.3.1\nsupertonic serve","STAM · Supertonic"));
+        guidance.DropDownItems.Add(T("실시간 음성 안내","About live speech"),null,(s,e)=>MessageBox.Show(T(
+            "한국어와 영어 실시간 음성은 네비게이터에 포함되어 있습니다. 파트너 음성을 선택하고 예시 항로를 미리 들어 보세요. 웹에서 실시간 답변을 들을 때도 네비게이터를 켜 두세요.",
+            "Korean and English speech is included with Navigator. Select Partner voice and preview a route. Keep Navigator running for spoken replies on the website."),"STAM · Supertonic"));
         var voiceItem=new ToolStripMenuItem(T("연속 듣기","Continuous listening"));menu.Opening+=(s,e)=>{voiceItem.Checked=overlay!=null&&overlay.VoiceEnabled;};voiceItem.Click+=(s,e)=>{Overlay().ToggleVoice();voiceItem.Checked=Overlay().VoiceEnabled;UpdateTools();};menu.Items.Add(voiceItem);menu.Items.Add(new ToolStripSeparator());menu.Items.Add(T("앱 종료 · 로그 연결 종료","Quit app · Disconnect"),null,(s,e)=>Quit());tray.ContextMenuStrip=menu;if(previous!=null)previous.Dispose();}
     internal void ShowFromLauncher(){UI(Reveal);}
     void Quit(){if(IsDisposed)return;quitting=true;Close();}
@@ -416,7 +426,7 @@ internal sealed class BridgeWindow : Form {
     void UI(Action action){if(IsDisposed||!IsHandleCreated)return;try{BeginInvoke(action);}catch(InvalidOperationException){}}
     internal static string SiteAddress(string ignored,bool english){return "https://limmin3-sudo.github.io/stam-freight-control/#/mission?lang="+(english?"en":"ko");}
     void Open(bool capture=false){try{
-        string address=SiteAddress(null,english);
+        string address=mixedNames?SiteAddress(null,false).Replace("lang=ko","lang=mix"):SiteAddress(null,english);
         bool preview=File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"preview-console","index.html"));
         if(capture || preview){
             if(String.IsNullOrEmpty(pairedAddress)){MessageBox.Show(T("먼저 Game.log를 연결하세요.","Connect Game.log first."),"STAM");return;}

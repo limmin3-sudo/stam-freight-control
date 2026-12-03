@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {useKoreanDialogue} from './korean-dialogue';
+import {useDialogue} from './korean-dialogue';
 import {drawFromPoses} from './dialogue-poses';
 import {partnerEndpoint} from './partner-endpoint';
 import {PartnerQuestion,type GuideDestination} from './PartnerQuestion';
@@ -36,7 +36,7 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
  const nextAction=useRef<(()=>void)|undefined>(undefined),completed=useRef(false);
  const useDirectorStill=id==='director'&&!motion;
  const ready=phase==='idle'&&(idleReady||idleFailed);
- useKoreanDialogue(id,introduction?.introduction??line,ready && sound && !en,volume);
+ useDialogue(id,introduction?.introduction??line,ready && sound,volume,en?'en':'ko');
  const [pose,setPose]=useState<ReturnType<typeof drawFromPoses>>();
  const reactionScenes=scenesByPartner.get(id);
  const idleScene=media&&!idleFailed&&media.idle.type==='image'?media.idle.src:reactionScenes?.[0];
@@ -62,11 +62,11 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
 
  useEffect(()=>{
   let active=true;
-  loadPartnerPlayback(id).then(entry=>{
+  loadPartnerPlayback(id,en).then(entry=>{
    if(active){setMedia(entry);setPhase('approach');}
   }).catch(()=>{if(active){setIdleFailed(true);setPhase('idle');}});
   return ()=>{active=false;};
- },[id]);
+ },[id,en]);
 
  useLayoutEffect(()=>{
   const node=dialog.current!,overview=origin.closest('.space-overview,.facility-lobby');
@@ -167,7 +167,7 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
    <p id="partner-conversation-line" aria-live="polite">{introduction?.introduction??line}</p>
    {introduction&&<div className="crew-encounter-actions"><button type="button" ref={nextButton} onClick={()=>finish(introduction)}>{en?'Meet the professor':'교수 만나기'} <span aria-hidden="true">↗</span></button></div>}
    {!introduction&&destinations.length>0&&<div className="crew-encounter-actions">{destinations.map(shortcut)}</div>}
-   {!introduction&&questions&&endpoint&&<PartnerQuestion endpoint={endpoint} key={id+':'+en} partner={id} en={en} disabled={false} onQuestion={reactToQuestion} destinations={destinations.map(d=>({...d,open:()=>choose(d)}))}/>}
+   {!introduction&&questions&&endpoint&&<PartnerQuestion endpoint={endpoint} key={id+':'+en} partner={id} en={en} sound={sound} volume={volume} disabled={false} onQuestion={reactToQuestion} destinations={destinations.map(d=>({...d,open:()=>choose(d)}))}/>}
    <button className="crew-encounter-close" type="button" onClick={()=>finish()}>{en?'End conversation':'대화 마치기'} <span aria-hidden="true">↗</span></button>
   </section>}
   {!ready&&<div className="crew-loading"><button type="button" onClick={()=>phase==='return'?complete():phase==='approach'?setPhase('idle'):complete()}>{phase==='approach'||phase==='return'?(en?'Skip transition':'연출 건너뛰기'):(en?'Cancel':'취소')}</button></div>}

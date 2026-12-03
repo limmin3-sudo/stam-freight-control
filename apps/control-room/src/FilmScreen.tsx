@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {filmSoundtrack} from './film-soundtrack';
 import type {Screening} from './film-screenings';
 import './film-screen.css';
 
@@ -10,9 +11,21 @@ type Props = {
   onPlay?: () => void;
 };
 
-export function FilmScreen({screening, english, cinema = false, active = true, onPlay}: Props) {
+export function FilmScreen(props:Props) {
+  return <Edition key={props.screening.video+':'+props.english} {...props}/>;
+}
+
+function Edition({screening, english, cinema = false, active = true, onPlay}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<'ready' | 'playing' | 'error'>('ready');
+  const dub=useRef<ReturnType<typeof filmSoundtrack>|undefined>(undefined);
+  const mounted=useRef(true);
+  const canPlay=useRef(active);
+  canPlay.current=active;
+  useEffect(()=>{
+    mounted.current=true;
+    return ()=>{mounted.current=false;dub.current?.close();};
+  },[]);
   const lang = english ? 1 : 0;
   const retryLabel = english ? 'Retry playback' : '다시 재생';
   const playLabel = status === 'error' ? `${screening.title[lang]} · ${retryLabel}` : screening.playLabel[lang];
@@ -29,14 +42,24 @@ export function FilmScreen({screening, english, cinema = false, active = true, o
 
     video.hidden = false;
     if (!video.hasAttribute('src')) {
-      video.src = screening.mobileVideo && matchMedia('(max-width: 760px)').matches
+      video.src = english&&screening.englishVideo ? screening.englishVideo : screening.mobileVideo && matchMedia('(max-width: 760px)').matches
         ? screening.mobileVideo : screening.video;
     }
     else if (video.error) video.load();
     video.muted = false;
 
     // Keep the request in the user's click so browsers allow playback with sound.
-    void video.play().catch(error => {
+    const play=()=>{
+      if(!mounted.current||!canPlay.current)return;
+      return video.play();
+    };
+    const audio=english&&screening.englishAudio;
+    if(audio&&!dub.current){
+      try{dub.current=filmSoundtrack(video,audio,()=>setStatus('error'));}
+      catch{setStatus('error');return;}
+    }
+    const pending=dub.current?dub.current.prepare().then(play):video.play();
+    void pending.catch(error => {
       if (error?.name !== 'AbortError') setStatus('error');
     });
     video.focus({preventScroll: true});

@@ -1,0 +1,57 @@
+scene	start	end	role	ko	en
+academic-advisor/approach	0.14	3.08	professor	함장님, 여기 앉아서 같이 볼까요?	Captain, take a seat. Let's look together.
+academic-advisor/return	0.05	2.22	professor	함장님, 다음에 또 같이 봐요.	See you next time, Captain.
+director/approach	0.04	3.25	guide	안녕하세요. 안내 데스크로 모실게요.	Welcome. I'll show you to the desk.
+director/approach	4.45	5.65	guide	여기예요.	Right here.
+director/return	0.05	2.22	guide	함장님, 편안한 비행 되세요.	Have a good flight, Captain.
+ling-broker/approach	0.65	4.30	broker	함장님, 다른 행성계 쪽 거래를 찾으시나요?	Looking for a trade in another system, Captain?
+ling-broker/return	0.04	2.52	broker	다음 거래도 기대할게요, 함장님.	Until our next deal, Captain.
+navigator/approach	1.00	4.20	navigator	함장님, 오늘은 어디로 가실까요?	Where are we headed today, Captain?
+navigator/return	0.03	2.03	navigator	함장님, 또 불러주세요.	Call anytime, Captain.
+operator/approach	1.00	4.24	operator	함장님, 오늘은 어떤 임무를 도와드릴까요?	Which mission can I help with today, Captain?
+operator/return	0.04	2.05	operator	함장님, 또 불러주세요.	Give me a call, Captain!
+senior-trade-officer/approach	0.5	4.12	senior	함장님, 이 근방 거래는 제가 좀 봐 드릴까요?	Looking to trade nearby, Captain? I can help.
+senior-trade-officer/return	0.03	2.08	senior	함장님, 조심히 다녀오세요.	Safe travels, Captain.
+desk/approach	0.04	4.65	guide	라운지에 오신 걸 환영해요. 이쪽에서 안내드릴게요.	Welcome to the lounge. Come this way and I'll show you around.
+desk/return	0.18	5.30	guide	편하게 둘러보세요. 필요하시면 다시 불러주세요.	Take your time looking around. Call me if you need anything.
+travel/lounge-to-shuttle-boarding	0.02	1.45	guide	좋은 항해 되세요.	Enjoy the trip.
+travel/lounge-to-shuttle-boarding	16.86	18.60	desk	이쪽 창가에 앉으세요.	Window seat, right here.
+travel/shuttle-boarding	2.10	3.98	desk	이쪽 창가에 앉으세요.	Window seat, right here.
+intro	7.25	8.68	guide	여기예요.	Right here.
+intro	16.61	20.72	guide	라운지에서는 함선 자료와 내 운송 기록을 확인할 수 있어요.	In the lounge, you can look up ships and check your hauling records.
+intro	46.02	50.16	guide	관제센터에서는 여러 운송 의뢰를 한 항로로 묶을 수 있어요.	In Mission Control, you can combine several contracts into a single route.
+intro	88.60	93.50	guide	무역센터에서는 항구별 시세를 비교하고 예상 수익을 따져볼 수 있어요.	At the Trade Centre, compare prices across ports and estimate your profit.
+intro	114.73	118.60	guide	아카데미에서는 첫 운송과 무역을 직접 연습할 수 있어요.	At the Academy, practice your first haul and trade.
+party	4.80	6.90	guide	함장님, 왜 이렇게 늦으셨어요?	What kept you, Captain?
+party	7.05	9.15	guide	어서 오세요. 다들 기다려요.	Come on in. Everyone's waiting.
+party	9.76	11.55	operator	함장님, 여기예요!	Captain, over here!
+party	11.70	14.13	operator	창가에 자리 맡아뒀어요. 이쪽이에요.	I saved you a window seat. This way!
+party	14.70	16.55	professor	함장, 왔어요? 기다렸어요.	There you are. I've been waiting.
+party	16.66	18.45	guide	운송사업부, 오늘 문 열어요.	Freight Division opens today.
+party	18.57	20.33	guide	저 배가 첫 운송을 맡아요.	That's our first freighter.
+party	20.67	23.24	guide	함장님, 이제 곧 시작해요.	We're about to start, Captain.
+party	28.73	33.14	senior	함장, 다들 참 고생 많았네. 덕분에 오늘 여기까지 왔어.	Captain, everyone worked hard for this. You got us here.
+party	33.83	36.42	guide	함장님, 첫 출항을 함께 축하해 주세요.	Captain, join us for our first launch!
+party	48.88	49.98	operator	자, 저쪽도 봐요!	Look over there!
+party	50.01	52.04	professor	우리 첫 출항을 위하여!	To our maiden voyage!
+party	52.13	53.47	senior	그래, 위하여!	Cheers!
+party	53.98	57.42	professor	함장, 첫 곡은 내가 틀게. 자, 다들 손 들어!	First track's mine, Captain. Hands up, everyone!
+party	60.11	61.49	operator	교수님, 더 크게요!	Turn it up, Professor!
+party	61.66	63.18	broker	아직 첫 곡이에요!	It's only the first song!
+party	64.44	66.83	navigator	형님, 오늘은 마시고 놀다 죽자고!	Tonight, we drink till we drop!
+party	66.86	68.52	senior	자네 벌써 만취했구먼.	You've had plenty already!
+party	68.57	69.48	navigator	그러네.	You got me.
+party	70.70	72.69	operator	조금만 더 붙어요. 셋 다 나오게.	Squeeze in. All three of us!
+party	72.74	73.95	operator	하나, 둘, 셋!	One, two, three!
+party	74.00	75.44	operator	한 장 더요!	One more!
+party	76.46	79.17	professor	함장, 나 오늘 좀 취했나 봐.	Captain, I think I'm a little tipsy.
+party	79.20	80.98	professor	이따 내 방으로 와요.	Come by my room later.
+party	81.14	83.38	broker	두 분, 이번엔 건배부터 하시죠.	You two, a toast first this time.
+party	83.48	85.79	senior	그래, 앞으로도 잘해 보세. 위하여!	Here's to the days ahead. Cheers!
+party	87.04	89.62	guide	함장님, 이쪽이에요. 다 같이 가야죠.	This way, Captain. We're going together.
+party	89.68	91.19	professor	천천히 갈게요.	We'll take it slow.
+party	92.28	95.08	professor	함장, 내일은 늦잠 자면 안 돼요.	Captain, don't sleep in tomorrow.
+party	95.46	96.12	professor	잘 자요.	Sleep well.
+party	96.20	97.47	guide	내일 뵐게요, 함장님.	See you tomorrow!
+party	97.53	99.36	senior	내일 보자, 함장. 푹 쉬게.	Good night, Captain. Rest up.
+party	99.60	101.14	broker	잘 자요. 내일 뵙죠.	Good night. See you tomorrow.

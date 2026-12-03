@@ -1,7 +1,7 @@
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import type {Locale} from './navigation';
 import type {SpaceScreen,ServiceView,ArchiveView,TradeScope} from './space-navigation';
-import {useKoreanDialogue} from './korean-dialogue';
+import {useDialogue} from './korean-dialogue';
 import {guidePages,type GuideTopic} from './guide-journey-content';
 import {practiceDraft,practiceJobs} from './guide-practice';
 import {blankRun,startRun,completeStep,undoStep,type Run} from './flight-session';
@@ -30,7 +30,7 @@ export function GuideJourney({topic,locale,motion,sound,volume,onClose,onTopic,o
  const caption=useRef<HTMLDivElement>(null);
  useTourCaptionSpace(dialog,caption);
  const examples=useMemo(practiceJobs,[]),pages=guidePages[topic],page=pages[step]!,last=step===pages.length-1,practice=topic==='practice',trade=topic==='trade';
- useKoreanDialogue(practice||trade?'professor':'guide',word(page.body),sound && !en,volume);
+ useDialogue(practice||trade?'professor':'guide',word(page.body),sound,volume,locale);
  useEffect(()=>{dialog.current?.showModal();return()=>{worker.current?.terminate();dialog.current?.close();};},[]);
  useEffect(()=>{heading.current?.focus({preventScroll:true});dialog.current?.querySelector('.guide-journey-work')?.scrollTo({top:0});},[step]);
  const stopWorker=()=>{worker.current?.terminate();worker.current=null;setBusy(false);};

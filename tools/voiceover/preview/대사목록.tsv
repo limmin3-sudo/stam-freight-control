@@ -1,0 +1,145 @@
+구간	화자	한국어	영어	한국어 기존 녹음
+둘러보기	guide	어서 오세요. 출항 전에 네 곳만 잠깐 둘러보시죠. 여기가 라운지 안내 데스크예요.	Welcome. Let me show you our four facilities before departure. This is the lounge welcome desk.	있음
+둘러보기	desk	다시 오시면 여기서 운송 준비를 시작하거나 시설 안내를 다시 받으실 수 있어요.	When you come back, you can start preparing a haul here or take the tour again.	필요
+둘러보기	guide	함장님, 이쪽이에요. 시네마에서는 상영 일정과 소개 영상을 확인하실 수 있어요.	This way, Captain. The cinema has screening times and introductory films.	있음
+둘러보기	guide	바로 옆은 아카이브예요. 함선의 적재량이나 화물 규격이 궁금하면 여기서 찾아보세요.	Next door is the archive. Look here for ship capacities and cargo specifications.	있음
+둘러보기	guide	지난 운송 기록을 보려면 서비스센터로 오세요. 계정 관리도 여기서 하실 수 있어요.	Visit the service centre for past hauls and account settings.	있음
+둘러보기	desk	관제센터로 가시려면 데스크 옆 탑승 게이트를 이용하세요. 셔틀은 거기서 타시면 돼요.	For the control centre, take the shuttle from the boarding gate beside this desk.	필요
+둘러보기	guide	저쪽 유리문이에요. 저와 함께 가시죠. 도착하면 오퍼레이터를 소개해 드릴게요.	Through those glass doors. Come with me. I’ll introduce you to the operator when we arrive.	있음
+둘러보기	guide	오퍼레이터님, 첫 운송을 준비하시는 분을 모셔 왔어요.	Operator, we have a visitor getting ready for a first haul.	있음
+둘러보기	operator	잘 오셨어요! 마침 의뢰 목록을 열어 뒀어요.	Perfect timing! I’ve got the contract list open.	있음
+둘러보기	operator	미션 콘솔에서 픽업지랑 배송지, 보수를 보고 마음에 드는 의뢰를 고르세요.	At the mission console, compare pickup sites, destinations and payouts, then choose a job.	있음
+둘러보기	navigator	의뢰를 골랐으면 지도를 봐요. 어디서 싣고 어느 순서로 내릴지 한눈에 보이지.	Once you’ve picked a job, bring up the star map. It shows where to load and the order of your stops.	필요
+둘러보기	operator	비행 중엔 관제 콘솔로 오세요. 지금 실은 짐과 다음 할 일이 같이 떠요!	Once you’re flying, open the control console. Your cargo and your next task are right there together!	있음
+둘러보기	guide	이번엔 무역센터예요. 무역관님, 오늘 처음 오신 분이에요.	Here we are at the trade centre. Let me introduce our newest visitor.	있음
+둘러보기	senior	아이고, 잘 왔어요. 이 행성계 안에서 다닐 길은 내가 같이 찾아 줄게요.	Good to meet you. If you’re staying in this system, I’ll help you find a run.	필요
+둘러보기	senior	유리벽 안 무역관제실에서 시세부터 봐요. 내 배와 가진 돈에 맞춰 경로도 짤 수 있지.	Start with prices in trade control, behind the glass. You can plan a route for your ship and budget there.	필요
+둘러보기	broker	행성계 간 항로는 제가 맡고 있어요. 어느 행성계에서 출발하실지 알려 주시죠.	I handle routes between systems. Tell me which system you intend to depart from.	필요
+둘러보기	broker	거래를 마치면 옆 거래기록실로 오세요. 실제 매입·판매를 기록하고 남은 화물과 수익을 정산할 수 있어요.	After trading, visit the records room next door. Log your purchases and sales, then tally your stock and profit.	필요
+둘러보기	guide	마지막은 아카데미예요. 교수님, 첫 의뢰를 고르기 전에 들러 볼 만한 곳이 있을까요?	Our last stop is the academy. Professor, where should a new pilot look before choosing a first job?	있음
+둘러보기	professor	잘 왔어요. 함선이나 미션 이름이 낯설 땐 운송 정보실에서 찾아보면 돼요.	I’m glad you asked. If a ship or mission is unfamiliar, look it up in the freight reference room.	있음
+둘러보기	professor	교육실에서는 내 배와 평판에 맞는 의뢰를 비교해 봐요. 처음이면 여기부터 같이 볼까요?	In the classroom, compare contracts for your ship and reputation rank. Shall we start there?	있음
+둘러보기	professor	두 계약을 묶을까 싶으면 작전 연구실로 와요. 따로 나를 때와 한 번에 나를 때를 비교할 수 있어요.	If you’re thinking of pairing two contracts, come to operations study. You can compare one combined run with two separate trips.	있음
+둘러보기	guide	안내는 여기까지예요. 시설 지도로 돌아가시면 가 보고 싶은 곳을 직접 고르실 수 있어요.	That concludes our tour. Back at the facility map, you can choose where you’d like to go first.	있음
+이용안내·실습	professor	무역센터에서는 시장을 확인하고 자금과 함선에 맞는 계획을 세워요. 먼저 담당 범위를 고른 뒤, 저장되지 않는 예시로 매입부터 정산까지 함께 해 볼게요.	At the trade centre, inspect the market and plan around your cash and ship. Choose your scope, then practice a purchase through settlement without saving anything.	있음
+이용안내·실습	professor	가격이 좋아 보여도 수요·공급과 확인 시점을 함께 봐야 해요. 여기 있는 숫자는 연습용이며, 실제 무역을 시작할 때는 게임에서 다시 확인해 주세요.	A promising price is only part of the picture: check demand, supply and timestamps too. These numbers are for practice; verify the live situation in game before trading.	있음
+이용안내·실습	professor	32 SCU를 매입하는 예시예요. 매입에 32,000, 예상 판매에 38,400, 비용에 1,000 aUEC를 잡았어요. 예상 순이익은 5,400이지만 실제 판매 전에는 확정 수익이 아니에요.	Our example buys 32 SCU for 32,000, expects 38,400 from the sale and allows 1,000 aUEC in costs. The expected net result is 5,400, but it is not realized until the sale happens.	있음
+이용안내·실습	professor	예시 버튼을 순서대로 눌러 보세요. 매입하면 자본이 줄고 화물이 생겨요. 이동만으로 판매되지는 않으며, 실제 거래와 비용을 기록한 뒤 마감하는 흐름이에요.	Use the example buttons in order. Buying reduces cash and adds cargo. Travelling does not sell it: record the actual transactions and costs, then close the trade.	있음
+이용안내·실습	professor	연습을 마쳤어요. 선택한 담당자의 실제 계획 화면을 열 수 있어요. 기존 자료는 그대로 유지돼요. 공동 무역은 실제 화면의 함대 모드에서 초대 코드와 기존 승인·정산 흐름을 이용해요.	Practice complete. Open the real planning screen for your chosen advisor; your existing data stays intact. For joint trading, use Fleet mode with invite codes and its existing approval and settlement flow.	있음
+이용안내·실습	professor	오늘은 Hull B로 스탠턴의 화물을 모아 파이로까지 운송해 볼게요. 확인된 6계약, 총 363 SCU예요. 연습 내용은 실제 운항이나 계정에 저장되지 않아요.	We’ll collect freight in Stanton and take it to Pyro aboard a Hull B: six confirmed contracts, 363 SCU. This practice never saves to your real flight or account.	있음
+이용안내·실습	professor	함선은 Hull B, 출발지는 오리슨이에요. 항해사는 경로와 적재를 함께, 오퍼레이터는 경로만 안내해요. 원하는 방식을 골라 주세요.	Our ship is a Hull B, departing Orison. The navigator handles routes and loading; the operator guides the route while you handle cargo. Choose your partner.	있음
+이용안내·실습	professor	예시 계약을 불러온 뒤 여섯 장을 선택해 주세요. 픽업지·배송지·수량을 먼저 확인하는 습관이 중요해요. 실제 운송에서는 로그, 스크린샷 또는 직접 입력으로 가져와요.	Load the practice contracts and select all six. Check pickup, delivery and quantities first. For a real haul, import a log or screenshot, or enter the details yourself.	있음
+이용안내·실습	professor	이제 경로를 계산해 주세요. 방문 순서를 눌러 지도와 작업을 살펴보세요. 항해사라면 픽업 후 예상 적재도 함께 볼 수 있어요.	Calculate the route, then select stops to inspect the map and tasks. With the navigator, you can also inspect the expected cargo after each stop.	있음
+이용안내·실습	professor	연습 운항을 시작하고 현재 작업을 하나씩 완료해 보세요. 실제 운항에서는 게임에서 화물을 옮긴 뒤 기록해야 해요. 잘못 눌렀다면 직전 작업을 되돌릴 수 있어요.	Start the practice run and confirm each task. During a real haul, confirm only after moving the cargo in the game. You can undo the previous task if needed.	있음
+이용안내·실습	professor	연습을 마쳤어요. 실제 운송 준비를 누르면 기존 미션 화면으로 이동해요. 연습 계약은 가져가지 않으며, 이미 준비 중이던 계약과 운항은 그대로 남아 있어요.	Practice complete. Continue to the real mission console when ready. Practice contracts are discarded; any contracts or flight you already had remain unchanged.	있음
+이용안내·실습	guide	관제센터에서 파트너를 고르고, 미션 콘솔에서 함선과 출발지를 확인하세요. 총 SCU를 모르면 오퍼레이터가 경로를 안내하고 적재는 직접 관리해요.	Choose a partner at the control centre, then check your ship and departure in the mission console. If the total SCU is unknown, the operator guides the route and you handle loading.	있음
+이용안내·실습	guide	게임을 먼저 실행하고 네비게이터를 켜세요. 미션 콘솔에서 네비게이터를 연결하거나 파일을 읽을 수 있어요. 스크린샷은 자동 인식 후 검토하고, 직접 입력도 가능해요.	Start the game before STAM Navigator. Connect the app or read a log file in the mission console. Screenshots are recognized for review; manual entry is also available.	있음
+이용안내·실습	guide	실제 수주한 계약의 장소·수량을 확인한 뒤 이번에 운송할 것만 선택하세요. 계산 결과의 방문 순서와 구간별 적재를 살펴보세요. 총 운송량과 동시에 실리는 양은 달라요.	Check locations and quantities against your accepted contracts, then select this haul’s contracts. Review stop order and cargo at each stop. Total freight differs from the amount aboard at once.	있음
+이용안내·실습	guide	관제에서 운항을 시작하고 실제 작업 후 완료를 기록하세요. 로그가 계약 변경·종료를 알리면 확인한 뒤 남은 경로를 다시 계산해요. 취소된 계약의 선내 화물은 자동으로 없어지지 않아요.	Start the run and confirm work after doing it in game. Review logged contract changes before recalculating. Cargo already aboard for a cancelled contract is not silently removed.	있음
+이용안내·실습	guide	아카이브에서 함선의 적재 용량·그리드·성능과 자료 출처를 확인할 수 있어요. 실제 운송에 쓸 함선 선택은 미션 콘솔에서 해 주세요.	The archive shows ship capacity, cargo grids, performance and sources. Select the ship for your real flight in the mission console.	있음
+이용안내·실습	guide	화물의 상자 크기와 적재 규칙을 확인하세요. 예를 들어 냉동 포드는 1개가 1 SCU이고 일반 상자와 쌓이는 규칙이 달라요. 자료는 실제 수주 계약의 수량을 대신하지 않아요.	Check container sizes and loading rules. A cryopod counts as 1 SCU and stacks differently from ordinary crates. Reference data does not replace your accepted contract’s actual quantities.	있음
+이용안내·실습	guide	사이드바는 원하는 화면으로 바로 가는 빠른 길이에요. 공간 속 장소나 표식을 직접 누르면 연결된 이동 연출을 보며 들어갈 수 있어요. 모바일에서는 공간 메뉴를 열어 바로가기를 사용하세요.	Use the sidebar for quick access to a screen. Select a place or marker in the scene to enter with its connected travel sequence. On mobile, open Spaces for the shortcuts.	있음
+이용안내·실습	guide	아카데미와 무역센터를 먼저 살펴보고 라운지로 갈게요. 라운지 게이트에서 셔틀을 타면 우주 관제센터로 이어져요.	We’ll visit the academy and trade centre before the lounge. From its gate, the shuttle takes us to the orbital control centre.	있음
+이용안내·실습	guide	운송 팁과 노하우를 만날 공간입니다. 로비를 둘러볼 수 있으며, 교육 콘텐츠는 이후 연결됩니다.	A place for freight tips and know-how. Explore the lobby; training content will follow.	있음
+이용안내·실습	guide	무역과 물류가 만나는 공간입니다. 로비를 둘러볼 수 있으며, 무역 기능은 이후 연결됩니다.	Where commerce meets logistics. Explore the lobby; trading services will follow.	있음
+이용안내·실습	guide	운송의 시작을 준비하는 공간. 안내데스크·서비스센터·아카이브·시네마로 이어집니다.	Prepare for your next haul. Visit the welcome desk, service centre, archive and cinema.	있음
+이용안내·실습	guide	여기서는 운항 파트너를 고르고 운송을 준비해요. 오퍼레이터는 경로만, 항해사는 경로와 적재를 함께 안내해요.	Choose your flight partner here. The operator guides routes; the navigator handles routes and loading together.	있음
+이용안내·실습	guide	왼쪽 미션 콘솔에서 함선·출발지와 계약을 확인하고 항로를 계산하세요. 로그·스크린샷·직접 입력으로 가져온 계약을 여기서 검토해요.	At the left mission console, check your ship, departure and contracts, then calculate. Review contracts imported from logs, screenshots or manual entry here.	있음
+이용안내·실습	guide	중앙의 입체지도에서 방문 순서와 각 거점의 작업을 살펴보세요. 현재 경로를 확인하면서 실사·홀로그램 표현을 선택할 수 있어요.	Inspect stop order and tasks on the central star map. Review the current route in realistic or holographic presentation.	있음
+이용안내·실습	guide	운항을 시작하면 관제 콘솔에서 현재 목적지와 작업을 확인해요. 처음이라면 예시 운송을 먼저 연습해 볼까요? 기존 운항 기록에는 영향을 주지 않아요.	During a run, the control console shows your current destination and tasks. Shall we practice a haul first? Your real flight records remain untouched.	있음
+교수 인계	guide	함장님, 아카데미로 연결하겠습니다. 교수님, 함장님의 첫 운송 계약을 함께 봐 주시겠어요?	Captain, let me put you through to the academy. Professor, would you walk the Captain through a first hauling contract?	있음
+교수 인계	professor	그럼요. 반가워요, 함장님. 계약서를 같이 볼까요? 짐을 어디서 싣고 어디에 내리는지, 두 곳부터 짚어 봐요.	Of course. Good to meet you, Captain. Shall we read the contract together? Let’s find two places first. Where do we pick up the cargo, and where do we deliver it?	있음
+교수 인계	guide	함장님, 아카데미로 연결하겠습니다. 교수님, 함장님께서 첫 교역을 준비 중이세요. 시세표부터 부탁드려도 될까요?	Captain, let me put you through to the academy. Professor, the Captain is preparing for a first trade. Could you start with the price board?	있음
+교수 인계	professor	물론이죠. 어서 와요, 함장님. 같은 화물도 항구마다 값이 달라요. 우리 시세표에서 어디서 사고 어디서 팔지 같이 골라 봐요.	Of course. Welcome, Captain. The same cargo can fetch a different price at each port. Let’s look at the board together and pick where to buy and where to sell.	있음
+파트너 인사	guide	오셨군요. 라운지는 마음에 드시나요? 안내는 제가 해드리죠.	There you are. Is the lounge to your liking? Allow me to show you around.	있음
+파트너 인사	guide	서두르실 것 없어요. 멋진 출발에는 준비할 시간이 필요하니까요.	No need to rush. A fine departure deserves a little preparation.	있음
+파트너 인사	guide	길을 잃으셨나요? 괜찮아요. 저를 찾으셨으니 잘 오신 거예요.	Lost your way? Quite all right. You found me, so you are in the right place.	있음
+파트너 인사	operator	앗, 오셨어요! 오늘은 어디로 떠날까요? 벌써 기대되는데요!	Oh, you’re here! Where are we heading today? I’m already excited!	있음
+파트너 인사	operator	여기예요, 여기! 잠깐 얘기하고 가실래요?	Over here! Have a moment for a chat?	있음
+파트너 인사	operator	반가워요! 우주가 넓어도 말 걸어주시는 건 바로 알아챈다니까요.	Good to see you! Space is huge, but I never miss someone saying hello.	있음
+파트너 인사	navigator	오셨습니까. 출발 전 확인할 사항부터 차례로 살펴보겠습니다.	Welcome. We will review the pre-departure checks in order.	필요
+파트너 인사	navigator	말씀하십시오. 정확한 판단에는 충분한 정보가 필요합니다.	Go ahead. Sound judgement requires sufficient information.	필요
+파트너 인사	navigator	서두를 필요는 없습니다. 준비를 마친 뒤 움직이는 편이 낫습니다.	There is no need to hurry. It is better to move once preparations are complete.	필요
+파트너 인사	senior	어서 와요, 함장님. 이번 장사는 같은 행성계 안에서 해볼까요? 배에 얼마나 실을 수 있는지부터 봅시다. 첫 거래라면 작은 짐으로 다녀와도 충분해요.	Come in, Captain. Thinking of trading close to home? Let’s see what your ship can carry. A small load will do nicely for a first run.	필요
+파트너 인사	broker	어느 행성계로 가실 생각이죠, 함장님? 살 사람이 있다는 말만 듣고 건너가긴 이르죠. 그쪽 수요가 언제 확인됐는지부터 볼까요?	Which system did you have in mind, Captain? I’d want more than someone’s word that there’s a buyer across the jump. When was demand there last checked?	필요
+파트너 인사	professor	이리 와서 앉아요, 함장님. 눈여겨본 계약 있어요? 옆에 펼쳐 봐요. 같이 실어 가기 좋은 짐부터 골라볼게요.	Pull up a chair, Captain. Any contracts catch your eye? Lay them out here beside me. Let’s see which loads would travel well together.	있음
+오버레이·네비게이터	operator	함장님, 다음 픽업 안내예요!	Captain, here's our next pickup!	있음
+오버레이·네비게이터	operator	함장님, 배송 안내드릴게요!	Captain, here's our next delivery!	있음
+오버레이·네비게이터	operator	출발 준비됐어요, 함장님!	Ready to depart, Captain!	있음
+오버레이·네비게이터	operator	함장님, 다음은 점프 구간이에요!	Next up, a jump, Captain!	있음
+오버레이·네비게이터	operator	함장님, 이번 거점 작업이에요!	Captain, here's the plan for this stop!	있음
+오버레이·네비게이터	operator	확인할 변경안을 먼저 요청하세요.	Request a change to review first.	있음
+오버레이·네비게이터	operator	몇 SCU인지 숫자로 다시 말씀해 주십시오.	How many SCU? Please repeat the number.	있음
+오버레이·네비게이터	operator	어떤 품목입니까? 예를 들어 티타늄이라고 말씀해 주십시오.	Which commodity? For example, titanium.	있음
+오버레이·네비게이터	operator	매입처와 판매처 중 어느 쪽을 찾으십니까?	Are you looking to buy or to sell?	있음
+오버레이·네비게이터	operator	거래할 수량은 몇 SCU입니까?	How many SCU are you trading?	있음
+오버레이·네비게이터	operator	질문을 취소했습니다.	Question cancelled.	있음
+오버레이·네비게이터	operator	품목과 매입 또는 판매를 함께 말해 주십시오. 예를 들어 금 어디서 팔아라고 물어보십시오.	Include an item and whether you are buying or selling, for example where can I sell gold.	있음
+오버레이·네비게이터	operator	연결된 화면의 최신 정보가 없습니다.	No current connected view.	있음
+오버레이·네비게이터	operator	현재 화면에서 확인할 수 있는 정보가 없습니다.	That information is unavailable in this view.	있음
+오버레이·네비게이터	operator	운송이 끝났습니다.	Haul complete.	있음
+오버레이 기본 도움말	operator	관제센터 미션 콘솔에서 함선, 출발지, 운항 파트너를 정하십시오. 다음을 누르면 계약을 불러올 수 있습니다.	Open the mission console in Control. Choose your ship, departure and flight partner, then continue to import contracts.	있음
+오버레이 기본 도움말	operator	항해사는 경로와 적재를 함께 계산합니다. 오퍼레이터는 경로를 안내하며 적재는 직접 관리합니다.	Choose the navigator for route and cargo planning, or the operator for routes with manual loading.	있음
+오버레이 기본 도움말	operator	미션 콘솔의 계약 불러오기에서 로그 앱 연결 상태를 확인하십시오. 수신한 계약이 없으면 Game.log 선택, 스크린샷 인식, 직접 입력도 사용할 수 있습니다.	Check the log companion connection in Import contracts. You can also select Game.log, import screenshots or enter a contract manually.	있음
+오버레이 기본 도움말	operator	계약 불러오기에서 이번 운송에 포함할 카드를 선택하십시오. 선택한 계약의 경유지를 함께 계산하며, 이번 운송에서 합계를 확인할 수 있습니다.	Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops.	있음
+오버레이 기본 도움말	operator	미션 콘솔에서 계약을 선택하고 경로 계산을 누르십시오. 항로 지도에서 방문 순서를 검토한 뒤 운송 시작을 누르면 관제 콘솔로 이동합니다.	Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control.	있음
+오버레이 기본 도움말	operator	게임에서 작업을 마친 다음 관제 콘솔의 완료 버튼이나 스페이스를 누르십시오. 로그 앱이 연결되어 있으면 해당 단계에서 적재 완료 또는 배송 완료라고 말할 수 있습니다.	Finish the task in game, then use the completion button or Space in Control. With the companion connected, you can say loading complete or delivery complete.	있음
+오버레이 기본 도움말	operator	관제 콘솔에서 직전 작업 되돌리기를 사용하십시오. 현재 단계와 선내 화물 상태를 확인한 뒤 계속 진행하십시오.	Use Undo in Control, then check the current step and cargo before continuing.	있음
+오버레이 기본 도움말	operator	계약 상세에서 확인한 수량을 보완할 수 있습니다. 수량을 모르면 오퍼레이터로 경로를 계산하고 적재는 직접 관리하십시오.	Enter known quantities in contract details, or use the operator for route-only planning when quantities are unknown.	있음
+오버레이 기본 도움말	operator	계약 불러오기에서 스크린샷 여러 장 선택을 누르십시오. 인식한 뒤 계약별 픽업지, 배송지, 수량을 검토하십시오.	In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result.	있음
+오버레이 기본 도움말	operator	계약 불러오기에서 직접 입력을 선택하십시오. 계약 내용이 텍스트로 있으면 텍스트 가져오기도 사용할 수 있습니다.	Choose Manual entry in Import contracts. Use Import text if you already have the contract text.	있음
+오버레이 기본 도움말	operator	로그 앱에서 현재 플레이 중인 Game.log를 선택하십시오. 웹 미션 콘솔의 계약 불러오기에서 로그 앱 연결을 누른 뒤 새 계약 수신을 확인하십시오.	Select the active Game.log in the companion, then connect the log app in the mission console and check for incoming contracts.	있음
+오버레이 기본 도움말	operator	운송이나 무역 화면의 로그 앱 오버레이에서 이 화면을 로그 앱에 표시를 켜십시오. 로그 앱에서 오버레이 표시를 누르십시오.	Enable Show this view in companion in freight or trade, then select Show overlay in the log app.	있음
+오버레이 기본 도움말	operator	말하기 키를 누른 채 말하고 손을 떼면 요청을 보냅니다. 기본은 마우스 옆면의 뒤로 버튼(마우스 4)이며, 네비게이터 단축키 설정에서 바꿀 수 있습니다. 계속 들으려면 연속 듣기를 켜세요.	Hold the talk key while speaking, then release it to send. The default is the Back side button (Mouse 4). Change it in Navigator shortcut settings, or turn on continuous listening.	필요
+오버레이 기본 도움말	operator	로그 앱의 안내 목소리에서 여성 또는 남성을 고르십시오. Supertonic 한국어 샘플은 바로 들을 수 있으며, 실시간 합성은 로컬 음성 서버를 사용합니다.	Choose a narrator in Guidance voice. The Korean Supertonic previews are bundled. Live synthesis uses the local voice server.	있음
+오버레이 기본 도움말	operator	로그 앱의 단축키 설정에서 오버레이, 가격 보기, 내 작업, 눌러서 말하기 키를 확인하거나 변경하십시오.	Open Shortcut settings in the companion to check or change the overlay, prices, work and talk shortcuts.	있음
+오버레이 기본 도움말	operator	무역센터 시세에서 품목을 선택하면 거래소별 매입가와 판매가를 볼 수 있습니다. 수요, 재고, 보고 시각도 함께 확인하십시오.	Select a commodity in Market prices to compare terminal buy and sell quotes. Check stock, demand and report time.	있음
+오버레이 기본 도움말	operator	음성 시세는 현재 패치의 최근 24시간 보고 중 매입 재고나 판매 수요가 확인된 곳을 사용합니다. 조건에 맞는 보고가 없으면 가격 미확인으로 안내합니다.	Spoken quotes use current-patch reports from the last 24 hours with stock to buy or demand to sell. Missing reports are marked unavailable.	있음
+오버레이 기본 도움말	operator	무역센터에서 자본, 함선 적재량과 출발지를 설정한 뒤 계획을 계산하십시오. 경로와 예상 손익을 검토하고 실제 매입과 판매를 기록하십시오.	Set your funds, cargo capacity and origin in Trade. Calculate a plan, review the expected result, then record actual purchases and sales.	있음
+오버레이 기본 도움말	operator	예상 수익은 계획 시세로 계산합니다. 실현 손익은 기록한 실제 판매와 비용을 바탕으로 확인하십시오.	Projected profit uses planning quotes. Check realized results against your recorded trades and expenses.	있음
+오버레이 기본 도움말	operator	무역센터에서 함대 공동 교역을 열고 초대 코드로 참여하십시오. 내 담당 화물과 수량을 확인하고 실제 거래를 보고하십시오.	Open Fleet trading and join with an invite code. Check your assignment and report the trades you actually complete.	있음
+오버레이 기본 도움말	operator	아카데미 교수에게 운송 또는 무역 튜토리얼을 선택하십시오. 라운지 가이드에게서도 교수의 연습으로 이동할 수 있습니다.	Choose a hauling or trading tutorial with the professor in the Academy. The lounge guide can also take you to the practice.	있음
+오버레이 기본 도움말	operator	운송 화면에서 운항 백업·복원을 펼치십시오. 수신한 계약만 옮기려면 미션 콘솔의 계약 백업·불러오기를 사용하십시오.	Open Flight backup and restore on the freight screen. For the contract inbox alone use contract backup and import in the mission console.	있음
+오버레이 기본 도움말	operator	다음 목적지, 적재 수량, 자본이나 품목 시세를 물어보십시오. 계약 불러오기, 항로 계산, 무역, 로그 연결, 마이크와 단축키 사용법도 안내합니다.	Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts.	있음
+오버레이·네비게이터	navigator	함장님, 이번에 실을 짐을 봅시다.	Captain, let’s see what we're loading.	있음
+오버레이·네비게이터	navigator	함장님, 이번에 내릴 화물이 있어요.	Captain, we've got cargo to unload.	있음
+오버레이·네비게이터	navigator	함장님, 출발할 시간이네요.	Time to head out, Captain.	있음
+오버레이·네비게이터	navigator	함장님, 이번엔 점프 구간입니다.	Captain, the next leg is a jump.	있음
+오버레이·네비게이터	navigator	함장님, 이번 거점에서 할 일을 볼까요?	Captain, let’s go over this stop.	있음
+오버레이·네비게이터	navigator	확인할 변경안을 먼저 요청하세요.	Request a change to review first.	있음
+오버레이·네비게이터	navigator	몇 SCU인지 숫자로 다시 말씀해 주십시오.	How many SCU? Please repeat the number.	있음
+오버레이·네비게이터	navigator	어떤 품목입니까? 예를 들어 티타늄이라고 말씀해 주십시오.	Which commodity? For example, titanium.	있음
+오버레이·네비게이터	navigator	매입처와 판매처 중 어느 쪽을 찾으십니까?	Are you looking to buy or to sell?	있음
+오버레이·네비게이터	navigator	거래할 수량은 몇 SCU입니까?	How many SCU are you trading?	있음
+오버레이·네비게이터	navigator	질문을 취소했습니다.	Question cancelled.	있음
+오버레이·네비게이터	navigator	품목과 매입 또는 판매를 함께 말해 주십시오. 예를 들어 금 어디서 팔아라고 물어보십시오.	Include an item and whether you are buying or selling, for example where can I sell gold.	있음
+오버레이·네비게이터	navigator	연결된 화면의 최신 정보가 없습니다.	No current connected view.	있음
+오버레이·네비게이터	navigator	현재 화면에서 확인할 수 있는 정보가 없습니다.	That information is unavailable in this view.	있음
+오버레이·네비게이터	navigator	운송이 끝났습니다.	Haul complete.	있음
+오버레이 기본 도움말	navigator	관제센터 미션 콘솔에서 함선, 출발지, 운항 파트너를 정하십시오. 다음을 누르면 계약을 불러올 수 있습니다.	Open the mission console in Control. Choose your ship, departure and flight partner, then continue to import contracts.	있음
+오버레이 기본 도움말	navigator	항해사는 경로와 적재를 함께 계산합니다. 오퍼레이터는 경로를 안내하며 적재는 직접 관리합니다.	Choose the navigator for route and cargo planning, or the operator for routes with manual loading.	있음
+오버레이 기본 도움말	navigator	미션 콘솔의 계약 불러오기에서 로그 앱 연결 상태를 확인하십시오. 수신한 계약이 없으면 Game.log 선택, 스크린샷 인식, 직접 입력도 사용할 수 있습니다.	Check the log companion connection in Import contracts. You can also select Game.log, import screenshots or enter a contract manually.	있음
+오버레이 기본 도움말	navigator	계약 불러오기에서 이번 운송에 포함할 카드를 선택하십시오. 선택한 계약의 경유지를 함께 계산하며, 이번 운송에서 합계를 확인할 수 있습니다.	Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops.	있음
+오버레이 기본 도움말	navigator	미션 콘솔에서 계약을 선택하고 경로 계산을 누르십시오. 항로 지도에서 방문 순서를 검토한 뒤 운송 시작을 누르면 관제 콘솔로 이동합니다.	Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control.	있음
+오버레이 기본 도움말	navigator	게임에서 작업을 마친 다음 관제 콘솔의 완료 버튼이나 스페이스를 누르십시오. 로그 앱이 연결되어 있으면 해당 단계에서 적재 완료 또는 배송 완료라고 말할 수 있습니다.	Finish the task in game, then use the completion button or Space in Control. With the companion connected, you can say loading complete or delivery complete.	있음
+오버레이 기본 도움말	navigator	관제 콘솔에서 직전 작업 되돌리기를 사용하십시오. 현재 단계와 선내 화물 상태를 확인한 뒤 계속 진행하십시오.	Use Undo in Control, then check the current step and cargo before continuing.	있음
+오버레이 기본 도움말	navigator	계약 상세에서 확인한 수량을 보완할 수 있습니다. 수량을 모르면 오퍼레이터로 경로를 계산하고 적재는 직접 관리하십시오.	Enter known quantities in contract details, or use the operator for route-only planning when quantities are unknown.	있음
+오버레이 기본 도움말	navigator	계약 불러오기에서 스크린샷 여러 장 선택을 누르십시오. 인식한 뒤 계약별 픽업지, 배송지, 수량을 검토하십시오.	In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result.	있음
+오버레이 기본 도움말	navigator	계약 불러오기에서 직접 입력을 선택하십시오. 계약 내용이 텍스트로 있으면 텍스트 가져오기도 사용할 수 있습니다.	Choose Manual entry in Import contracts. Use Import text if you already have the contract text.	있음
+오버레이 기본 도움말	navigator	로그 앱에서 현재 플레이 중인 Game.log를 선택하십시오. 웹 미션 콘솔의 계약 불러오기에서 로그 앱 연결을 누른 뒤 새 계약 수신을 확인하십시오.	Select the active Game.log in the companion, then connect the log app in the mission console and check for incoming contracts.	있음
+오버레이 기본 도움말	navigator	운송이나 무역 화면의 로그 앱 오버레이에서 이 화면을 로그 앱에 표시를 켜십시오. 로그 앱에서 오버레이 표시를 누르십시오.	Enable Show this view in companion in freight or trade, then select Show overlay in the log app.	있음
+오버레이 기본 도움말	navigator	말하기 키를 누른 채 말하고 손을 떼면 요청을 보냅니다. 기본은 마우스 옆면의 뒤로 버튼(마우스 4)이며, 네비게이터 단축키 설정에서 바꿀 수 있습니다. 계속 들으려면 연속 듣기를 켜세요.	Hold the talk key while speaking, then release it to send. The default is the Back side button (Mouse 4). Change it in Navigator shortcut settings, or turn on continuous listening.	필요
+오버레이 기본 도움말	navigator	로그 앱의 안내 목소리에서 여성 또는 남성을 고르십시오. Supertonic 한국어 샘플은 바로 들을 수 있으며, 실시간 합성은 로컬 음성 서버를 사용합니다.	Choose a narrator in Guidance voice. The Korean Supertonic previews are bundled. Live synthesis uses the local voice server.	있음
+오버레이 기본 도움말	navigator	로그 앱의 단축키 설정에서 오버레이, 가격 보기, 내 작업, 눌러서 말하기 키를 확인하거나 변경하십시오.	Open Shortcut settings in the companion to check or change the overlay, prices, work and talk shortcuts.	있음
+오버레이 기본 도움말	navigator	무역센터 시세에서 품목을 선택하면 거래소별 매입가와 판매가를 볼 수 있습니다. 수요, 재고, 보고 시각도 함께 확인하십시오.	Select a commodity in Market prices to compare terminal buy and sell quotes. Check stock, demand and report time.	있음
+오버레이 기본 도움말	navigator	음성 시세는 현재 패치의 최근 24시간 보고 중 매입 재고나 판매 수요가 확인된 곳을 사용합니다. 조건에 맞는 보고가 없으면 가격 미확인으로 안내합니다.	Spoken quotes use current-patch reports from the last 24 hours with stock to buy or demand to sell. Missing reports are marked unavailable.	있음
+오버레이 기본 도움말	navigator	무역센터에서 자본, 함선 적재량과 출발지를 설정한 뒤 계획을 계산하십시오. 경로와 예상 손익을 검토하고 실제 매입과 판매를 기록하십시오.	Set your funds, cargo capacity and origin in Trade. Calculate a plan, review the expected result, then record actual purchases and sales.	있음
+오버레이 기본 도움말	navigator	예상 수익은 계획 시세로 계산합니다. 실현 손익은 기록한 실제 판매와 비용을 바탕으로 확인하십시오.	Projected profit uses planning quotes. Check realized results against your recorded trades and expenses.	있음
+오버레이 기본 도움말	navigator	무역센터에서 함대 공동 교역을 열고 초대 코드로 참여하십시오. 내 담당 화물과 수량을 확인하고 실제 거래를 보고하십시오.	Open Fleet trading and join with an invite code. Check your assignment and report the trades you actually complete.	있음
+오버레이 기본 도움말	navigator	아카데미 교수에게 운송 또는 무역 튜토리얼을 선택하십시오. 라운지 가이드에게서도 교수의 연습으로 이동할 수 있습니다.	Choose a hauling or trading tutorial with the professor in the Academy. The lounge guide can also take you to the practice.	있음
+오버레이 기본 도움말	navigator	운송 화면에서 운항 백업·복원을 펼치십시오. 수신한 계약만 옮기려면 미션 콘솔의 계약 백업·불러오기를 사용하십시오.	Open Flight backup and restore on the freight screen. For the contract inbox alone use contract backup and import in the mission console.	있음
+오버레이 기본 도움말	navigator	다음 목적지, 적재 수량, 자본이나 품목 시세를 물어보십시오. 계약 불러오기, 항로 계산, 무역, 로그 연결, 마이크와 단축키 사용법도 안내합니다.	Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts.	있음
+소개영상 내레이션	guide	라운지에서는 함선 자료와 내 운송 기록을 확인할 수 있어요.	In the lounge, you can look up ships and check your hauling records.	있음
+소개영상 내레이션	guide	관제센터에서는 여러 운송 의뢰를 한 항로로 묶을 수 있어요.	In Mission Control, you can combine several contracts into a single route.	있음
+소개영상 내레이션	guide	무역센터에서는 항구별 시세를 비교하고 예상 수익을 따져볼 수 있어요.	At the Trade Centre, compare prices across ports and estimate your profit.	있음
+소개영상 내레이션	guide	아카데미에서는 첫 운송과 무역을 직접 연습할 수 있어요.	At the Academy, practice your first haul and trade.	있음

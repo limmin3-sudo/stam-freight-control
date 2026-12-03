@@ -26,10 +26,10 @@ key = os.getenv("ELEVENLABS_API_KEY")
 if not key:
     sys.exit("Repository secret ELEVENLABS_API_KEY is unavailable to this job.")
 
-def record(speaker, text):
+def record(speaker, text, language="ko"):
     request = Request(
         "https://api.elevenlabs.io/v1/text-to-speech/" + voices[speaker] + "?output_format=mp3_44100_128",
-        data=json.dumps({"text": text, "language_code": "ko", "model_id": "eleven_multilingual_v2"}).encode(),
+        data=json.dumps({"text": text, "language_code": language, "model_id": "eleven_multilingual_v2"}).encode(),
         headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
     )
     try:
@@ -78,6 +78,25 @@ def record_overlay():
 
 if sys.argv[1:] == ["--overlay"]:
     record_overlay()
+elif sys.argv[1:] == ["--locale-preview"]:
+    folder = Path("voice-preview")
+    folder.mkdir(exist_ok=True)
+    greeting = json.loads((repo / "data/partner-greetings.json").read_text())["director"]["en"]
+    samples = [
+        ("01-guide-en", "guide", "en", greeting),
+        ("02-navigator-mix", "navigator", "ko", "함장님, 다음 목적지는 Orison입니다. 도착하면 Titanium 열두 상자를 내려 주세요."),
+        ("03-lounge-dub-en", "guide", "en", "In the lounge, you can look up ships and check your hauling records."),
+    ]
+    for name, speaker, language, text in samples:
+        (folder / (name + ".mp3")).write_bytes(record(speaker, text, language))
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-y", "-i", str(repo / "tools/voiceover/preview/lounge-bed.mp4"),
+        "-i", str(folder / "03-lounge-dub-en.mp3"), "-filter_complex",
+        "[0:v]tpad=stop_mode=clone:stop_duration=3[v];[1:a]adelay=150:all=1,apad=pad_dur=0.18[s];"
+        "[s][0:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]",
+        "-map", "[v]", "-map", "[a]", "-shortest", "-c:v", "libx264", "-threads", "2",
+        "-c:a", "aac", "-movflags", "+faststart", str(folder / "03-lounge-dub-en.mp4")
+    ], check=True)
 elif not sys.argv[1:]:
     src = repo / "apps/control-room/src"
     folder = src / "assets/voiceover-ko"
