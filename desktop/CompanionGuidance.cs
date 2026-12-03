@@ -326,7 +326,6 @@ internal sealed partial class CompanionOverlay {
         StopNarration();
         var request=new CancellationTokenSource();
         localSpeech=request;
-        bool windowsFallback=false;
         try{
             // Render the live detail while the short partner introduction plays.
             var intro=clip==null?Task.CompletedTask:PlayWave(File.ReadAllBytes(clip),request.Token);
@@ -336,14 +335,14 @@ internal sealed partial class CompanionOverlay {
             await PlayWave(await detail,request.Token);
         }catch(Exception){
             if(!request.IsCancellationRequested){
-                windowsFallback=!String.IsNullOrEmpty(text);
-                if(!windowsFallback)ReportTalk(T("녹음 음성을 재생할 수 없습니다.","Could not play the recorded reply."));
+                ReportTalk(String.IsNullOrEmpty(text)
+                    ? T("녹음 음성을 재생할 수 없습니다.","Could not play the recorded reply.")
+                    : T("Supertonic 음성을 재생할 수 없습니다. 로컬 서버를 확인해 주세요.","Could not play the Supertonic reply. Check the local server."));
             }
         }finally{
             if(localSpeech==request){localSpeech=null;player=null;narrating=false;}
             request.Dispose();
         }
-        if(windowsFallback&&!disposing)SpeakWindows(text);
     }
     void Answer(string text,bool aloud){
         body.Text=text;answerUntil=DateTime.UtcNow.AddSeconds(10);

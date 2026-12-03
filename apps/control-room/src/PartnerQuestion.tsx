@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {usePartnerReplyVoice} from './use-partner-reply-voice';
 import {serviceControls} from './service-account.mjs';
 import type {FormEvent} from 'react';
 import help from '../../../data/companion-help.json';
@@ -19,16 +20,18 @@ function localHelp(question:string,en:boolean){
 }
 
 export type GuideDestination={id:string;label:string;skipReturn?:boolean;introduction?:string;open:()=>void};
-type Props={endpoint:string;partner:string;en:boolean;destinations:GuideDestination[];disabled:boolean;onQuestion:()=>void};
+type Props={endpoint:string;partner:string;en:boolean;sound:boolean;volume:number;destinations:GuideDestination[];disabled:boolean;onQuestion:()=>void};
 
-export function PartnerQuestion({endpoint,partner,en,destinations,disabled,onQuestion}:Props){
+export function PartnerQuestion({endpoint,partner,en,sound,volume,destinations,disabled,onQuestion}:Props){
  const [question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[room,setRoom]=useState(''),[busy,setBusy]=useState(false);
+ const [spokenReply,setSpokenReply]=useState('');
+ const voiceUnavailable=usePartnerReplyVoice(spokenReply,partner,en,sound&&!disabled,volume);
  const previous=useRef<{question:string;answer:string}|undefined>(undefined);
  const controller=useRef<AbortController|null>(null);
  useEffect(()=>{
   function reset(){
    controller.current?.abort();controller.current=null;previous.current=undefined;
-   setBusy(false);setQuestion('');setAnswer('');setRoom('');
+   setBusy(false);setSpokenReply('');setQuestion('');setAnswer('');setRoom('');
   }
   window.addEventListener('stam-account-boundary',reset);
   return ()=>{controller.current?.abort();window.removeEventListener('stam-account-boundary',reset);};
@@ -47,6 +50,7 @@ export function PartnerQuestion({endpoint,partner,en,destinations,disabled,onQue
  async function ask(event:FormEvent){
   event.preventDefault();
   if(!question.trim()||controller.current||disabled)return;
+  setSpokenReply('');
   if(localAnswer){
    onQuestion();
    setAnswer(localAnswer);setRoom('');setQuestion('');previous.current=undefined;return;
@@ -72,7 +76,7 @@ export function PartnerQuestion({endpoint,partner,en,destinations,disabled,onQue
    if(!response.ok)throw Error();
    if(typeof result.answer!=='string')throw Error();
    previous.current={question:question.trim(),answer:result.answer.slice(0,1000)};
-   setQuestion('');setAnswer(result.answer);setRoom(result.room);
+   setQuestion('');setAnswer(result.answer);setRoom(result.room);setSpokenReply(result.answer);
   }catch{if(!request.signal.aborted)setAnswer(en?'The partner could not answer. Please try again.':'답변을 가져오지 못했습니다. 잠시 뒤 다시 질문해 주세요.');}
   finally{if(controller.current===request){controller.current=null;setBusy(false);}}
  }
@@ -82,6 +86,7 @@ export function PartnerQuestion({endpoint,partner,en,destinations,disabled,onQue
   <p role="status">{answer.split(/(\*\*[^*\n]+\*\*)/g).map((part,index)=>
    index%2===1 ? <strong key={index}>{part.slice(2,-2)}</strong> : part
   )}</p>
+  {voiceUnavailable&&<small role="status">{en?'Could not play the reply. Check the local Supertonic server and browser audio permissions.':'답변 음성을 재생하지 못했어요. Supertonic 실행 상태와 브라우저 재생 권한을 확인해 주세요.'}</small>}
   {destination&&<button type="button" disabled={disabled} onClick={destination.open}>{destination.label} ↗</button>}
  </form>;
 }

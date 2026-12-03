@@ -167,7 +167,7 @@ export function CrewEncounter({id,name,line,image,background,en,motion,sound,vol
    <p id="partner-conversation-line" aria-live="polite">{introduction?.introduction??line}</p>
    {introduction&&<div className="crew-encounter-actions"><button type="button" ref={nextButton} onClick={()=>finish(introduction)}>{en?'Meet the professor':'교수 만나기'} <span aria-hidden="true">↗</span></button></div>}
    {!introduction&&destinations.length>0&&<div className="crew-encounter-actions">{destinations.map(shortcut)}</div>}
-   {!introduction&&questions&&endpoint&&<PartnerQuestion endpoint={endpoint} key={id+':'+en} partner={id} en={en} disabled={false} onQuestion={reactToQuestion} destinations={destinations.map(d=>({...d,open:()=>choose(d)}))}/>}
+   {!introduction&&questions&&endpoint&&<PartnerQuestion endpoint={endpoint} key={id+':'+en} partner={id} en={en} sound={sound} volume={volume} disabled={false} onQuestion={reactToQuestion} destinations={destinations.map(d=>({...d,open:()=>choose(d)}))}/>}
    <button className="crew-encounter-close" type="button" onClick={()=>finish()}>{en?'End conversation':'대화 마치기'} <span aria-hidden="true">↗</span></button>
   </section>}
   {!ready&&<div className="crew-loading"><button type="button" onClick={()=>phase==='return'?complete():phase==='approach'?setPhase('idle'):complete()}>{phase==='approach'||phase==='return'?(en?'Skip transition':'연출 건너뛰기'):(en?'Cancel':'취소')}</button></div>}

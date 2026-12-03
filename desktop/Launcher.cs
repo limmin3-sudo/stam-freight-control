@@ -289,9 +289,9 @@ internal sealed class BridgeWindow : Form {
         guidance.DropDownItems.Add(new ToolStripSeparator());
         guidance.DropDownItems.Add(T("예시 항로 미리 듣기","Preview a route announcement"),null,(s,e)=>Overlay().PreviewNarrator());
         guidance.DropDownItems.Add(T("Supertonic 사용 안내","Supertonic setup"),null,(s,e)=>MessageBox.Show(T(
-            "Supertonic은 PC에서 실행하는 선택형 한국어 음성입니다. Python이 설치된 PC에서 다음 명령으로 준비한 뒤 미리 듣기를 누르세요.",
+            "Supertonic은 PC에서 실행하는 선택형 한국어·영어 음성입니다. Python이 설치된 PC에서 다음 명령으로 준비한 뒤 미리 듣기를 누르세요.",
             "Supertonic is an optional local voice engine. With Python installed, run these commands and then choose Preview.")+
-            "\n\npy -m pip install supertonic[serve]==1.3.1\nsupertonic serve","STAM · Supertonic"));
+            "\n\npy -m pip install supertonic[serve]==1.3.1\nsupertonic serve --cors https://limmin3-sudo.github.io","STAM · Supertonic"));
         var voiceItem=new ToolStripMenuItem(T("연속 듣기","Continuous listening"));menu.Opening+=(s,e)=>{voiceItem.Checked=overlay!=null&&overlay.VoiceEnabled;};voiceItem.Click+=(s,e)=>{Overlay().ToggleVoice();voiceItem.Checked=Overlay().VoiceEnabled;UpdateTools();};menu.Items.Add(voiceItem);menu.Items.Add(new ToolStripSeparator());menu.Items.Add(T("앱 종료 · 로그 연결 종료","Quit app · Disconnect"),null,(s,e)=>Quit());tray.ContextMenuStrip=menu;if(previous!=null)previous.Dispose();}
     internal void ShowFromLauncher(){UI(Reveal);}
     void Quit(){if(IsDisposed)return;quitting=true;Close();}
