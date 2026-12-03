@@ -1,5 +1,21 @@
 [
   {
+    "id": "2026-12-04-beta-3-13-2",
+    "channel": "beta",
+    "version": "3.13.2",
+    "date": "2026-12-04",
+    "title": "파트너 호출·복귀 영상 한국어 원음 복구",
+    "changes": [
+      "한국어·한영 혼합 모드에서 파트너 여섯 명과 라운지 안내데스크의 접근·복귀 영상에 원래 한국어 대사와 현장음이 재생됩니다."
+    ],
+    "en": {
+      "title": "Original Korean audio restored for partner arrivals and departures",
+      "changes": [
+        "In Korean and mixed-language modes, all six partners and the lounge reception desk play their original Korean dialogue and ambient audio during arrivals and departures."
+      ]
+    }
+  },
+  {
     "id": "2026-12-03-beta-3-13-1",
     "channel": "beta",
     "version": "3.13.1",
