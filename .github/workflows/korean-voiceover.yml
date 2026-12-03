@@ -1,6 +1,11 @@
 name: Korean dialogue recordings
 on:
   workflow_dispatch:
+    inputs:
+      locale_preview:
+        description: Generate only the three localization review samples
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -14,12 +19,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare preview encoder
+        if: inputs.locale_preview
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Generate locale samples
+        if: inputs.locale_preview
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 tools/voiceover/generate.py --locale-preview
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.locale_preview
+        with:
+          name: STAM-voice-preview
+          path: voice-preview/
+          if-no-files-found: ignore
       - name: Generate missing Korean dialogue
+        if: ${{ !inputs.locale_preview }}
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: python3 tools/voiceover/generate.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !inputs.locale_preview
         with:
           name: korean-dialogue
           path: apps/control-room/src/assets/voiceover-ko/*.mp3
