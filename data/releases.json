@@ -1,5 +1,23 @@
 [
   {
+    "id": "2026-12-03-beta-3-13-0",
+    "channel": "beta",
+    "version": "3.13.0",
+    "date": "2026-12-03",
+    "title": "파트너 한·영 더빙과 네비게이터 실시간 음성",
+    "changes": [
+      "선택한 언어로 파트너 인사, 둘러보기와 튜토리얼 대사를 들을 수 있습니다. 사업부 소개영상에는 영어 사운드트랙이 추가됐습니다.",
+      "Windows 네비게이터 1.6.11은 고정 안내 녹음과 실시간 음성 엔진을 함께 설치합니다. 네비게이터와 오버레이에서 한국어·영어 운항 안내를 들을 수 있습니다."
+    ],
+    "en": {
+      "title": "Partner dubbing and live Navigator speech",
+      "changes": [
+        "Partner greetings, tours and tutorial dialogue play in your selected language. The division introduction film now includes an English soundtrack.",
+        "Windows Navigator 1.6.11 includes recorded prompts and a local speech engine for live Korean and English guidance in Navigator and the overlay."
+      ]
+    }
+  },
+  {
     "id": "2026-11-29-beta-3-12-6",
     "channel": "beta",
     "version": "3.12.6",
