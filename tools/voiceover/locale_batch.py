@@ -93,6 +93,9 @@ def main():
     if extras.is_file():
         for row in csv.DictReader(extras.open(),delimiter="\t"):
             lines["en",row["role"],row["en"]]=None
+            # The trailer already contains its approved Korean ElevenLabs narration.
+            if row["scene"]!="intro":
+                lines["ko",row["role"],row["ko"]]=None
     if sum(len(text) for lang,role,text in lines)>24000:
         raise SystemExit("Recording batch exceeds its planned text budget")
     unavailable=set()
