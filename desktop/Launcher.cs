@@ -37,10 +37,19 @@ internal static class Launcher {
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,WakeEvent))
             using(var window=new BridgeWindow()) {
                 var wake=ThreadPool.RegisterWaitForSingleObject(signal,(state,timedOut)=>window.ShowFromLauncher(),null,Timeout.Infinite,false);
-                try{Application.Run(window);}finally{wake.Unregister(null);}
+                var speech=StartBundledSpeech();
+                try{Application.Run(window);}finally{wake.Unregister(null);Stop(speech);}
             }
         }
         return 0;
+    }
+    static Process StartBundledSpeech() {
+        string directory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"voice");
+        var start=new ProcessStartInfo(Path.Combine(directory,"runtime","python.exe"),"-I -B -u \""+Path.Combine(directory,"serve.py")+"\""){
+            WorkingDirectory=directory, UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true
+        };
+        try{return Process.Start(start);}
+        catch(System.ComponentModel.Win32Exception error){Trace.WriteLine(error.Message);return null;}
     }
     internal static Process StartBridge(string file, bool test) {
         string root = AppDomain.CurrentDomain.BaseDirectory;
@@ -290,10 +299,9 @@ internal sealed class BridgeWindow : Form {
         }
         guidance.DropDownItems.Add(new ToolStripSeparator());
         guidance.DropDownItems.Add(T("예시 항로 미리 듣기","Preview a route announcement"),null,(s,e)=>Overlay().PreviewNarrator());
-        guidance.DropDownItems.Add(T("Supertonic 사용 안내","Supertonic setup"),null,(s,e)=>MessageBox.Show(T(
-            "Supertonic은 PC에서 실행하는 선택형 한국어·영어 음성입니다. Python이 설치된 PC에서 다음 명령으로 준비한 뒤 미리 듣기를 누르세요.",
-            "Supertonic is an optional local voice engine. With Python installed, run these commands and then choose Preview.")+
-            "\n\npy -m pip install supertonic[serve]==1.3.1\nsupertonic serve --cors https://limmin3-sudo.github.io","STAM · Supertonic"));
+        guidance.DropDownItems.Add(T("실시간 음성 안내","About live speech"),null,(s,e)=>MessageBox.Show(T(
+            "한국어와 영어 실시간 음성은 네비게이터에 포함되어 있습니다. 파트너 음성을 선택하고 예시 항로를 미리 들어 보세요. 웹에서 실시간 답변을 들을 때도 네비게이터를 켜 두세요.",
+            "Korean and English speech is included with Navigator. Select Partner voice and preview a route. Keep Navigator running for spoken replies on the website."),"STAM · Supertonic"));
         var voiceItem=new ToolStripMenuItem(T("연속 듣기","Continuous listening"));menu.Opening+=(s,e)=>{voiceItem.Checked=overlay!=null&&overlay.VoiceEnabled;};voiceItem.Click+=(s,e)=>{Overlay().ToggleVoice();voiceItem.Checked=Overlay().VoiceEnabled;UpdateTools();};menu.Items.Add(voiceItem);menu.Items.Add(new ToolStripSeparator());menu.Items.Add(T("앱 종료 · 로그 연결 종료","Quit app · Disconnect"),null,(s,e)=>Quit());tray.ContextMenuStrip=menu;if(previous!=null)previous.Dispose();}
     internal void ShowFromLauncher(){UI(Reveal);}
     void Quit(){if(IsDisposed)return;quitting=true;Close();}

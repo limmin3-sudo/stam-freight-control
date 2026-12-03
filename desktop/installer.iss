@@ -18,6 +18,7 @@ OutputBaseFilename=STAM-app.{#AppVersion}-setup-win-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+LicenseFile={#PackageRoot}\voice\model\LICENSE
 SetupIconFile=stam.ico
 SetupArchitecture=x64
 MinVersion=10.0

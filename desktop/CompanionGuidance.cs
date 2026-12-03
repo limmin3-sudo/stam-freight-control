@@ -361,7 +361,7 @@ internal sealed partial class CompanionOverlay {
             if(!request.IsCancellationRequested){
                 ReportTalk(String.IsNullOrEmpty(text)
                     ? T("녹음 음성을 재생할 수 없습니다.","Could not play the recorded reply.")
-                    : T("Supertonic 음성을 재생할 수 없습니다. 로컬 서버를 확인해 주세요.","Could not play the Supertonic reply. Check the local server."));
+                    : T("실시간 음성을 재생할 수 없습니다. 네비게이터를 다시 실행해 주세요.","Could not play the live reply. Restart Navigator and try again."));
             }
         }finally{
             if(localSpeech==request){localSpeech=null;player=null;narrating=false;}

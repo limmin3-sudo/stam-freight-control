@@ -87,7 +87,7 @@ export function PartnerQuestion({endpoint,partner,en,sound,volume,destinations,d
   <p role="status">{answer.split(/(\*\*[^*\n]+\*\*)/g).map((part,index)=>
    index%2===1 ? <strong key={index}>{part.slice(2,-2)}</strong> : part
   )}</p>
-  {voiceUnavailable&&<small role="status">{en?'Could not play the reply. Check the local Supertonic server and browser audio permissions.':'답변 음성을 재생하지 못했어요. Supertonic 실행 상태와 브라우저 재생 권한을 확인해 주세요.'}</small>}
+  {voiceUnavailable&&<small role="status">{en?'Could not play the reply. Open STAM Navigator and check browser audio permissions.':'답변 음성을 재생하지 못했어요. STAM 네비게이터를 켜고 브라우저 재생 권한을 확인해 주세요.'}</small>}
   {destination&&<button type="button" disabled={disabled} onClick={destination.open}>{destination.label} ↗</button>}
  </form>;
 }
