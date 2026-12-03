@@ -374,7 +374,8 @@ internal sealed class BridgeWindow : Form {
             if(stamp>=localTime.ToUniversalTime()||place==null){
                 var values=new System.Collections.Generic.List<string>();
                 foreach(var n in (System.Collections.IEnumerable)arr)values.Add((Convert.ToDouble(n)/1000).ToString("0.0000",System.Globalization.CultureInfo.InvariantCulture));
-                string site=fix.ContainsKey("place")&&Convert.ToString(fix["place"])=="Gaslight"?T(" 가스라이트"," Gaslight"):"";
+                string label=fix.ContainsKey("place")?Convert.ToString(fix["place"]):"";
+                string site=label=="Gaslight"?T(" 가스라이트"," Gaslight"):label=="Lorville"?T(" 로어빌"," Lorville"):"";
                 return ((DateTime.UtcNow-stamp).TotalSeconds<4?T("현재 XYZ","Live XYZ"):T("마지막 XYZ","Last XYZ"))+site+" · "+String.Join(" / ",values.ToArray())+" km · "+stamp.ToLocalTime().ToString("HH:mm:ss");
             }
         }

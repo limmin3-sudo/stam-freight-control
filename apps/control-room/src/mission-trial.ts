@@ -20,7 +20,7 @@ for(const [id,p]of referencePlaces)places[id]=[translations[p.name]||p.name,p.na
 for(const id of ['hurston','crusader','arccorp','microtech'])places[id]=[placeName(id,0),placeName(id,1)];
 export const navigablePlaces=currentLocationData().locations.filter(p=>p.type!=='Star').map(p=>p.id);
 export type Shipment = { id:string; cargo:Name; from:Place; to:Place; pickupFacility?:Name; deliveryFacility?:Name; scu:number; cargoShape?:string; maxBoxSize?:number; boxes?:{size:number;count:number}[] };
-export type Job = { id:string; title:Name; shipments:Shipment[]; pay:number; rewardUnknown?:boolean; singleDeliveryScu?:number; directEvidence?:{cargo:string;from:string;to:string}; signature?:string; reviewedReceipt?:boolean; observedStops?:{pickup:string[];dropoff:string[]}; reservations?:Record<string,number>;
+export type Job = { id:string; title:Name; shipments:Shipment[]; pay:number; rewardUnknown?:boolean; singleDeliveryScu?:number; directEvidence?:{cargo:string;from:string;to:string}; signature?:string; reviewedReceipt?:boolean; screenReviewed?:boolean; observedStops?:{pickup:string[];dropoff:string[]}; reservations?:Record<string,number>;
   referenceInfo?:{freightDefinitionId?:string;values:Record<string,unknown>;provenance:Record<string,string[]>;sources:Record<string,{name:string;version:string;url?:string}>};
   mission?:Partial<import('./flight-types').Mission>&Pick<import('./flight-types').Mission,'cargo'>;
   state?:'ready'|'incomplete'|'ended'|'conflict'; hints?:{cargo:string;scu:number;place:string;name?:string}[] };

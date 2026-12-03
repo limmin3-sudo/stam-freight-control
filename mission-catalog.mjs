@@ -1,6 +1,8 @@
 import {exactFreightReference,placeResolver,referenceStops,wikiFixedQuantity} from './receipt-reference.mjs';
 import {matchLocation,norm} from './aliases.mjs';
 import groupSource from './data/log-order-groups.json' with {type:'json'};
+import liveStops from './data/live-distinct-stops.json' with {type:'json'};
+import liveCrates from './data/live-crate-orders.json' with {type:'json'};
 const caches=new WeakMap();
 export function catalogIndex(data){if(!data?.definitions)return null;if(!caches.has(data))caches.set(data,new Map(data.definitions.map(d=>[d.id,{...d,rules:{...d.rules,pools:(d.rules?.pools||[]).map(p=>({...p,candidates:p.candidates||data.pools?.[p.candidatesKey]||[]}))}}])));return caches.get(data);}
 const ports={'teasaspaceport':'Lorville','rikermemorialspaceport':'Area18','augustdunlowspaceport':'Orison','newbabbageinterstellarspaceport':'New Babbage'};
@@ -20,6 +22,16 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
   :local||wiki;
  const otherBuild=catalog.sourceName==='SCMDB'&&contract.gameBuild?.status==='known'&&/^\d+\.\d+\.\d+-live\.(\d+)$/i.test(catalog.version)&&catalog.version.split('.').at(-1)!==String(contract.gameBuild.value);
  let definition=local?.definition||(local&&index.get(contract.definitionId))||wiki?.definition||(!otherBuild&&index.get(contract.definitionId)),basis='definition-id';
+ const crateIndex=contract.gameBuild?.status==='known'&&contract.gameBuild.value===liveCrates.build
+  ?liveCrates.definitions[contract.definitionId]:undefined;
+ const crateProfile=!definition?.rules?.orders?.length&&Number.isInteger(crateIndex)?liveCrates.profiles[crateIndex]:null;
+ if(crateProfile){
+  const orders=crateProfile.rows.map(([name,scu],orderIndex)=>({name,orderIndex,kind:'Resource',fixedQuantity:scu,
+   minScu:scu,maxScu:scu,maxBoxScu:1,limitSource:'datacore'}));
+  definition={...definition,id:contract.definitionId,title:contract.title||definition?.title,released:true,
+   rulesSource:'datacore',quantityVersion:liveCrates.build,
+   rules:{...definition?.rules,orders,haulingObjectives:[crateProfile.objective],objectiveOrderIndicesVerified:true}};
+ }
  if(!definition&&catalog.sourceName==='SCMDB'&&!contract.conflicts?.length){
   const names=[...new Set((contract.markerObservations||[]).map(m=>m.template).filter(Boolean))];
   if(names.length===1){const all=[...index.values()].filter(d=>d.released&&!d.notForRelease&&d.templateNames?.includes(names[0])),primary=all.filter(d=>d.rulesSource==='scmdb'),matches=primary.length?primary:all;if(matches.length===1){definition=matches[0];basis='exact-template-name';}}
@@ -34,8 +46,11 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
  const exactPlace=placeResolver(places);
  const poolId=p=>exactPlace(p.id)||exactPlace(p.name);
  // Verified order groups only link stops already observed in this instance.
- const profile=basis==='definition-id'&&contract.gameBuild?.status==='known'&&contract.gameBuild.value===groupSource.build
-  ?groupSource.definitions[definition.id]:null;
+ const verifiedBuild=basis==='definition-id'&&contract.gameBuild?.status==='known'?contract.gameBuild.value:null;
+ const profile=crateProfile?{objective:crateProfile.objective,items:crateProfile.rows.map(r=>r[0]),
+  pickup:crateProfile.rows.map(r=>r[2]),dropoff:crateProfile.rows.map(r=>r[3])}:
+  verifiedBuild===liveStops.build?liveStops.orderGroups[definition.id]:
+  verifiedBuild===groupSource.build?groupSource.definitions[definition.id]:null;
  const groups=profile&&orders.length===profile.items.length&&orders.every((o,i)=>o.orderIndex===i&&o.name===profile.items[i])?profile:null;
  const groupedMulti=role=>groups&&new Set(groups[role].filter(Boolean)).size>1;
  const templates=definition.templateNames||[];
@@ -54,7 +69,7 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
     if(i>=0&&groups[role][i]===groups[role][order.orderIndex])observed.add(m.pointId);
    }
    if(observed.size)return observed.size===1?[...observed][0]:'';
-   if(groupedMulti(role))return fromReference(role,order);
+   if(crateProfile||groupedMulti(role))return fromReference(role,order);
   }
   // Without explicit groups, bind only the marker for this order. One observed
   // stop on a multi-stop side cannot fill all the remaining orders.
@@ -100,5 +115,5 @@ export function retainCatalogLimits(original,enriched){
   if(!e||e.id!==original._logInbox.definition.id||before.commodity!==e.commodity||before.maxBoxSize!==e.maxBoxSize)continue;
   after.maxBoxSize=e.maxBoxSize;after._maxBoxSource=e.source||'wiki';after._catalog={...e};
  }
- const d=original._logInbox.definition;enriched._wiki={source:d.source==='scmdb'?'SCMDB':'Wiki',id:d.id,title:original.title,giver:original.company,rank:d.rank,version:d.version,candidates:1,ambiguous:false};return enriched;
+ const d=original._logInbox.definition;enriched._wiki={source:d.source==='datacore'?'LIVE DataCore':d.source==='scmdb'?'SCMDB':'Wiki',id:d.id,title:original.title,giver:original.company,rank:d.rank,version:d.version,candidates:1,ambiguous:false};return enriched;
 }

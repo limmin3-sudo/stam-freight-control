@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalog from '../data/log-mission-index.json' with {type:'json'};
 import bindings from '../data/log-order-groups.json' with {type:'json'};
+import liveStops from '../data/live-distinct-stops.json' with {type:'json'};
+import liveCrates from '../data/live-crate-orders.json' with {type:'json'};
 import {LogEvidence} from '../integration/log/state.mjs';
 import {inboxCards} from '../integration/inbox-core.mjs';
 import {definitionDraft} from '../mission-catalog.mjs';
@@ -87,17 +89,45 @@ test('all currently released definitions keep separate receipts and their freigh
  }
 });
 
-test('every verified group binds the correct slots, including different groups of the same commodity',()=>{
- for(const [definitionId,p] of Object.entries(bindings.definitions)){
+for(const [build,profiles] of [[bindings.build,bindings.definitions],[liveStops.build,liveStops.orderGroups]]){
+test('every verified group binds the correct items to its observed stop on build '+build,()=>{
+ for(const [definitionId,p] of Object.entries(profiles)){
   for(const role of ['pickup','dropoff']){
    for(const group of new Set(p[role].filter(Boolean))){
     const slot=p[role].indexOf(group);
-    const c={definitionId,gameBuild:{status:'known',value:bindings.build}};
+    const c={definitionId,gameBuild:{status:'known',value:build}};
     const d=definitionDraft(c,[],catalog,null,{markers:[{role,objectiveId:role+'_'+p.objective+'_'+slot,pointId:'observed'}]});
     for(const [i,g] of p[role].entries())if(g)assert.equal(d.rows[i][role+'Id'],g===group?'observed':'',definitionId+' '+role+' '+i);
    }
   }
  }
+});
+}
+
+test('the two three-item delivery groups occupy marker slots 0 and 3 on LIVE',()=>{
+ const definitionId='461d27cf-9431-4391-89e9-288b3a424385';
+ const group=liveStops.orderGroups[definitionId];
+ assert.match(liveStops.profiles[liveStops.definitions[definitionId]],/ dropoff\/0\/3$/);
+ const markers=[0,3].map((slot,i)=>({role:'dropoff',objectiveId:'dropoff_'+group.objective+'_'+slot,pointId:['beach','mesa'][i]}));
+ const project=(build,list)=>definitionDraft({definitionId,gameBuild:{status:'known',value:build}},[],catalog,null,{markers:list});
+ assert.deepEqual(project(liveStops.build,markers).rows.map(r=>[r.dropoffId,r.scu]),
+  [['beach',32],['beach',32],['beach',20],['mesa',32],['mesa',32],['mesa',20]]);
+ assert.ok(!project('99999999',markers)?.rows.some(r=>r.dropoffId==='mesa'));
+});
+
+test('a Covalex Delivery Pilot receipt gets fixed full crates and only its observed stops',()=>{
+ const definitionId='3a4eb649-a0ca-459f-ac38-c550ef29159e', title='Covalex delivery';
+ const {objective}=liveCrates.profiles[liveCrates.definitions[definitionId]];
+ const marker=(role,pointId)=>({role,pointId,objectiveId:role+'_'+objective+'_0'});
+ const draft=(build,markers)=>definitionDraft({definitionId,title,gameBuild:{status:'known',value:build}},
+  [],catalog,null,{markers});
+ const receipt=draft(liveCrates.build,[marker('pickup','source')]);
+ assert.equal(receipt.source,'datacore');
+ assert.deepEqual(receipt.rows.map(r=>[r.commodity,r.pickupId,r.dropoffId,r.scu,r.maxBoxSize]),
+  [['MedGel','source','',1,1],['Medical Supplies','source','',1,1],['Processed Food','source','',1,1]]);
+ assert.deepEqual(draft(liveCrates.build,[marker('pickup','source'),marker('dropoff','destination')]).rows.map(r=>r.dropoffId),
+  ['destination','destination','destination']);
+ assert.equal(draft('99999999',[]),null);
 });
 
 test('uncounted pickups and deliveries join by mission and order, independent of language, replay and arrival order',()=>{

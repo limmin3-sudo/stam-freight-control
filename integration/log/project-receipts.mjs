@@ -5,6 +5,7 @@ import { actualQuantity, deliveryGroups } from '../../delivery-totals.mjs';
 import { prepareMissionDb } from '../../mission-match.mjs';
 import locations from '../../data/log-location-index.json' with {type:'json'};
 import catalog from '../../data/log-mission-index.json' with {type:'json'};
+import liveCrates from '../../data/live-crate-orders.json' with {type:'json'};
 import hauling from '../../data/hauling-missions.json' with {type:'json'};
 import korean from '../../data/stam-korean.json' with {type:'json'};
 import aiNames from '../../data/ai-korean.json' with {type:'json'};
@@ -31,7 +32,8 @@ function receipt(raw) {
     if(group.reservation) reservations[chartIds.get(group.dropoffId)]=group.total;
   }
   const shipments=draft.cargo.map((row,i)=>({
-    id:raw.id+'-'+i, cargo:[korean.goods[row.commodity]||aiNames.goods?.[row.commodity]||row.commodity,row.commodity],
+    id:raw.id+'-'+i, cargo:[(raw.definition?.source==='datacore'&&liveCrates.koreanNames[row.commodity])||
+      korean.goods[row.commodity]||aiNames.goods?.[row.commodity]||row.commodity,row.commodity],
     from:chartIds.get(row.pickupId)||'',to:chartIds.get(row.dropoffId)||'',
     ...(!row.pickupId&&row._pickupText?{pickupFacility:[row._pickupText,row._pickupText]}:{}),
     ...(!row.dropoffId&&row._dropoffText?{deliveryFacility:[row._dropoffText,row._dropoffText]}:{}),

@@ -187,6 +187,6 @@ export function withScreens(job:Job,frames:Frame[]):Job{
  try{
   const reviewed=reviewReceipt(job,form,true);
   if(reviewed.shipments.some(r=>!r.from||!r.to))reviewed.state='incomplete';
-  return reviewed;
+  return !job.reviewedReceipt||job.screenReviewed?{...reviewed,screenReviewed:true}:reviewed;
  }catch{return job;}
 }

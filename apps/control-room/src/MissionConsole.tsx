@@ -14,6 +14,7 @@ import {missionFor} from './flight-engine.mjs';
 import {quantityPlan} from './mission-quantities.mjs';
 import {PortSearch} from './PortSearch';
 import {reviewReceipt,reservationBoxes} from './receipt-edit.mjs';
+import {refreshSelectedReceipt} from './receipt-cache';
 import {useDismissedReceipts} from './use-dismissed-receipts';
 import {CargoPanel} from './CargoPanel';
 import {planningPartner} from './partner-policy';
@@ -99,19 +100,20 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     if(locked||form||!d.jobs.length)return;
     let changed=false;
     const jobs=d.jobs.map(j=>{
-      const frames=archive.frames[j.id];
-      if(!frames?.length)return j;
-      const previous=appliedScreens.current.get(j.id);
-      if(previous?.length===frames.length&&previous.every((f,i)=>f.key===frames[i]?.key))return j;
-      appliedScreens.current.set(j.id,frames);
       const latest=scanned.find(x=>x.id===j.id);
-      if(!latest||latest.state==='ended'||latest.state==='conflict')return j;
-      const next=latest.signature===j.signature?withScreens(j,frames):latest;
-      if(JSON.stringify(next)===JSON.stringify(j))return j;
+      let next=refreshSelectedReceipt(j,latest,receipts.phase==='loaded'&&!receipts.cached);
+      const frames=archive.frames[j.id];
+      const previous=appliedScreens.current.get(j.id);
+      if(frames?.length&&latest?.signature===j.signature&&(latest?.state==='ready'||latest?.state==='incomplete')&&
+        !(previous?.length===frames.length&&previous.every((f,i)=>f.key===frames[i]?.key))){
+        appliedScreens.current.set(j.id,frames);
+        if(next===j)next=withScreens(j,frames);
+      }
+      if(next===j||JSON.stringify(next)===JSON.stringify(j))return j;
       changed=true;return next;
     });
     if(changed)change({...d,jobs,reviewed:false});
-  },[scanned,archive.frames,locked,form,d,change]);
+  },[scanned,archive.frames,receipts.phase,receipts.cached,locked,form,d,change]);
   const inbox=showLog?scanned:(d.received?samples:[]);
   const sampleDismissed=useDismissedReceipts(true);
   const {dismissed,update:updateDismissed,failed:dismissFailed}=showLog?receipts.hiddenReceipts:sampleDismissed;

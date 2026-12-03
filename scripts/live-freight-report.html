@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE 운송 계약 검증</title><style>
+:root{color-scheme:light dark;font-family:"Atkinson Hyperlegible Next","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+body{max-width:1280px;margin:auto;padding:1.25rem}[hidden]{display:none!important}h1{font-size:1.65rem;margin-bottom:.3rem}h2{font-size:1.2rem}h3{font-size:1.02rem}
+nav,.filter{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.8rem 0}button,input,select{font:inherit;padding:.35rem .65rem}
+button[aria-pressed=true]{font-weight:bold;border-bottom:3px solid #008784}input{min-width:min(26rem,85vw)}
+details{border:1px solid #8887;padding:.5rem .75rem;margin:.35rem 0;border-radius:.3rem}summary{cursor:pointer;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}td,th{padding:.4rem .5rem;border-bottom:1px solid #8886;text-align:left;vertical-align:top}th{white-space:nowrap}
+.scroll{overflow-x:auto}pre{white-space:pre-wrap;word-break:break-word;padding:.4rem .7rem;background:#8881}
+small{display:block;color:CanvasText;opacity:.75}p{margin:.35rem 0 .7rem}.unknown{font-weight:bold;color:light-dark(#9c3c00,#ffa263)}
+a{color:light-dark(#10615e,#98e5de)}.meta{color:CanvasText;opacity:.8}
+</style></head><body><header><h1>LIVE 운송 계약 검증</h1><p id="headline"></p></header>
+<nav aria-label="보기"><button data-view="receipts" aria-pressed="true">수락 기록</button><button data-view="definitions" aria-pressed="false">전체 계약 정의</button><button data-view="scope" aria-pressed="false">범위와 판독 기준</button></nav>
+<div id="filters" class="filter"><label>검색 <input id="query" type="search" placeholder="계약명, 거점, 품목, 정의 ID, R번호"></label><label>표시 <select id="status"></select></label></div>
+<p id="count" aria-live="polite"></p><main id="results"></main>
+<script type="application/json" id="audit"><!--AUDIT_DATA--></script>
+<script>
+'use strict';
+const {scope,definitions,receipts,rules}=JSON.parse(document.querySelector('#audit').textContent);
+const root=document.querySelector('#results'),q=document.querySelector('#query'),filter=document.querySelector('#status'),count=document.querySelector('#count');
+const byId=new Map(definitions.map(d=>[d.id,d])),byDef=new Map();
+for(const r of receipts){if(!byDef.has(r.definition))byDef.set(r.definition,[]);byDef.get(r.definition).push(r);}
+const term=x=>String(x??'').toLowerCase();
+const statuses={planned:'경로 계산',needsStops:'거점 확인 필요',unclassified:'운송 미분류',conflict:'증거 충돌',ended:'종료',noCard:'카드 없음'};
+const sources={static:'정의 ID + STAM 내장 참조',title:'수락 제목 + 정의 참조',marker:'목표 마커 + 정의·제목',hud:'목표 알림 + 정의·제목',markerOrHud:'마커·알림 각각으로 확인',combined:'실제 복합 증거',unknown:'확인되지 않음'};
+const names=['수거지','배송지','품목','SCU'];
+const local=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' KST';
+const exact=p=>p.rows.length&&p.rows.every(r=>r.values.every(v=>v!==null));
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
+const para=(parent,t)=>parent.append(el('p',t));
+const sheet=(text)=>{const d=el('details');d.append(el('summary',text));return d;};
+const json=(parent,title,value)=>{const d=sheet(title);d.append(el('pre',JSON.stringify(value,null,2)));parent.append(d);};
+function table(parent,headers,rows){
+ const box=el('div');box.className='scroll';const t=el('table'),thead=el('thead'),heading=el('tr');
+ headers.forEach(v=>heading.append(el('th',v)));thead.append(heading);t.append(thead);
+ const tbody=el('tbody');for(const row of rows){const tr=el('tr');for(const value of row){const td=el('td');if(value instanceof Node)td.append(value);else td.textContent=value??'미확인';tr.append(td);}tbody.append(tr);}t.append(tbody);box.append(t);parent.append(box);
+}
+function loadOnExpand(d,draw){d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.loaded){d.dataset.loaded='1';draw(d);}});return d;}
+function phaseView(parent,v,label){
+ parent.append(el('h3',label+' · '+(statuses[v.status]||v.status)));
+ para(parent,local(v.until)+(v.browserVerified?' · 실제 웹 카드에서 버튼 검증':' · 로컬 카드·계산기 재생'));
+ if(v.visits.length)para(parent,'방문 순서　'+v.visits.join(' → ')+(v.routeOnly?'　(거점별 화물 배정 미확정)':''));
+ if(!v.rows.length)para(parent,'이 시점에 복원된 화물 행이 없습니다.');
+ else table(parent,names,v.rows.map(r=>r.values.map((val,j)=>{const n=el('div',val??'미확인');if(val===null)n.className='unknown';n.append(el('small',sources[r.sources[j]]));return n;})));
+ if(v.reserved.length)para(parent,'배송지 합계　'+v.reserved.map(a=>a[0]+' '+a[1]+' SCU').join(' / '));
+ para(parent,'접수 카드 보상　'+(v.knownReward==null?'미확인':v.knownReward+' aUEC'));
+ const d=sheet('목표별 로그 증거 '+v.evidence.length+'개');
+ loadOnExpand(d,n=>table(n,['이벤트','목표 ID','관측값 또는 위치 후보','출처·줄'],v.evidence.map(e=>[e.kind,e.objective,JSON.stringify(e.value),e.source])));parent.append(d);
+}
+function navigate(target,text){view=target;q.value=text;refreshControls();render();}
+function receiptView(r){
+ const info=byId.get(r.definition);const d=sheet(r.sample+'　'+(r.title||info?.name||'수락')+'　·　'+(statuses[r.lastActive.status]||r.lastActive.status)+(exact(r.lastActive)?'　·　운송 행 완전':''));
+ return loadOnExpand(d,n=>{para(n,'수락 '+local(r.acceptedAt)+'　'+r.acceptedAtLine+'　종료 관측 '+(r.end||'없음'));
+ const b=el('button',r.definition||'정의 미확인');if(r.definition)b.onclick=()=>navigate('definitions',r.definition);n.append(b);
+ phaseView(n,r.accepted,'수락 직후');phaseView(n,r.lastActive,'마지막 활성 기록');});
+}
+function defView(d){
+ const samples=byDef.get(d.id)||[];const box=sheet((d.title||d.name)+'　·　'+d.type+'　·　'+(d.flags.length?'제외 플래그':'출시 제한 플래그 없음')+'　·　수락 '+samples.length+'건');
+ return loadOnExpand(box,n=>{para(n,d.id+'　'+d.name);para(n,d.generator?[d.generator,d.group+' / '+d.section,d.templatePath].join('　→　'):d.templatePath+'　(독립 브로커 레코드; 생성기 연결 미관측)');
+ if(d.brokerId&&d.id!==d.brokerId)para(n,'브로커 레코드 ID　'+d.brokerId);
+ if(d.module)para(n,'미션 모듈　'+d.module);
+ para(n,'의뢰인 또는 의뢰인 표기　'+(d.company||'미확인')+'　·　분류 근거　'+d.classification+'　·　플래그　'+(d.flags.join(', ')||'없음'));
+ if(d.description)para(n,d.description);
+ if(samples.length){for(const r of samples){const b=el('button',r.sample);b.onclick=()=>navigate('receipts',r.sample);n.append(b);}}
+ else para(n,'이 빌드의 보존 로그에서 수락 사례를 찾지 못했습니다. 이번 계약의 확정 거점과 실제 SCU는 검증할 수 없습니다.');
+ table(n,['목표 ID','수거 변수','배송 변수','품목 또는 변수','최소','최대(원본)','단위','검증된 고정 SCU','출처'],d.orders.map(o=>[o.objective,o.pickup,o.delivery,o.cargo||(o.itemVariable?'변수 '+o.itemVariable:null),o.minimum,o.maximum,o.unit,o.fixedScu,o.fixedSource||o.source]));
+ if(d.fixedPrefilledOrders){n.append(el('h3','게임 파일에서 검증한 고정 적재 상자'));table(n,['품목','고정 SCU','수거 변수','배송 변수'],d.fixedPrefilledOrders);}
+ if(Number.isInteger(d.properties))json(n,'브로커 속성·선택 입력',rules[d.properties]);
+ json(n,'거점·품목 선택 규칙과 태그',d.orders.map(o=>({objective:o.objective,pickup:o.pickup,delivery:o.delivery,item:o.cargo,pickupRule:rules[o.pickupMatch],deliveryRule:rules[o.deliveryMatch],itemRule:rules[o.itemMatch],rawOrder:rules[o.orderReference],maxContainer:o.maxBox})));
+ if(rules[d.pools].length)json(n,'내장된 해당 빌드의 후보 거점',rules[d.pools]);
+ json(n,'생성 조건·평판·재생성·재수락·파라미터',rules[d.gates]);json(n,'보상 산정·결과',rules[d.rewards]);});
+}
+function scopeView(){
+ para(root,'Game2.dcb에서 ContractGenerator '+scope.generators+'개, ContractTemplate '+scope.templates+'개, MissionBrokerEntry '+scope.brokers+'개를 확인했습니다. 운송 주문·표시 미션 타입·배송 모듈을 포함하고, 구형 배송 정의가 품목·수거·배송 변수를 직접 지정한 경우도 담았습니다. 채광·용병 계약도 운송 주문이 있으면 포함합니다. 플레이어 수송·호위 비컨은 별도 목적입니다.');
+ para(root,'목록 '+definitions.length+'종 중 '+scope.enabled+'종은 확인된 레코드의 notForRelease 및 workInProgress 플래그가 모두 비어 있습니다. 구형 브로커 운송 정의 '+scope.brokerFreight+'종 중 '+scope.boundLegacy+'종은 생성기에 연결되고 '+scope.standalone+'종은 독립 레코드입니다. 실제 서버 제공 여부는 개별 수락 증거로 표시합니다.');
+ para(root,'클라이언트 수량 범위는 원본 그대로 표시합니다. 품목 개수는 SCU와 단위가 다릅니다. 수거지·배송지 후보나 범위의 최댓값을 수락 건에 자동 배정하지 않았습니다.');
+ para(root,'수락 직후는 수락 이벤트 +2초까지, 마지막 활성은 같은 계약에서 본인 이탈·종료 전 마지막 증거까지입니다. 각 카드의 첫 경로 거점은 로컬 계산기의 기본 출발지입니다. 실제 플레이어 위치는 별도입니다.');
+ para(root,'운송 행 완전은 모든 행의 수거지·배송지·품목·정확한 SCU가 채워졌다는 뜻입니다. 계약 보상과 실제 상자 구성은 별도입니다. 배송지 합계만 있으면 수거지별 SCU는 비울 수 있습니다.');
+ para(root,'필드별 출처는 카드를 여러 번 재생해 같은 행의 같은 값이 남는 최소 입력 조합을 표시합니다. 정의 참조에는 STAM에 동봉된 빌드별 SCMDB·Wiki 자료가 포함됩니다. 후보지 조회와 게임 파일 원본은 계약 정의에서 각각 펼쳐볼 수 있습니다. 목표별 마커의 동일 좌표 복수 후보는 그대로 표시합니다.');
+ para(root,'동일 계약 인스턴스 ID를 내부에서 한 번만 집계하고 공개용 ID 대신 R번호를 사용합니다. 실게임 통신이나 계정 접속 없이 저장한 로그를 재생했습니다.');
+ const missing=scope.otherOrUnclassified||[];json(root,'별도·미분류 수락 '+missing.length+'건 (로그 제목과 관측된 정의 ID)',missing);
+ json(root,'계약에서 참조하지 않은 운송 주문 템플릿 '+scope.unreferencedHaulingTemplates.length+'개',scope.unreferencedHaulingTemplates);
+ if(scope.ambiguousBuildFiles.length)json(root,'빌드 표식을 확인하지 못한 파일',scope.ambiguousBuildFiles);
+}
+const searchText=new Map(definitions.map(d=>[d.id,term([d.id,d.brokerId,d.title,d.name,d.company,d.type,d.group,d.template,...d.orders.map(o=>o.cargo),...(d.fixedPrefilledOrders||[]).map(o=>o[0])].join(' '))]));
+const receiptText=new Map(receipts.map(r=>[r.sample,term([r.sample,r.title,r.definition,searchText.get(r.definition),...r.lastActive.rows.flatMap(x=>x.values),...r.lastActive.visits].join(' '))]));
+let view='receipts';
+function refreshControls(){
+ for(const btn of document.querySelectorAll('nav button'))btn.setAttribute('aria-pressed',String(btn.dataset.view===view));
+ document.querySelector('#filters').hidden=view==='scope';filter.replaceChildren();
+ const choices=view==='receipts'?[['all','전체'],['complete','모든 운송 행 확인'],['planned','경로 계산'],['needsStops','거점 확인 필요']]:[['all','전체'],['enabled','출시 제한 플래그 없음'],['flagged','제외 플래그'],['observed','수락 기록 있음'],['unobserved','수락 기록 없음']];
+ for(const [k,v] of choices){const opt=el('option',v);opt.value=k;filter.append(opt);}
+}
+function render(){root.replaceChildren();const frag=document.createDocumentFragment(),query=term(q.value.trim()),f=filter.value;
+ if(view==='scope'){count.textContent='';scopeView();return;}
+ const matches=view==='receipts'?receipts.filter(r=>receiptText.get(r.sample).includes(query)&&(f==='all'||(f==='complete'?exact(r.lastActive):r.lastActive.status===f))):definitions.filter(d=>searchText.get(d.id).includes(query)&&(f==='all'||f==='enabled'&&!d.flags.length||f==='flagged'&&d.flags.length||f==='observed'&&byDef.has(d.id)||f==='unobserved'&&!byDef.has(d.id)));
+ count.textContent=matches.length.toLocaleString('ko-KR')+(view==='receipts'?'건 (마지막 활성 기록 기준)':'종');
+ for(const row of matches)frag.append(view==='receipts'?receiptView(row):defView(row));root.append(frag);
+ if(matches.length===1)root.firstChild.open=true;
+}
+document.querySelector('#headline').textContent='빌드 '+scope.build+'　·　운송 정의 '+definitions.length.toLocaleString('ko-KR')+'종　·　보존 로그 '+scope.logFiles+'개　·　수락한 운송 계약 '+receipts.length+'건';
+for(const btn of document.querySelectorAll('nav button'))btn.onclick=()=>navigate(btn.dataset.view,'');
+q.oninput=render;filter.onchange=render;refreshControls();render();
+</script></body></html>

@@ -2,9 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {samples} from '../src/mission-trial.ts';
 import type {Job} from '../src/mission-trial.ts';
-import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiveReceipts} from '../src/receipt-cache.ts';
+import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiveReceipts,refreshSelectedReceipt} from '../src/receipt-cache.ts';
 const raw=():Job=>({...structuredClone(samples[0]!),id:'accepted-A',state:'incomplete',signature:'evidence-A',shipments:[{...samples[0]!.shipments[0]!,scu:0}]});
 const reviewed=(source:Job):Job=>({...source,state:'ready',reviewedReceipt:true,pay:12345,shipments:source.shipments.map(r=>({...r,scu:22,boxes:[{size:2,count:11}]}))});
+
+test('new log evidence refreshes the same selection without needing a screenshot',()=>{
+ const selected=raw(),latest={...selected,signature:'updated-objective',shipments:selected.shipments.map(r=>({...r,scu:32}))};
+ assert.equal(refreshSelectedReceipt(selected,latest,true),latest);
+ assert.equal(refreshSelectedReceipt(selected,latest,false),selected);
+ assert.equal(refreshSelectedReceipt(selected,{...latest,id:'accepted-B'},true),selected);
+ for(const state of ['ended','conflict'] as const)assert.equal(refreshSelectedReceipt(selected,{...latest,state},true),selected);
+ const edited=reviewed(selected);
+ assert.equal(refreshSelectedReceipt(edited,latest,true),edited);
+});
 
 test('tab snapshot preserves raw evidence and explicitly saved corrections without turning them into raw quantities',()=>{
  const source=raw(),before=JSON.stringify(source),card=reviewed(source);

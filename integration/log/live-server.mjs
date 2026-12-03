@@ -28,7 +28,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   const evidence = new LogEvidence({locations});
   let timer, busy = false, stopped = false, paused = false, fatal = false;
   let phase = 'starting', revision = 0, dirty = false, lastReadAt = null, lastChangeAt = null, lastError = null;
-  let contractCount=0,lastSnapshotReadAt=null,playerFix=null,lastLogPlace=null;
+  let contractCount=0,lastSnapshotReadAt=null,playerFix=null,lastLogPlace=null,mixedPlayers=false;
   let published = JSON.stringify({ revision, snapshot: evidence.snapshot() });
   const reader = new ReadOnlyLog(file, {
     onLine: (line, n) => {
@@ -60,8 +60,9 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
         const snapshot=evidence.snapshot();
         snapshot.navigation.activeGeneration=reader.generation;
         const scope=snapshot.navigation.scopes.find(s=>s.input==='live-log'&&s.generation===reader.generation);
-        lastLogPlace=snapshot.identity?.mixedPlayers?null:scope?.lastPlace??null;
-        if(snapshot.identity?.mixedPlayers||scope?.sessionAt&&Date.parse(scope.sessionAt)>playerFix?.at)playerFix=null;
+        mixedPlayers=!!snapshot.identity?.mixedPlayers;
+        lastLogPlace=mixedPlayers?null:scope?.lastPlace??null;
+        if(mixedPlayers||scope?.sessionAt&&Date.parse(scope.sessionAt)>playerFix?.at)playerFix=null;
         const candidate = JSON.stringify({ revision: revision + 1, snapshot });
         if (Buffer.byteLength(candidate) > 8 * 1024 * 1024) throw new Error('snapshot-limit');
         published = candidate;contractCount=snapshot.contracts.length;
@@ -83,7 +84,7 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
   }
   function status() {
     return { protocol: 1, capabilities:{display:2,commands:1,flightVoice:1,copilot:1,navigator:1,tradeActions:1,tradeStart:1,inbox:1}, webUpdate:webUpdateStatus?.() || null, phase: paused && !fatal ? 'paused' : phase, revision, lastReadAt, lastChangeAt,
-      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError, generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
+      screenArmed:assist.armed(),contractCount,lastSnapshotReadAt,lastError,playerPosition:playerFix, generation: reader.generation, bytesRead: reader.offset, linesRead: evidence.lines,
       gameIntegrationVerified: false, planningAllowed: false };
   }
   let origin;
@@ -123,10 +124,19 @@ export async function startLogService({ file, port = 0, intervalMs = 250, webBun
           let fix;try{fix=JSON.parse(Buffer.concat(chunks).toString());}catch{send(400,'{}');return;}
           const age=Date.now()-fix?.at;
           if(!/^SolarSystem_\d{1,20}$/i.test(fix?.frame)||!Array.isArray(fix.xyz)||fix.xyz.length!==3||
-             !fix.xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<1e15)||!Number.isSafeInteger(fix.at)||age<0||age>4000){
+             !fix.xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<1e15)||!Number.isSafeInteger(fix.at)||age<0||age>30000){
             send(400,'{}');return;
           }
-          if(!playerFix||fix.at>playerFix.at)playerFix={xyz:fix.xyz,at:fix.at,...(fix.place==='Gaslight'?{place:'Gaslight'}:{})};
+          if(mixedPlayers){send(409,'{}');return;}
+          const local=fix.local;
+          if(local&&(!/^Zone_\d{1,9}$/.test(local.frame)||!Array.isArray(local.xyz)||local.xyz.length!==3||
+             !local.xyz.every(v=>Number.isFinite(v)&&Math.abs(v)<1e15))){send(400,'{}');return;}
+          const sameSample=playerFix?.at===fix.at&&playerFix.frame===fix.frame&&fix.xyz.every((v,i)=>v===playerFix.xyz[i]);
+          if(!playerFix||fix.at>playerFix.at||sameSample){
+            const details=sameSample?playerFix:{};
+            playerFix={frame:fix.frame,xyz:fix.xyz,at:fix.at,...(local?{local:{frame:local.frame,xyz:local.xyz}}:{}),
+              ...(['Gaslight','Lorville'].includes(fix.place)?{place:fix.place}:{}),...details};
+          }
           send(200,'{}');return;
         }
         if(url.pathname==='/api/screens'){
