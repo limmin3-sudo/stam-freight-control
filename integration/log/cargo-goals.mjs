@@ -21,6 +21,7 @@ export function cargoGoals(notices){
 // proves that the objectives do not share a stop. Keep all other conflicts.
 export function objectiveLabelResolver(byName, goals, spatialMarkers) {
  const objectivesByLabel = new Map();
+ const objectivesByText = new Map();
  const markerStops = new Map();
  const candidateStops = new Map();
  const add = (map, key, value) => {
@@ -29,18 +30,26 @@ export function objectiveLabelResolver(byName, goals, spatialMarkers) {
  };
  for (const {objectiveId, label} of goals) {
   const placeId = byName(label);
+  add(objectivesByText,objectiveId.split('_',1)[0]+'|'+cargoKey(label),objectiveId.toLowerCase());
   if (placeId) add(objectivesByLabel, objectiveId.toLowerCase().split('_', 1)[0] + '|' + placeId, objectiveId.toLowerCase());
  }
- for (const {objectiveId, pointId, candidateIds} of spatialMarkers) {
+ for (const {objectiveId, pointId, candidateIds, labelCandidates} of spatialMarkers) {
   const id = objectiveId.toLowerCase();
   if (pointId) add(markerStops, id, pointId);
-  for (const candidate of candidateIds) if (candidate) add(candidateStops, id, candidate);
+  for (const candidate of labelCandidates||candidateIds||[]) if (candidate) add(candidateStops, id, candidate);
  }
  return (objectiveId, label) => {
+  const id = objectiveId.toLowerCase();
   const placeId = byName(label);
+  if(!placeId){
+   const exact=markerStops.get(id),candidates=exact?.size?exact:candidateStops.get(id);
+   if(!candidates?.size)return '';
+   // Two identical HUD captions can label different physical objectives.
+   if(!exact?.size&&objectivesByText.get(id.split('_',1)[0]+'|'+cargoKey(label))?.size>1)return '';
+   return byName(label,candidates);
+  }
   const peers = objectivesByLabel.get(objectiveId.toLowerCase().split('_', 1)[0] + '|' + placeId);
   if (!placeId || !peers || peers.size < 2) return placeId;
-  const id = objectiveId.toLowerCase();
   const exact = markerStops.get(id);
   const possible = exact?.size ? exact : candidateStops.get(id);
   if (!exact?.size && possible?.size > 1) return '';

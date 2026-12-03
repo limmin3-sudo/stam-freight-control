@@ -172,7 +172,7 @@ internal sealed partial class CompanionOverlay : Form {
         send=command;english=en;Narrator="partner";LoadQuestions();settings=Path.Combine(directory,"overlay.json");
         Text=T("STAM 네비게이터 · 오버레이","STAM Navigator · Overlay");ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;TopMost=true;
         StartPosition=FormStartPosition.Manual;
-        MinimumSize=new Size(345,200);Size=new Size(380,212);
+        MinimumSize=new Size(345,226);Size=new Size(380,238);
         BackColor=DeckTheme.Gilt;ForeColor=DeckTheme.Ink;Padding=new Padding(1);
         var layout=new TableLayoutPanel{BackColor=DeckTheme.Housing,Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=new Padding(0),ColumnCount=1,RowCount=5};
         layout.SizeChanged+=(a,e)=>{if(layout.Width>1&&layout.Height>1){var old=layout.Region;using(var round=FlightChrome.Rounded(layout.ClientRectangle,7))layout.Region=new Region(round);if(old!=null)old.Dispose();}};
@@ -190,12 +190,14 @@ internal sealed partial class CompanionOverlay : Form {
         foreach(var modeButton in new[]{freightMode,tradeMode}){modeButton.Dock=DockStyle.Fill;modeButton.Margin=Padding.Empty;modeButton.Font=HoloFonts.At(10);}
         freightMode.Click+=(a,e)=>send("mode-flight");tradeMode.Click+=(a,e)=>send("mode-trade");
         top.Controls.Add(freightMode,3,0);top.Controls.Add(tradeMode,4,0);top.Controls.Add(more,5,0);layout.Controls.Add(top,0,0);
-        var middle=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=new Padding(16,9,14,4),BackColor=Color.FromArgb(42,46,41),ColumnCount=1,RowCount=3};
+        var middle=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=new Padding(16,9,14,4),BackColor=Color.FromArgb(42,46,41),ColumnCount=1,RowCount=4};
         middle.RowStyles.Add(new RowStyle(SizeType.Absolute,20));middle.RowStyles.Add(new RowStyle(SizeType.Absolute,37));middle.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         kindLabel.Dock=DockStyle.Fill;kindLabel.ForeColor=Color.FromArgb(217,189,128);kindLabel.Font=HoloFonts.At(10);kindLabel.Margin=Padding.Empty;
         destinationLabel.Dock=DockStyle.Fill;destinationLabel.Font=HoloFonts.At(21);destinationLabel.Margin=body.Margin=Padding.Empty;
         body.Dock=DockStyle.Fill;body.Font=HoloFonts.At(12);body.Text=T("웹 부조종사에서 네비게이터를 연결하세요.","Connect STAM Navigator from the web copilot.");
-        middle.Controls.Add(kindLabel,0,0);middle.Controls.Add(destinationLabel,0,1);middle.Controls.Add(body,0,2);layout.Controls.Add(middle,0,1);
+        middle.RowStyles.Add(new RowStyle(SizeType.Absolute,25));
+        positionLabel.Dock=DockStyle.Fill;positionLabel.Font=HoloFonts.At(10);positionLabel.Margin=Padding.Empty;
+        middle.Controls.Add(kindLabel,0,0);middle.Controls.Add(destinationLabel,0,1);middle.Controls.Add(body,0,2);middle.Controls.Add(positionLabel,0,3);layout.Controls.Add(middle,0,1);
         var footer=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=new Padding(16,8,18,7),ColumnCount=2,RowCount=1};
         footer.RowStyles.Add(new RowStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,104));
         footerLabel.Dock=DockStyle.Fill;footerLabel.Margin=new Padding(0,6,0,0);footerLabel.Font=HoloFonts.At(11);footerLabel.ForeColor=DeckTheme.Muted;var footerSlot=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};footerSlot.Controls.Add(footerLabel);compareBuyer.Dock=DockStyle.Fill;compareBuyer.Text=TradeLabel("compare");compareBuyer.Click+=(a,e)=>{if(TradeReady&&tradeAction.ContainsKey("remaining"))TradeCommand(Convert.ToString(tradeAction["id"]),"compare:0");else TradeInput("compare");};footerSlot.Controls.Add(compareBuyer);footer.Controls.Add(footerSlot,0,0);
@@ -268,7 +270,8 @@ internal sealed partial class CompanionOverlay : Form {
     }
     readonly PictureBox logo=new PictureBox();
     readonly HoloLabel kindLabel=new HoloLabel(),progressLabel=new HoloLabel(),footerLabel=new HoloLabel();
-    readonly HoloLabel destinationLabel=new HoloLabel();
+    readonly HoloLabel destinationLabel=new HoloLabel(),positionLabel=new HoloLabel();
+    internal void SetPlayerPosition(string text){positionLabel.Text=text;}
     readonly DeckButton advance=new DeckButton();
     readonly ColumnStyle faceColumn;readonly RowStyle toolRow;readonly TableLayoutPanel toolActions;
     bool toolsOpen;DateTime requestedAt;

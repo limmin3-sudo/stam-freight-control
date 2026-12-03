@@ -18,10 +18,11 @@ export function ScreenOriginals({frames,en}:{frames:Frame[];en:boolean}){
  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>{en?'Captured contract':'게임 계약 원본'} · {frames.length}</summary>
   {open&&frames.map(f=><OriginalFrame key={f.key} frame={f}/>)}</details>;
 }
-type Props={jobs:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>};
+type Props={jobs:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>;onVideo?:(video:HTMLVideoElement|null)=>void};
 export function ContractScreenReader(props:Props){
  const {en,locked,jobs}=props,latest=useRef(props);latest.current=props;
  const controller=useRef<AbortController|null>(null),alive=useRef(false),trigger=useRef<ReadOnce|null>(null);
+ const [autoRead,setAutoRead]=useState(true);
  const [language,setLanguage]=useState<'eng'|'kor'>(en?'eng':'kor');
  const [running,setRunning]=useState(false),[armed,setArmed]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const [pending,setPending]=useState<PendingFrame[]>([]),[saving,setSaving]=useState(false);
@@ -45,25 +46,33 @@ export function ContractScreenReader(props:Props){
   if(controller.current||locked)return;
   const ctl=new AbortController();controller.current=ctl;setRunning(true);
   let capturedIds:string[]=[];
+  let lastAutomatic='',automatic=false;
   setNotice(en?'Select the Star Citizen window.':'Star Citizen 게임 창을 선택하세요.');
   try{await captureContracts(language,ctl.signal,async frame=>{
    if(ctl.signal.aborted||latest.current.locked)return {code:'cancel'};
+   const key=JSON.stringify([capturedIds,frame.missionId,frame.title,frame.pay,frame.goals,frame.continuations]);
+   if(automatic&&lastAutomatic===key)return {code:'cancel'};
    const match=retryFrame(frame,capturedIds,latest.current.jobs);
-   if(match)return save(match,frame);
+   if(match){
+    if(automatic&&!missingFields(match).length)return {code:'cancel'};
+    const result=await save(match,frame);lastAutomatic=key;return result;
+   }
    await stageFrame(frame,capturedIds);
+   lastAutomatic=key;
    if(!ctl.signal.aborted){setPending(await pendingFrames());setNotice(en?'Screen saved. Waiting for matching log evidence.':'화면을 보관했어요. 새 수신 정보가 들어오면 다시 대조합니다.');}
    return {code:'choose'};
   },read=>{
    setArmed(true);
-   setNotice(en?'Open the accepted contract objectives and tap the talk shortcut once.':'진행 중인 계약의 상세 목표를 열고 말하기 단축키를 짧게 누르세요.');
+   setNotice(autoRead?(en?'Open each accepted contract to read its objectives.':'게임에서 수락한 계약 상세를 차례로 열면 목표를 자동으로 읽습니다.'):(en?'Open the accepted contract objectives and tap the talk shortcut once.':'진행 중인 계약의 상세 목표를 열고 말하기 단축키를 짧게 누르세요.'));
    let reading=false;
-   const once:ReadOnce=async()=>{
+   const once:ReadOnce=async(changedOnly=false)=>{
     if(reading||ctl.signal.aborted)return {code:'cancel'};
     capturedIds=latest.current.jobs.filter(j=>j.state==='ready'||j.state==='incomplete').map(j=>j.id);
-    reading=true;setBusy(true);
+    if(changedOnly&&!latest.current.jobs.some(j=>capturedIds.includes(j.id)&&missingFields(j).length))return {code:'cancel'};
+    reading=true;automatic=changedOnly;setBusy(true);
     try{
-     const result=await read();
-     if(result.code==='unreadable'&&alive.current)setNotice(en?'Show the objective rows and read again.':'계약의 목표 줄이 보이도록 화면을 옮기고 다시 눌러주세요.');
+     const result=await read(changedOnly);
+     if(!changedOnly&&result.code==='unreadable'&&alive.current)setNotice(en?'Show the objective rows and read again.':'계약의 목표 줄이 보이도록 화면을 옮기고 다시 눌러주세요.');
      return result;
     }catch{
      if(ctl.signal.aborted)return {code:'cancel'};
@@ -72,8 +81,12 @@ export function ContractScreenReader(props:Props){
     }finally{reading=false;if(alive.current)setBusy(false);}
    };
    trigger.current=once;
+   if(autoRead){
+    const timer=setInterval(()=>{if(!assigning.current&&!picker.current)void once(true);},2500);
+    ctl.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+   }
    void waitForReadButton(ctl.signal,once);
-  });}
+  },props.onVideo);}
   catch(e){if(alive.current&&!ctl.signal.aborted)setNotice(e instanceof Error?e.message:String(e));}
   finally{ctl.abort();controller.current=null;trigger.current=null;if(alive.current){setRunning(false);setArmed(false);}}
  }
@@ -138,6 +151,7 @@ export function ContractScreenReader(props:Props){
  },[choiceStamp,saving]);
  const labels:Record<string,string>=en?{pickup:'pickup',destination:'destination',quantity:'quantity',cargo:'goods'}:{pickup:'픽업지',destination:'배송지',quantity:'수량',cargo:'품목'};
  return <section aria-label={en?'Game contract capture':'게임 계약 읽기'}>
+  <label><input type="checkbox" checked={autoRead} disabled={running||locked} onChange={e=>setAutoRead(e.target.checked)}/>{en?'Automatically read opened accepted contracts':'열어 본 수락 계약 자동 판독'}</label>
   <label>{en?'Game language':'게임 언어'} <select value={language} disabled={running||locked} onChange={e=>setLanguage(e.target.value==='eng'?'eng':'kor')}><option value="kor">한국어</option><option value="eng">English</option></select></label>{' '}
   <button type="button" disabled={locked||!navigator.mediaDevices?.getDisplayMedia} onClick={()=>running?controller.current?.abort():void start()}>
    {running?(en?'Stop reading':'게임 화면 읽기 중지'):(en?'Read game contracts':'게임 계약 화면 읽기')}</button>

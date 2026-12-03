@@ -68,7 +68,7 @@ async function start(){
   service=await startLogService({file,port:selfTest?0:DEFAULT_LOG_PORT,apiOnly:true,screenBundle,previewConsole:selfTest?null:await loadPreviewConsole(),onSnapshot,onReadNotice:notice=>send({type:'contract-read',...notice})});
   if(closing){await service.close();process.exit(0);}
   send({type:'ready',url:service.url,file});
-  const report=()=>{if(closing)return;send({type:'status',...service.status()});send({type:'display',display:service.companion.snapshot()||service.screenPreview()});timer=setTimeout(report,1000);};report();
+  const report=()=>{if(closing)return;send({type:'status',...service.status(),position:service.nativePosition()});send({type:'display',display:service.companion.snapshot()||service.screenPreview()});timer=setTimeout(report,1000);};report();
  }catch(e){send({type:'error',code:e.code==='EADDRINUSE'?'port-busy':'startup-failed'});process.exitCode=1;process.stdin.destroy();clearTimeout(timer);}
 }
 void start();

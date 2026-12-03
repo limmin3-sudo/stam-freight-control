@@ -1,7 +1,12 @@
 import { LogLines } from '../../../integration/log/lines.mjs';
 import { LogEvidence } from '../../../integration/log/state.mjs';
 import { index,projectReceipts } from '../../../integration/log/project-receipts.mjs';
-async function project(snapshot){self.postMessage(await projectReceipts(snapshot));}
+async function project(snapshot){
+  const result=await projectReceipts(snapshot);
+  const navigation=snapshot.navigation;
+  const scopes=navigation?.scopes?.filter(scope=>scope.generation===(navigation.activeGeneration??0))??[];
+  self.postMessage({...result,lastPlace:scopes.length===1&&result.phase==='loaded'?scopes[0].lastPlace??null:null});
+}
 let stream=null,offset=0,tail='';
 function reset(){
   const evidence=new LogEvidence({locations:index});

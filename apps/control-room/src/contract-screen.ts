@@ -167,14 +167,15 @@ export function withScreens(job:Job,frames:Frame[]):Job{
      (!row.scu||other.pickups.length!==1||other.total===row.scu)&&
      (!row.from||!other.pickups.length||other.pickups.some(p=>!loc(p)||loc(p)===canonicalLocationId(row.from))));
     if(alternatives.length>1){unresolved.add(to);continue;}
-   }else if(unused.some(r=>!r.cargo.some(Boolean)||sameGoods(r,g.item))){
+   }else if(unused.some(r=>!r.cargo.some(Boolean)||sameGoods(r,g.item))||
+     job.referenceInfo?.freightDefinitionId&&job.shipments.length&&job.shipments.every(r=>r.cargo.some(Boolean))){
     unresolved.add(to);continue;
    }
    const cargo:Shipment['cargo']=row?.cargo.some(Boolean)?row.cargo:[g.item,g.item];
    const next:Shipment={...row,id:row?.id||job.id+'-screen-'+i+'-'+k,cargo,
     from:row?.from||from,to:row?.to||to,scu:g.pickups.length>1&&row&&!row.from&&row.scu===g.total&&!row.boxes?.length?0:row?.scu||scu,
-    pickupFacility:row?.pickupFacility||(pickup?[pickup,pickup]:undefined),
-    deliveryFacility:row?.deliveryFacility||[g.destination,g.destination]};
+    pickupFacility:row?.pickupFacility||(from&&pickup?[pickup,pickup]:undefined),
+    deliveryFacility:row?.deliveryFacility||(to?[g.destination,g.destination]:undefined)};
    if(row)shipments[shipments.indexOf(row)]=next;else shipments.push(next);
    used.add(next.id);
   }

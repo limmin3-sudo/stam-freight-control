@@ -53,6 +53,13 @@ export function receiptRouteLabel(job:Job,en:boolean){
  const gaps=missing.length?(en?'Check '+missing.join(', '):missing.join('·')+' 확인 필요'):'';
  return [ready,gaps].filter(Boolean).join(' · ');
 }
+export function missingStopPrompt(job:Job,en:boolean){
+ const rows=job.shipments,details=rows.flatMap((r,i)=>{
+  const missing=[!navigablePlace(r.from)&&(en?'pickup':'픽업지'),!navigablePlace(r.to)&&(en?'delivery':'배송지')].filter(Boolean);
+  return missing.length?[(r.cargo[en?1:0]||'#'+(i+1))+' · '+missing.join(' / ')]:[];
+ });
+ return [job.id.slice(-8),...new Set(details),en?'Open this accepted contract in the game window reader.':'게임 창 읽기에서 이 수락 계약의 상세 목표를 열어주세요.'].join(' · ');
+}
 type Single = Omit<Shipment,'id'> & { id:string; pay:number };
 function singleJob({id,pay,...row}:Single):Job {
   return {id,pay,title:row.cargo,shipments:[{...row,id:id+'-1'}]};

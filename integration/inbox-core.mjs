@@ -3,6 +3,7 @@ import {applyContractInfo} from '../contract-info.mjs';
 import {definitionDraft} from '../mission-catalog.mjs';
 import {deliveryGroups,quantitiesReady,actualQuantity} from '../delivery-totals.mjs';
 import {deliveryNotice,objectivePlaceLookup} from '../objective-text.mjs';
+import distinctStops from '../data/live-distinct-stops.json' with {type:'json'};
 // The inbox projects evidence into editable drafts. Receiving never changes planner missions.
 const key=s=>String(s||'').normalize('NFKC').trim().toLowerCase();
 const text=s=>String(s||'').slice(0,240);
@@ -27,7 +28,12 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
     const matching = candidates.filter(p => corroborated.has(p.name));
     if (corroborated.size === 1 && matching.length === 1) point = matching[0];
    }
-   return {role, objectiveId, point, pointId: point ? placeId(point) : '', candidateIds: gateway ? candidates.map(placeId) : []};
+   return {role, objectiveId, point, pointId: point ? placeId(point) : '',
+     zoneHost:/^[1-9]\d*$/.test(marker.zoneHostId)?marker.zoneHostId:null,
+     scope:marker.source?.input||marker.source?.file
+       ?JSON.stringify([marker.source.input,marker.source.generation,marker.source.file]):null,
+     labelCandidates:candidates.length>1&&candidates.every(p=>!p.multipleInstances)?candidates.map(placeId):[],
+     candidateIds: gateway ? candidates.map(placeId).sort() : []};
   });
   const markerPlaces = markerMatches.filter(m => m.point);
   const markers = markerPlaces.map(({role,objectiveId,pointId}) => ({role,objectiveId,pointId}));
@@ -105,6 +111,26 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   }
   for(const role of ['pickup','dropoff'])for(const id of reference?.catalogStops?.[role]||[])routeStops[role].add(id);
   for(const r of rows)for(const role of ['pickup','dropoff'])if(r[role+'Id'])routeStops[role].add(r[role+'Id']);
+  // Two different required stops drawn from the same two gateways determine
+  // the itinerary even when the order-to-gateway allocation remains unknown.
+  const covered=new Set();
+  const profile=c.gameBuild?.status==='known'&&c.gameBuild.value===distinctStops.build
+    ?distinctStops.profiles[distinctStops.definitions[c.definitionId]]:null;
+  if(profile){
+   const [token,...pairs]=profile.split(' ');
+   for(const pair of pairs){
+    const [role,i,j]=pair.split('/');
+    const sides=[i,j].map(slot=>markerMatches.filter(m=>m.objectiveId===role+'_'+token+'_'+slot));
+    const [a,b]=sides.map(side=>side.find(m=>m.zoneHost));
+    if(!a||!b||!a.scope||a.scope!==b.scope||a.zoneHost===b.zoneHost||a.candidateIds.length!==2||
+       !a.candidateIds.every(Boolean)||a.candidateIds[0]===a.candidateIds[1])continue;
+    const consistent=sides.every((side,k)=>side.every(m=>m.candidateIds.length===2&&
+      m.candidateIds.every((id,n)=>id===a.candidateIds[n])&&(!m.zoneHost||m.zoneHost===[a,b][k].zoneHost)));
+    if(!consistent||a.pointId&&a.pointId===b.pointId)continue;
+    for(const id of a.candidateIds)routeStops[role].add(id);
+    covered.add(a.objectiveId);covered.add(b.objectiveId);
+   }
+  }
   // Some clients put a complete direct itinerary in the acceptance title,
   // before any objective marker has spawned.
   if(/haul|cargo|freight|delivery|운송|배송|배달|수송/i.test(c.title||'')){
@@ -122,7 +148,7 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   // A list of known stops is usable only once every observed freight objective
   // has a location. An unmatched marker otherwise silently removes a real stop.
   const hasUnlocatedObjective = observedMarkers.some(m =>
-   (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId));
+   (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId)&&!covered.has(m.objectiveId));
   const observedStops=!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
    new Set([...pickup,...dropoff]).size>1&&
    (!rows.length||rows.some(r=>!r.pickupId||!r.dropoffId))?{pickup,dropoff}:null;

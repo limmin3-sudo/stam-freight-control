@@ -360,6 +360,27 @@ internal sealed class BridgeWindow : Form {
         complete.Visible=live&&overlay.HasStep;complete.Enabled=live&&overlay.CanComplete;complete.Text=live?overlay.StepLabel:"";
         SelectShipArt(live?overlay.DeckValue("shipArt"):"");
     }
+    string PlayerPosition(Dictionary<string,object> data){
+        object packet,raw,arr;
+        if(data==null||!data.TryGetValue("position",out packet))return "";
+        var position=packet as Dictionary<string,object>;
+        if(position==null)return "";
+        var fix=position.TryGetValue("fix",out raw)?raw as Dictionary<string,object>:null;
+        var place=position.TryGetValue("place",out raw)?raw as Dictionary<string,object>:null;
+        DateTime localTime=DateTime.MinValue;
+        if(place!=null)DateTime.TryParse(Convert.ToString(place["at"]),out localTime);
+        if(fix!=null&&fix.TryGetValue("xyz",out arr)){
+            var stamp=new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc).AddMilliseconds(Convert.ToDouble(fix["at"]));
+            if(stamp>=localTime.ToUniversalTime()||place==null){
+                var values=new System.Collections.Generic.List<string>();
+                foreach(var n in (System.Collections.IEnumerable)arr)values.Add((Convert.ToDouble(n)/1000).ToString("0.0000",System.Globalization.CultureInfo.InvariantCulture));
+                string site=fix.ContainsKey("place")&&Convert.ToString(fix["place"])=="Gaslight"?T(" 가스라이트"," Gaslight"):"";
+                return ((DateTime.UtcNow-stamp).TotalSeconds<4?T("현재 XYZ","Live XYZ"):T("마지막 XYZ","Last XYZ"))+site+" · "+String.Join(" / ",values.ToArray())+" km · "+stamp.ToLocalTime().ToString("HH:mm:ss");
+            }
+        }
+        if(place==null)return "";
+        return (Convert.ToString(place["kind"])=="inventory"?T("마지막 창고","Last inventory"):T("마지막 항로 출발지","Last route origin"))+" · "+Convert.ToString(place["name"])+" · "+localTime.ToLocalTime().ToString("HH:mm:ss");
+    }
     void RenderStatus(Dictionary<string,object> data){
         string name,description;
         switch(phase){
@@ -385,7 +406,9 @@ internal sealed class BridgeWindow : Form {
         if(String.IsNullOrEmpty(pairedAddress))screenArmed=false;
         homeLog.Text=T("로그 · ","Log · ")+name;
         homeShare.Text=screenArmed?T("게임 창 공유 중 · 계약 읽기","Sharing game · read contract"):T("게임 창 · 공유 설정","Game window · set up");
-        subtitle.Text=name+" · "+description;
+        string location=PlayerPosition(data);
+        if(overlay!=null)overlay.SetPlayerPosition(location);
+        subtitle.Text=name+" · "+description+(location==""?"":" · "+location);
         if(data!=null&&data.ContainsKey("bytesRead"))bytes.Text=(Convert.ToDouble(data["bytesRead"])/1048576d).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" MB";
         else if(bytes.Text=="")bytes.Text="— MB";
         if(data!=null&&data.ContainsKey("lastReadAt")&&data["lastReadAt"]!=null){DateTime stamp;if(DateTime.TryParse(Convert.ToString(data["lastReadAt"]),out stamp))updated.Text=T("최근 확인  ","Last checked  ")+stamp.ToLocalTime().ToString("HH:mm:ss");}

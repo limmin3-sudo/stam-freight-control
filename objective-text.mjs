@@ -17,18 +17,19 @@ export function objectivePlaceLookup(places){
  for(const p of places){if(!english.has(p.name))english.set(p.name,[]);english.get(p.name).push(p);for(const name of [p.name,...(p.aliases||[])]){add(names,name,p.id);if(['Star','Planet','Moon'].includes(p.type))bodies.add(norm(name));}}
  for(const [ko,en] of Object.entries(KO_NAMES))for(const p of english.get(en)||[]){add(names,ko,p.id);add(names,ko+' ('+en+')',p.id);if(['Star','Planet','Moon'].includes(p.type))bodies.add(norm(ko));}
  for(const [en,ko] of Object.entries(patch.places))for(const p of english.get(en)||[])add(names,ko,p.id);
- return text=>{
+ return (text,candidateIds)=>{
+  const resolve=ids=>unique(candidateIds?new Set([...(ids||[])].filter(id=>candidateIds.has(id))):ids)||'';
   // e.g. “Pyro III의 L3 Lagrange에 위치한 Patch City”. The whole station name
   // must resolve uniquely; arbitrary trailing words are never fuzzy-matched.
   const qualified=String(text||'').match(/^(.+?)의\s*L[1-5]\s+Lagrange에\s+위치한\s+(.+)$/i);
-  if(qualified&&bodies.has(norm(qualified[1])))return unique(names.get(norm(qualified[2])))||'';
+  if(qualified&&bodies.has(norm(qualified[1])))return resolve(names.get(norm(qualified[2])));
   const query=norm(text),ids=new Set(names.get(query)||[]);for(const body of bodies)for(const suffix of ['의','상공의']){const prefix=body+suffix;if(query.startsWith(prefix))for(const id of names.get(query.slice(prefix.length))||[])ids.add(id);}const station=String(text||'').match(/^([a-z]{3}-L[1-5])\s+.+?(?:스테이션|정거장)\s*\[([a-z][a-z '-]+)\]$/i);
   const research=String(text||'').match(/^(?:라야리|레이아리)\s+.+?연구\s*기지\s*\[([a-z][a-z '-]+)\]$/i);
   const shelter=String(text||'').match(/^.+?비상\s*대피소\s*\[([a-z][a-z '-]+)\]$/i);
   const lookup=shelter?`${shelter[1]} Emergency Shelter`:station?`${station[1]} ${station[2]} Station`:research?`Rayari ${research[1]} Research Outpost`:'';
   for(const id of names.get(norm(lookup))||[])ids.add(id);
   for(const id of stars)ids.delete(id);
-  return unique(ids)||'';};
+  return resolve(ids);};
 }
 
 export function deliveryNotice(notification){

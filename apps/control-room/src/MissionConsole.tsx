@@ -4,7 +4,7 @@ import ShipSelect from './ShipSelect';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from './navigation';
 import {receiptCategory} from '../../../integration/log/read-assist.mjs';
-import { itinerary, placeName, samples, ships, shipName, needsStopGuidance, receiptRouteLabel, routeReady } from './mission-trial';
+import { itinerary, missingStopPrompt, placeName, samples, ships, shipName, needsStopGuidance, receiptRouteLabel, routeReady } from './mission-trial';
 import type {useFlight} from './use-flight';
 import type { Draft, Job, Place, Shipment } from './mission-trial';
 import { InterfaceGlyph } from './InterfaceGlyph';
@@ -144,6 +144,9 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     return eligible(job)&&(!live||live.signature===job.signature&&live.state!=='ended'&&live.state!=='conflict');
   });
   const heldCount=d.jobs.length-routeJobs.length;
+  const acceptedFreight=retained.filter(job=>job.state!=='ended'&&receiptCategory(job)==='freight');
+  const routableFreight=acceptedFreight.filter(eligible);
+  const awaitingStops=acceptedFreight.length-routableFreight.length;
   const unknownQuantity=routeJobs.some(j=>!info(j).ready||needsStopGuidance(j));
   const total=routeJobs.reduce((a,j)=>a+info(j).scu,0);
   const pay=routeJobs.reduce((a,j)=>a+(j.rewardUnknown?0:j.pay),0);
@@ -182,8 +185,8 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     try{const next=withPendingTotals(job);if(!eligible(next))return;receipts.saveCorrection(next);clearPending(job);edit({jobs:[...d.jobs,next]});setQuickError('');}
     catch(error){setQuickError((error as Error).message);}
   }
-  function calculate(stopsOnly=false){
-    try{const jobs=routeJobs.map(withPendingTotals);if(!jobs.length||jobs.some(j=>!eligible(j)))throw Error(t('선택한 계약의 픽업지와 배송지를 확인하세요.','Check the selected contracts’ pickup and delivery locations.'));
+  function calculate(stopsOnly=false,selection=routeJobs){
+    try{const jobs=selection.map(withPendingTotals);if(!jobs.length||jobs.some(j=>!eligible(j)))throw Error(t('선택한 계약의 픽업지와 배송지를 확인하세요.','Check the selected contracts’ pickup and delivery locations.'));
       jobs.forEach(job=>receipts.saveCorrection(job));setTotals({});setQuickError('');onReview({...d,jobs,partner:stopsOnly?'operator':planningPartner(jobs,d.partner),partnerSelected:true,allowUpperBounds:false,reviewed:false});
     }catch(error){setQuickError((error as Error).message);}
   }
@@ -348,7 +351,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         const blocked=j.state==='ended'||j.state==='conflict'||!routeReady(j);
         return <article className="receipt-card" data-state={added?'checked':'new'} key={j.id} onClick={event=>{if((event.target as Element).closest('button,input,label,select,summary,details,a')||locked||form)return;if(!managing&&!added&&!eligible(j)&&j.state==='incomplete')openReceipt(j);else toggleJob(j);}}>
           <label className="receipt-select"><span className="receipt-top"><span>{ordinal>0&&(n?'#'+ordinal+' · ':ordinal+'번 · ')}{j.state==='ended'?t('종료된 계약','Ended'):j.state==='conflict'?t('기록 충돌','Conflicting records'):added?t('선택됨','Selected'):t('수신 계약','Received')}</span><input type="checkbox" disabled={!!form||(!managing&&!added&&!eligible(j))} checked={managing?checked.includes(key):added} aria-label={j.title[n]+' · '+t('계약 선택','Select contract')} onChange={e=>managing?setChecked(e.target.checked?[...checked,key]:checked.filter(id=>id!==key)):toggleJob(j)}/></span><strong data-value={titleIsGoods?'goods':undefined}>{j.title[n]}{!titleIsGoods&&goods.length>0&&<small className="receipt-goods" data-value="goods" title={goods.join(' · ')}>{goods.join(' · ')}</small>}</strong></label>
-          <span className="certainty" data-certainty={q.certainty}>{j.signature?receiptRouteLabel(j,!!n):stateLabel}</span>{needsStopGuidance(j)&&<p>{t('로그에서 확인된 거점 경로','Route through observed stops')} · {j.observedStops!.pickup.map(p=>where(p)).join(' / ')} → {j.observedStops!.dropoff.map(p=>where(p)).join(' / ')}</p>}{j.signature&&j.state==='incomplete'&&!routeReady(j)&&receiptCategory(j)==='freight'&&<p>{t('게임에서 이 계약의 상세 목표를 열고 말하기 단축키를 짧게 누르세요.','Open this contract’s objectives in game and tap the talk shortcut.')}</p>}<JobDetails job={j} locale={locale}/><MissionReference job={j} locale={locale}/><ScreenOriginals frames={archive.frames[j.id]||[]} en={locale==='en'}/>
+          <span className="certainty" data-certainty={q.certainty}>{j.signature?receiptRouteLabel(j,!!n):stateLabel}</span>{needsStopGuidance(j)&&<p>{t('로그에서 확인된 거점 경로','Route through observed stops')} · {j.observedStops!.pickup.map(p=>where(p)).join(' / ')} → {j.observedStops!.dropoff.map(p=>where(p)).join(' / ')}</p>}{j.signature&&j.state==='incomplete'&&!routeReady(j)&&receiptCategory(j)==='freight'&&<p>{missingStopPrompt(j,!!n)}</p>}<JobDetails job={j} locale={locale}/><MissionReference job={j} locale={locale}/><ScreenOriginals frames={archive.frames[j.id]||[]} en={locale==='en'}/>
           {!simple&&!blocked&&q.deliveries.some(group=>group.unknown)&&<details className="receipt-quantities"><summary>{t('배송 수량 입력','Enter delivery quantity')}</summary><div className="quick-totals">{[...new Set(j.shipments.filter(r=>!r.scu||j.reservations?.[r.to]).map(r=>r.to))].map(place=>{
             const group=q.deliveries.find(g=>g.id===missionFor({...j,shipments:j.shipments.filter(r=>r.to===place),mission:undefined}).cargo[0]?.dropoffId);
             return <label key={place}>{where(place)}<span>{t('배송 총량','Delivery total')} · SCU{group&&!group.confirmed&&group.total>0?' / '+t('최대 ','max ')+group.total:''}</span><input type="number" min="1" step="1" aria-label={j.title[n]+' · '+where(place)+' · SCU'} placeholder={t('실제 총량 입력','Actual total')} value={totals[totalKey(j,place)]??j.reservations?.[place]??''} onChange={e=>{setQuickError('');setTotals(old=>({...old,[totalKey(j,place)]:e.target.value}));}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyTotals(j);}}}/></label>;
@@ -370,6 +373,14 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       <p className="mission-summary-note">{simple?t('적재는 직접 관리합니다. 거점 방문 순서만 계산합니다.','Manage cargo yourself. Only the visit order is calculated.'):unknownQuantity?t('총 SCU를 입력하지 않고 계산하면 오퍼레이터의 경로 안내로 전환합니다.','Continue without total SCU to use operator route guidance.'):t('총 운송량은 동시에 싣는 양과 다릅니다. 각 구간의 공간과 상자 배치를 함께 확인합니다.','Total freight differs from peak load. Every leg is checked for capacity and box fit.')}</p>
       {!simple&&!unknownQuantity&&routeJobs.length>0&&<button type="button" disabled={locked||!!form} onClick={()=>calculate(true)}>{t('픽업·배송 경로만 계산','Plan stops only')}</button>}
       {heldCount>0&&<p role="status">{t(`선택한 계약 중 ${heldCount}건은 수신 기록을 다시 확인해야 합니다. 경로에는 준비된 ${routeJobs.length}건만 포함됩니다.`,`Review ${heldCount} selected receipts. Only the ${routeJobs.length} ready contracts will be routed.`)}</p>}
+      {showLog&&receipts.phase==='loaded'&&!receipts.cached&&acceptedFreight.length>0&&<>
+        <button type="button" disabled={locked||!!form||heldCount>0||!routableFreight.length} onClick={()=>{
+          const jobs=new Map(routeJobs.map(job=>[job.id,job]));
+          for(const job of routableFreight)if(!jobs.has(job.id))jobs.set(job.id,job);
+          calculate(false,[...jobs.values()]);
+        }}>{awaitingStops?t(`경로 가능한 수신 계약 ${routableFreight.length}건 계산`,`Plan ${routableFreight.length} routable receipts`):t(`수신 운송 계약 전체 ${routableFreight.length}건 경로 계산`,`Plan all ${routableFreight.length} received freight contracts`)}</button>
+        {awaitingStops>0&&<p role="status">{t(`${awaitingStops}건은 픽업·배송지 또는 계약 기록 확인이 필요합니다.`,`${awaitingStops} receipts need a stop or contract check.`)}</p>}
+      </>}
       <button type="button" className="manifest-primary dispatch-launch" disabled={!routeJobs.length||!!form} onClick={()=>calculate()}><InterfaceGlyph kind="map"/><span>{form?t('편집을 마쳐 주세요','Finish editing'):simple||unknownQuantity?t('선택한 계약으로 경로 계산','Plan selected route'):t('선택한 계약으로 경로·적재 계산','Plan route & cargo')}</span><b aria-hidden="true">↗</b></button>
       {!simple&&<button type="button" className="cargo-review-toggle" aria-expanded={reviewCargo} onClick={()=>setReviewCargo(!reviewCargo)}>{t('적재 상세 열기','Open cargo details')}</button>}
     </aside></div>{!simple&&reviewCargo&&<div className="departure-cargo-review"><CargoPanel draft={d} locale={locale} session={session}/></div>}

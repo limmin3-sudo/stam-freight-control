@@ -12,6 +12,63 @@ const stamp='<2026-11-19T12:00:00.000Z> [Notice] ';
 const notices=(e,id,goal,words)=>e.ingest(stamp+`<SHUDEvent_OnNotification> Added notification "${words}" [42] to queue. missionId: [${id}], ObjectiveId: [${goal}]`);
 const places=['Port Alpha','Port Bravo','Port Charlie'].map((name,i)=>({id:String(i+1),name}));
 
+test('a later destination caption resolves a namesake only inside its own marker candidates',async()=>{
+ const {objectiveLabelResolver}=await import('../integration/log/cargo-goals.mjs');
+ const ports=[{id:'A',name:'Stanton Gateway'},{id:'B',name:'Nyx Gateway'},{id:'C',name:'Stanton Gateway'}];
+ const name=objectivePlaceLookup(ports),goal={objectiveId:'dropoff_0',label:'스탠턴 게이트웨이'};
+ const marker={objectiveId:goal.objectiveId,candidateIds:['A','B']};
+ assert.equal(name(goal.label),'');
+ const resolve=goals=>objectiveLabelResolver(name,goals,[marker]);
+ assert.equal(resolve([goal])(goal.objectiveId,goal.label),'A');
+ assert.equal(resolve([goal])('dropoff_1',goal.label),'');
+ assert.equal(resolve([goal,{...goal,objectiveId:'dropoff_1'}])(goal.objectiveId,goal.label),'');
+ assert.equal(resolve([goal])(goal.objectiveId,''),'');
+});
+
+test('LIVE Ruin delivery replay keeps one card and its separate 144 and 30 SCU quotas',async()=>{
+ const {locationIndex}=await import('../integration/log/locations.mjs');
+ const {default:data}=await import('../data/log-location-index.json',{with:{type:'json'}});
+ const locations=data.locations.filter(p=>p.id).map(p=>({...p,uuid:p.id,id:p.system+':'+p.id}));
+ const index=locationIndex(data),log=new LogEvidence({locations:index});
+ const definition='778a8d73-2c02-4ac0-b8e6-de8088cc65d9',token='2a16b664-958f-4a08-8978-b5ee55aa17d4';
+ const id=objective,source={input:'replay',generation:1},goal=(role,i)=>role+'_'+token+'_'+i;
+ log.ingest('<2026-12-01T10:00:00.000Z> [CIG] build_version[13220821]',source);
+ for(const [obj,pos] of [[goal('pickup',0),[-315346.452214,302409.057066,-100477.857041]],
+   [goal('dropoff',1),[-25440591.121126,-23932605.059600,-10765064.143322]],
+   [goal('dropoff',0),[-19162.107349,-37842.049299,6727.802807]]]){
+  log.ingest(stamp+`<CLocalMissionPhaseMarker::CreateMarker> missionId [${id}], contract [Test_CargoHauling_SingleToMulti2], contractDefinitionId[${definition}], objectiveId [${obj}], zoneHostId [11], position [x: ${pos[0]}, y: ${pos[1]}, z: ${pos[2]}]`,source);
+ }
+ notices(log,id,'','의뢰 수락: 여러 곳에 배송 · 회원 등급 · 중간 물량 운송 화물');
+ const cards=()=>inboxCards(log.snapshot(),locations,index,catalog).cards;
+ assert.equal(cards()[0].observedStops,undefined);
+ for(let pass=0;pass<2;pass++){
+  notices(log,id,goal('dropoff',0),'새로운 목표: 0/144 SCU의 폐기물를 스탠턴 게이트웨이에 전달하세요:');
+  notices(log,id,goal('dropoff',1),'새로운 목표: 24/30 SCU의 폐기물를 피로 VI의 L4 라그랑주에 위치한 더들리 앤 딸들에 전달하세요:');
+ }
+ const [card]=cards();assert.equal(cards().length,1);assert.equal(card.id,id);
+ const port=id=>locations.find(p=>p.id===id)?.name;
+ assert.deepEqual(card.rows.map(r=>[port(r.pickupId),port(r.dropoffId),Number(r.scu)]).sort((a,b)=>a[2]-b[2]),
+  [['Ruin Station','Dudley & Daughters',30],['Ruin Station','Stanton Gateway',144]]);
+});
+
+test('distinct freight stops resolve both overlapping gateways without inventing a per-order allocation',()=>{
+ const definitionId='fb0bb443-95a7-4425-9cd6-0275c113e8bc',token='605d0388-4d9f-4e18-bc46-e99c43df1b10';
+ const ports=['Nyx Gateway','Stanton Gateway','Ruin Station'].map((name,i)=>({id:String(i+1),name,basis:'jump-point-relative'}));
+ const index={match:([v])=>({status:v?'coordinate-match':'ambiguous',candidates:v?[ports[2]]:ports.slice(0,2)})};
+ function project({build='13220821',host='22',file='current',definition=definitionId,includeSecond=true}={}){
+  const event=(role,slot,zoneHostId,input)=>({role,objectiveId:role+'_'+token+'_'+slot,zoneHostId,position:[Number(role==='dropoff'),0,0],source:{input,generation:1}});
+  const markerObservations=[event('pickup',0,'21','current'),event('dropoff',0,'23','current')];
+  if(includeSecond)markerObservations.push(event('pickup',1,host,file));
+  return inboxCards({contracts:[{missionId:objective,definitionId:definition,gameBuild:{status:'known',value:build},
+   acceptanceObservations:[{actor:'self'}],markerObservations}]},ports,index).cards[0];
+ }
+ assert.deepEqual(project().observedStops,{pickup:['1','2'],dropoff:['3']});
+ assert.deepEqual(project().rows,[]);
+ for(const args of [{host:'0'},{host:'21'},{file:'old'},{build:'999'},{definition:objective},{includeSecond:false}]){
+  assert.equal(project(args).observedStops,undefined);
+ }
+});
+
 test('all currently released definitions keep separate receipts and their freight orders even if a marker lacks coordinates',()=>{
  const evidence=new LogEvidence(),expected=new Map();
  for(const [i,d] of catalog.definitions.entries()){
