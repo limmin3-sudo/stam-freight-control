@@ -55,7 +55,14 @@ def assign_voice(role, saved):
     name,description,text=DESIGNS[role]
     if role in saved:
         return saved[role]
-    search=api("/v2/voices?"+urlencode({"search":name,"page_size":20}))
+    try:
+        search=api("/v2/voices?"+urlencode({"search":name,"page_size":20}))
+    except ServiceError as error:
+        if "missing_permissions" not in str(error):
+            raise
+        # Some recording keys can design voices but cannot browse the library.
+        search={"voices":[]}
+
     existing=next((v for v in search["voices"] if v["name"]==name),None)
     if existing:
         return existing["voice_id"]
