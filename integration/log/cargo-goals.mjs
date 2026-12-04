@@ -70,7 +70,9 @@ export function mergeCargoGoals(rows,groups,resolveLabel,markers){
   const exact=sameItem.filter(r=>r._objectiveId?.toLowerCase()==='dropoff_'+group.suffix||
    r._catalog?.objectives?.some(id=>id+'_'+r._catalog.orderIndex===group.suffix));
   let row;
-  if(exact.length===1)row=exact[0];
+  const parcel=original.find(r=>r._parcelContents&&r._objectiveId==='dropoff_'+group.suffix);
+  if(parcel)row=parcel;
+  else if(exact.length===1)row=exact[0];
   else if(sameItem.length&&!sameItem.every(r=>!r._catalog&&r._objectiveId&&r._objectiveId.toLowerCase()!=='dropoff_'+group.suffix)){
    // A row explicitly bound to another order must never take this order's stops.
    if(sameItem.length!==1||sameItem[0]._objectiveId||groups.filter(g=>cargoKey(g.commodity)===cargoKey(group.commodity)).length!==1)continue;

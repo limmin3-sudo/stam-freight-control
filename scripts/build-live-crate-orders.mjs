@@ -3,7 +3,7 @@
 // query, LIVE English global.ini, and the manifest from the same installation.
 import fs from 'node:fs';
 import path from 'node:path';
-const [records, itemFile, crateFile, localeFile, manifestFile, output, koreanFile] = process.argv.slice(2);
+const [records, itemFile, crateFile, localeFile, manifestFile, output, koreanFile, resourceFile] = process.argv.slice(2);
 const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 const build = String(JSON.parse(read(manifestFile)).Data.RequestedP4ChangeNum);
 const lower = name => name.toLowerCase();
@@ -38,6 +38,12 @@ function translations(file) {
   return values;
 }
 const english = translations(localeFile), korean = koreanFile ? translations(koreanFile) : new Map();
+const resourceNames=new Map();
+function readResources(node){
+  for(const resource of node.resources||[])if(resource.displayName)resourceNames.set(resource._RecordName_,lower(resource.displayName.replace(/^@/,'')));
+  for(const group of node.groups||[])readResources(group);
+}
+if(resourceFile)readResources(JSON.parse(read(resourceFile))._RecordValue_);
 const namesByItem = new Map();
 function fixedCrate(property) {
   const [condition, ...others] = property?.matchConditions || [];
@@ -53,6 +59,9 @@ function fixedCrate(property) {
   const [content, ...more] = container.defaultComposition || [];
   if (more.length || content?.weight !== 1 || !content.entry?._RecordName_?.startsWith('ResourceType.')) return;
   const tokens = item.stringVariants?.variants?.map(v => lower(v.string.replace(/^@/, ''))) || [];
+  // An item can omit its own caption while its one prefilled commodity still
+  // has a localized name (for example the Covalex Iodine delivery).
+  if(!tokens.length&&resourceNames.has(content.entry._RecordName_))tokens.push(resourceNames.get(content.entry._RecordName_));
   const names = new Set(tokens.map(t => english.get(t)));
   if (names.size !== 1) return;
   const [name] = names;

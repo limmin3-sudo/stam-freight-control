@@ -130,6 +130,45 @@ test('a Covalex Delivery Pilot receipt gets fixed full crates and only its obser
  assert.equal(draft('99999999',[]),null);
 });
 
+test('same-build broker resource bounds reach the receipt and keep the two destination orders distinct',()=>{
+ const definitionId='05b77939-c3b0-4c2e-bb7e-77379f548ea6',token='2c480515-accc-4f08-8943-7dd18e6f18ed';
+ const markers=[
+  {role:'pickup',objectiveId:'pickup_'+token+'_0',pointId:'source'},
+  {role:'dropoff',objectiveId:'dropoff_'+token+'_1',pointId:'second'}
+ ];
+ const project=(build,observations)=>definitionDraft({definitionId,gameBuild:{status:'known',value:build}},
+  [],catalog,null,{markers:observations});
+ const receipt=project('13220821',markers);
+ assert.equal(receipt.source,'datacore');
+ assert.deepEqual(receipt.rows.map(r=>[r.commodity,r.pickupId,r.dropoffId,r.scu,r._quantityBounds]),
+  [['Aluminum','source','','',{min:3,max:6,unit:'SCU'}],['Aluminum','source','second','',{min:3,max:6,unit:'SCU'}]]);
+ assert.deepEqual(project('13220821',[...markers,{role:'dropoff',objectiveId:'dropoff_'+token+'_0',pointId:'first'}])
+  .rows.map(r=>r.dropoffId),['first','second']);
+ assert.equal(project('99999999',markers),null);
+});
+
+test('an anonymous resource pool is named by the accepted definition and awaits its delivery counter',()=>{
+ const definitionId='0366d1ca-40fc-41af-a6bf-a335fe4b51e4',token='40f05bec-6022-4463-b75f-ea9c795befc1';
+ const c={definitionId,missionId:objective,gameBuild:{status:'known',value:'13220821'},
+  acceptanceObservations:[{actor:'self'}]};
+ const project=more=>inboxCards({contracts:[{...c,...more}]},places,null,catalog).cards[0];
+ const row=card=>card.rows.find(r=>r.commodity==='Neon');
+ assert.equal(row(project({})).scu,'');
+ assert.deepEqual(row(project({}))._catalog.objectives,[token]);
+ const goal={objectiveId:'dropoff_'+token+'_2',total:2,unit:'SCU',notification:'New Objective: Deliver 0/2 SCU of Neon to Port Bravo'};
+ const updated=project({quantityObservations:[goal]});
+ assert.equal(row(updated).scu,2);
+ assert.equal(updated.rows.filter(r=>r.commodity==='Neon').length,1);
+});
+
+test('a fixed resource order outside the board list keeps its DataCore name and exact quota',()=>{
+ const draft=definitionDraft({definitionId:'44cdae98-2ad6-4efe-8e27-d2bcadf4caf8',
+  gameBuild:{status:'known',value:'13220821'}},[],catalog,null);
+ assert.deepEqual(draft.rows.map(r=>[r.commodity,r.scu]),[
+  ['Ship Decoy Countermeasures',128],['Ship Ammunition - Size 4',96],['Medical Supplies',96]
+ ]);
+});
+
 test('uncounted pickups and deliveries join by mission and order, independent of language, replay and arrival order',()=>{
  const e=new LogEvidence();
  const goal=(role,i)=>role+'_'+objective+'_'+i;

@@ -77,6 +77,22 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   for(const r of rows)if(!r._locationConflict&&r.dropoffId&&r._objectiveId?.startsWith('dropoff_'))
    markers.push({role:'dropoff',objectiveId:r._objectiveId,pointId:r.dropoffId});
   const reference=definitionDraft(c,places,catalog,missionDb,{wiki:wikiFor?.(c),markers,pickups:pickupIds,dropoffs:[...new Set(markerPlaces.filter(m=>m.role==='dropoff').map(m=>placeId(m.point)).filter(Boolean))]});
+  if(!useOriginal&&reference?.rows.some(r=>r._parcelContents)){
+   const parcelOrders=new Set();
+   for(const parcel of reference.rows.filter(r=>r._parcelContents)){
+    parcelOrders.add(parcel._objectiveId);
+    const suffix=parcel._objectiveId.slice('dropoff_'.length);
+    const names=new Set([...namedGoals.filter(g=>g.suffix===suffix).map(g=>key(g.commodity)),
+     ...rows.filter(r=>r._objectiveId===parcel._objectiveId).map(r=>key(r.commodity))]);
+    const confirmed=parcel._parcelContents.candidates?.filter(name=>names.has(key(name)));
+    if(!parcel.commodity&&names.size===1&&confirmed?.length===1){
+     parcel.commodity=confirmed[0];parcel._parcelContents.resource=confirmed[0];
+    }
+   }
+   // A parcel is counted in items. Never turn a HUD freight counter for its
+   // objective into another cargo row or replace its per-item contents.
+   rows=rows.filter(row=>!parcelOrders.has(row._objectiveId));
+  }
   // A single delivery counter can cover several fixed catalogue orders even
   // when all orders use one location pool. Keep their quantities exactly once.
   if(reference&&!useOriginal&&!reference.multipleDropoffs&&!reference.multiplePickups){
@@ -90,10 +106,18 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
    });
   }
   if(reference?.multiplePickups&&!reference.multipleDropoffs&&!useOriginal){
-   const matchesOrder=(row,base)=>(base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`);
+   const matchesOrder=(row,base)=>key(row.commodity)===key(base.commodity)&&
+    (base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`);
    // A single delivery counter can aggregate several pickup orders. Show that
    // evidence, but never assign the whole amount to just the first pickup.
-   rows=rows.filter(row=>{const base=reference.rows.find(b=>matchesOrder(row,b)),commodity=base?.commodity||row.commodity,siblings=reference.rows.filter(b=>key(b.commodity)===key(commodity)),complete=siblings.every(b=>rows.some(r=>matchesOrder(r,b)));if(siblings.length<2||complete)return true;quantityHints.push({commodity,scu:row.scu,dropoffId:row.dropoffId||reference.dropoffId,dropoffText:row._dropoffText});return false;});
+   rows=rows.filter(row=>{
+    const siblings=reference.rows.filter(b=>key(b.commodity)===key(row.commodity));
+    if(siblings.length<2||siblings.every(b=>rows.some(r=>matchesOrder(r,b))))return true;
+    // A contradictory or unbound order cannot qualify a shared goal total.
+    const bound=siblings.some(b=>matchesOrder(row,b))&&!row._locationConflict;
+    quantityHints.push({commodity:row.commodity,scu:row.scu,dropoffId:bound?(row.dropoffId||reference.dropoffId):'',dropoffText:row._dropoffText});
+    return false;
+   });
   }
   if(reference){if(!rows.length)rows=reference.rows;else if(!useOriginal){
    const observed=rows,used=new Set();rows=reference.rows.map(base=>{const available=observed.map((row,i)=>({row,i})).filter(({i})=>!used.has(i)),exact=available.filter(({row})=>(base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`)),matches=exact.length?exact:available.filter(({row})=>key(row.commodity)===key(base.commodity)&&(!base.dropoffId||row.dropoffId===base.dropoffId));if(matches.length!==1)return base;const {row,i}=matches[0];used.add(i);return {...base,...row,commodity:base.commodity,pickupId:reference.multiplePickups?base.pickupId:row.pickupId||base.pickupId,dropoffId:row._locationConflict?'':row.dropoffId||base.dropoffId};});for(const [i,row] of observed.entries())if(!used.has(i))rows.push({...row,pickupId:reference.multiplePickups?'':row.pickupId||reference.pickupId,dropoffId:row.dropoffId||reference.dropoffId});
@@ -175,9 +199,11 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
    if(Number.isSafeInteger(total)&&total>0)card.singleDeliveryScu=total;
   }
   if(reference?.lookupMetadata)card.lookupMetadata=reference.lookupMetadata;
+  if(reference?.basis==='definition-id'&&c.gameBuild?.status==='known'&&
+     (String(reference.version)===String(c.gameBuild.value)||String(reference.version).toLowerCase().endsWith('-live.'+c.gameBuild.value)))card.quantityBoundsVerified=true;
   if(observedStops)card.observedStops=observedStops;
   if(quantityHints.length)card.quantityHints=quantityHints;
-  card.signature=JSON.stringify([card.ended,card.conflict,card.rows,card.quantityHints,...(observedStops?[observedStops]:[])]);unique.set(card.id,card);
+  card.signature=JSON.stringify([card.ended,card.conflict,card.rows,card.quantityHints,...(card.quantityBoundsVerified&&quantityHints.length?['build-bounds']:[]),...(observedStops?[observedStops]:[])]);unique.set(card.id,card);
  }
  return {blocked:false,cards:[...unique.values()].sort((a,b)=>(b.acceptedAt||'').localeCompare(a.acceptedAt||'')||a.id.localeCompare(b.id))};
 }
@@ -212,15 +238,65 @@ export function cardCertainty(card){
  return confirmed?'boxes':'quantity';
 }
 
+function applyRequiredTotal(rows,scu,{useBounds=true,manual=false}={}){
+ if(!rows.length||!Number.isSafeInteger(scu)||scu<1||scu>rows.length*10000)throw Error('invalid-delivery-total');
+ // A hand-delivered parcel has an item count and separate fractional contents.
+ // It cannot be a variable in a whole-SCU freight reservation.
+ if(rows.some(row=>row._parcelContents))throw Error('invalid-delivery-total');
+ if(manual&&rows.length===1){
+  rows[0].scu=scu;rows[0]._scuEstimated=false;rows[0]._scuAssumed=false;return;
+ }
+ const remaining=rows.filter(row=>!actualQuantity(row));
+ const known=rows.filter(actualQuantity).reduce((sum,row)=>sum+row.scu,0);
+ if(!remaining.length&&scu!==known)throw Error('conflicting-delivery-total');
+ if(remaining.length===1&&scu-known>10000)throw Error('invalid-delivery-total');
+ const ranges=remaining.map(row=>{
+  const bounds=row._quantityBounds;
+  const valid=useBounds&&bounds?.unit==='SCU'&&Number.isSafeInteger(bounds.max)&&bounds.max>=1&&
+   (bounds.min==null||Number.isSafeInteger(bounds.min)&&bounds.min<=bounds.max);
+  return valid?[Math.max(1,bounds.min||1),bounds.max]:[1,scu];
+ });
+ const min=known+ranges.reduce((sum,[low])=>sum+low,0);
+ const max=known+ranges.reduce((sum,[,high])=>sum+high,0);
+ if(scu<min||scu>max)throw Object.assign(Error('delivery-total-outside-bounds'),{min,max});
+ remaining.forEach((row,i)=>{
+  // Eliminate the other orders using their full allowed ranges. Only a
+  // singleton interval identifies this pickup's share of the delivery.
+  const [low,high]=ranges[i];
+  const first=Math.max(low,scu-(max-high)),last=Math.min(high,scu-(min-low));
+  if(first===last&&first<=10000){row.scu=first;row._scuEstimated=false;row._scuAssumed=false;}
+ });
+}
+
 export function withDeliveryTotal(draft,dropoffId,scu){
  const next=structuredClone(draft),rows=next.cargo.filter(r=>r.dropoffId===dropoffId);
- if(!rows.length||!Number.isSafeInteger(scu)||scu<1||scu>rows.length*10000)throw Error('invalid-delivery-total');
- const unknown=rows.filter(r=>r._scuEstimated||r._scuAssumed||!Number.isSafeInteger(r.scu)||r.scu<=0),known=rows.filter(r=>!unknown.includes(r)).reduce((n,r)=>n+r.scu,0);
- if(rows.length===1){rows[0].scu=scu;rows[0]._scuEstimated=false;rows[0]._scuAssumed=false;}
- else if(unknown.length===1){const remaining=scu-known;if(remaining<1||remaining>10000)throw Error('invalid-delivery-total');unknown[0].scu=remaining;unknown[0]._scuEstimated=false;unknown[0]._scuAssumed=false;}
- else if(!unknown.length&&scu!==known)throw Error('conflicting-delivery-total');
- else if(unknown.length>1){const bounded=unknown.every(r=>r._quantityBounds?.unit==='SCU'&&Number.isSafeInteger(r._quantityBounds.max)&&r._quantityBounds.max>0);if(bounded){const min=known+unknown.reduce((n,r)=>n+(r._quantityBounds.min>0?r._quantityBounds.min:1),0),max=known+unknown.reduce((n,r)=>n+r._quantityBounds.max,0);if(scu<min||scu>max){const error=Error('delivery-total-outside-bounds');error.min=min;error.max=max;throw error;}}}
+ applyRequiredTotal(rows,scu,{manual:true});
  next._deliveryTotals=[...(next._deliveryTotals||[]).filter(t=>t.dropoffId!==dropoffId),{dropoffId,scu}];return next;
+}
+
+export function withObservedDeliveryTotals(card){
+ const draft={cargo:card.rows,_deliveryTotals:[...(card.deliveryTotals||[])]};
+ if(!card.quantityHints?.length)return draft;
+ draft.cargo=structuredClone(card.rows);
+ for(const {dropoffId,rows} of deliveryGroups(draft)){
+  const hints=card.quantityHints.filter(h=>h.dropoffId===dropoffId);
+  if(!dropoffId||!hints.length||rows.some(r=>!r.commodity))continue;
+  let total=0,complete=true;
+  for(const [item,members] of Map.groupBy(rows,row=>key(row.commodity))){
+   const matching=hints.filter(h=>key(h.commodity)===item);
+   if(!matching.length&&members.every(actualQuantity)){total+=members.reduce((n,r)=>n+r.scu,0);continue;}
+   if(matching.length!==1||draft.cargo.some(r=>!r.dropoffId&&(!r.commodity||key(r.commodity)===item))){
+    complete=false;continue;
+   }
+   try{
+    applyRequiredTotal(members,matching[0].scu,{useBounds:card.quantityBoundsVerified===true});
+    total+=matching[0].scu;
+   }catch{complete=false;}
+  }
+  if(complete&&hints.every(h=>rows.some(r=>key(h.commodity)===key(r.commodity)))&&
+     !draft._deliveryTotals.some(t=>t.dropoffId===dropoffId))draft._deliveryTotals.push({dropoffId,scu:total});
+ }
+ return draft;
 }
 
 export class InboxSelection {

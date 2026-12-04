@@ -5,7 +5,7 @@ import ShipSelect from './ShipSelect';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from './navigation';
 import {receiptCategory} from '../../../integration/log/read-assist.mjs';
-import { itinerary, missingStopPrompt, placeName, samples, ships, shipName, needsStopGuidance, receiptRouteLabel, routeReady } from './mission-trial';
+import { itinerary, shipmentScu, shipmentUnit, missingStopPrompt, placeName, samples, ships, shipName, needsStopGuidance, receiptRouteLabel, routeReady } from './mission-trial';
 import type {useFlight} from './use-flight';
 import type { Draft, Job, Place, Shipment } from './mission-trial';
 import { InterfaceGlyph } from './InterfaceGlyph';
@@ -42,7 +42,8 @@ function JobDetails({job,locale}:{job:Job;locale:Locale}) {
     for (const row of rows) {
       const id = row[side];
       const group = groups.get(id) ?? {known:0, unknown:false};
-      if (row.scu > 0) group.known += row.scu;
+      const amount = shipmentScu(row);
+      if (amount > 0) group.known += amount;
       else group.unknown = true;
       groups.set(id, group);
     }
@@ -53,7 +54,7 @@ function JobDetails({job,locale}:{job:Job;locale:Locale}) {
     }
     return Array.from(groups, ([id,{known,unknown}]) => <dd key={id}>
       <span data-value="place">{placeName(id,n)}</span>
-      <b data-value="quantity">{unknown ? (known ? `${known} + ?` : '?') : known} SCU</b>
+      <b data-value="quantity">{unknown ? (known ? `${known} + ?` : '?') : known} {shipmentUnit(rows.filter(row=>row[side]===id),en,known)}</b>
     </dd>);
   };
   const pickups=new Set(rows.map(row=>row.from).filter(Boolean)).size;
@@ -64,9 +65,10 @@ function JobDetails({job,locale}:{job:Job;locale:Locale}) {
     <div><dt>{en?'Delivery':'배송'}</dt>{stops('to')}</div>
   </dl><details className="shipment-details"><summary>
     {en?`${pickups} pickups · ${deliveries} deliveries · ${kinds} cargo types`:`픽업 ${pickups}곳 · 배송 ${deliveries}곳 · 화물 ${kinds}종`}
-  </summary><ul>{rows.map(row=><li key={row.id}><strong><span data-value="goods">{row.cargo[n]}</span> · <span data-value="quantity">{row.scu?row.scu+' SCU':(en?'Pickup share unknown':'픽업 수량 미확인')}</span></strong>
+  </summary><ul>{rows.map(row=><li key={row.id}><strong><span data-value="goods">{row.cargo[n]||(en?'Item unknown':'품목 미확인')}</span> · <span data-value="quantity">{shipmentScu(row)?shipmentScu(row)+' '+shipmentUnit([row],en,shipmentScu(row)):(en?'Pickup share unknown':'픽업 수량 미확인')}</span></strong>
+    {row.parcelContents&&<small>{en?'Parcel contents at issue':'지급 시 소포 내용물'} · {row.parcelContents.itemCount} × {row.parcelContents.scuPerItem} SCU</small>}
     <span data-value="place">{placeName(row.from,n)}{row.pickupFacility?.[n] && ` · ${row.pickupFacility[n]}`} → {placeName(row.to,n)}{row.deliveryFacility?.[n] && ` · ${row.deliveryFacility[n]}`}</span></li>)}</ul>
-    {Object.entries(job.reservations||{}).map(([id,scu])=><p key={id}>{placeName(id,n)} · {en?'Reserved delivery total':'배송 총량 예약'} {scu} SCU</p>)}
+    {Object.entries(job.reservations||{}).map(([id,scu])=><p key={id}>{placeName(id,n)} · {en?'Reserved delivery total':'배송 총량 예약'} {scu} {shipmentUnit(rows.filter(row=>row.to===id),en,scu)}</p>)}
     {job.hints?.filter(h=>!job.reservations?.[h.place]).map((h,i)=><p key={i}>{en?'Logged delivery goal':'로그 배송 목표'} · {h.cargo} {h.scu} SCU · {h.name||placeName(h.place,n)}</p>)}</details></>;
 }
 export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,session,contractsOpen,onContractsOpen}:Props) {
@@ -151,6 +153,8 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
   const routableFreight=acceptedFreight.filter(eligible);
   const awaitingStops=acceptedFreight.length-routableFreight.length;
   const unknownQuantity=routeJobs.some(j=>!info(j).ready||needsStopGuidance(j));
+  const parcelRoute=routeJobs.some(j=>j.shipments.some(row=>row.parcelContents));
+  const partialVolume=parcelRoute?routeJobs.some(j=>info(j).deliveries.some(g=>!g.confirmed)):unknownQuantity;
   const total=routeJobs.reduce((a,j)=>a+info(j).scu,0);
   const pay=routeJobs.reduce((a,j)=>a+(j.rewardUnknown?0:j.pay),0);
   const estimated=routeJobs.some(j=>info(j).certainty==='upper-bound');
@@ -251,13 +255,13 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         {gaps?<><ReceiptGaps form={form} source={gaps} setForm={setForm} locale={locale}/>
           <button type="button" onClick={()=>setGapSource(null)}>{t('전체 항목 수정','Edit all fields')}</button></>:<ContractFields form={form} setForm={setForm} locale={locale} cargoOnly={cargoOnly} quantityOptional={quantityOptional}/>}
         {!editingReceipt&&<DeliveryTotalFields form={form} setForm={setForm} locale={locale}/>}
-        {editingReceipt && (!cargoOnly || Object.keys(manifestJob?.reservations||{}).length>0) && [...new Set(form.shipments.map(r=>r.to).filter(Boolean))].filter(id=>!gaps||gaps.shipments.some(row=>row.to===id&&!row.scu&&!gaps.reservations?.[id])||form.shipments.some(row=>row.to===id&&!row.scu&&!form.reservations?.[id])).map(id=><label key={id}>{where(id)} · {t('배송 총량 (선택)','Delivery total (optional)')} SCU
+        {editingReceipt && (!cargoOnly || Object.keys(manifestJob?.reservations||{}).length>0) && [...new Set(form.shipments.map(r=>r.to).filter(Boolean))].filter(id=>!gaps||gaps.shipments.some(row=>row.to===id&&!row.scu&&!gaps.reservations?.[id])||form.shipments.some(row=>row.to===id&&!row.scu&&!form.reservations?.[id])).map(id=><label key={id}>{where(id)} · {t('배송 총량 (선택)','Delivery total (optional)')} {shipmentUnit(form.shipments.filter(row=>row.to===id),!!n)}
           <input type="number" min="1" value={form.reservations?.[id]??''} onChange={e=>{
             const totals={...form.reservations};if(e.target.value)totals[id]=Number(e.target.value);else delete totals[id];
             setForm({...form,reservations:totals});
           }}/></label>)}
         {editingReceipt&&!gaps&&Object.entries(form.reservations||{}).filter(([place])=>form.shipments.filter(r=>r.to===place && !r.scu).length>1).map(([place,total])=>
-          <fieldset key={place}><legend>{where(place)} · {t('배송 총량의 상자 규격','Containers for delivery total')} ({total} SCU)</legend>
+          <fieldset key={place}><legend>{where(place)} · {t('배송 총량의 상자 규격','Containers for delivery total')} ({total} {shipmentUnit(form.shipments.filter(row=>row.to===place),!!n,total)})</legend>
             <BoxInputs boxes={groupBoxes[place]} onChange={boxes=>setGroupBoxes({...groupBoxes,[place]:boxes})}/>
           </fieldset>)}
         {editingReceipt&&formError&&<p role="alert">{translateError(formError,locale==='en','Could not update the contract. Check the details and try again.')}</p>}
@@ -350,16 +354,16 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         const added=d.jobs.some(job=>job.id===j.id),q=info(j),key=selectionKey(j);
         const goods=[...new Set(j.shipments.map(row=>row.cargo[n]).filter(Boolean))];
         const titleIsGoods=goods.length===1&&goods[0]===j.title[n];
-        const stateLabel={boxes:t('상자 구성 확인','Known containers'),quantity:t('총량 확인 · 배치 예상','Known total · Estimated boxes'),'upper-bound':t('최대치 기준 · 실제 수량 미확인','Upper bound · Actual unknown'),unavailable:t('수량 미확인','Quantity unknown')}[q.certainty];
+        const stateLabel={parcel:t('지급 시 소포 내용물 확인 · 격자 배치 미확인','Parcel contents at issue · Grid layout unknown'),boxes:t('상자 구성 확인','Known containers'),quantity:t('총량 확인 · 배치 예상','Known total · Estimated boxes'),'upper-bound':t('최대치 기준 · 실제 수량 미확인','Upper bound · Actual unknown'),unavailable:t('수량 미확인','Quantity unknown')}[q.certainty];
         const blocked=j.state==='ended'||j.state==='conflict'||!routeReady(j);
         return <article className="receipt-card" data-state={added?'checked':'new'} key={j.id} onClick={event=>{if((event.target as Element).closest('button,input,label,select,summary,details,a')||locked||form)return;if(!managing&&!added&&!eligible(j)&&j.state==='incomplete')openReceipt(j);else toggleJob(j);}}>
           <label className="receipt-select"><span className="receipt-top"><span>{ordinal>0&&(n?'#'+ordinal+' · ':ordinal+'번 · ')}{j.state==='ended'?t('종료된 계약','Ended'):j.state==='conflict'?t('기록 충돌','Conflicting records'):added?t('선택됨','Selected'):t('수신 계약','Received')}</span><input type="checkbox" disabled={!!form||(!managing&&!added&&!eligible(j))} checked={managing?checked.includes(key):added} aria-label={j.title[n]+' · '+t('계약 선택','Select contract')} onChange={e=>managing?setChecked(e.target.checked?[...checked,key]:checked.filter(id=>id!==key)):toggleJob(j)}/></span><strong data-value={titleIsGoods?'goods':undefined}>{j.title[n]}{!titleIsGoods&&goods.length>0&&<small className="receipt-goods" data-value="goods" title={goods.join(' · ')}>{goods.join(' · ')}</small>}</strong></label>
           <span className="certainty" data-certainty={q.certainty}>{j.signature?receiptRouteLabel(j,!!n):stateLabel}</span>{needsStopGuidance(j)&&<p>{t('로그에서 확인된 거점 경로','Route through observed stops')} · {j.observedStops!.pickup.map(p=>where(p)).join(' / ')} → {j.observedStops!.dropoff.map(p=>where(p)).join(' / ')}</p>}{j.signature&&j.state==='incomplete'&&!routeReady(j)&&receiptCategory(j)==='freight'&&<p>{missingStopPrompt(j,!!n)}</p>}<JobDetails job={j} locale={locale}/><MissionReference job={j} locale={locale}/><ScreenOriginals frames={archive.frames[j.id]||[]} en={locale==='en'}/>
-          {!simple&&!blocked&&q.deliveries.some(group=>group.unknown)&&<details className="receipt-quantities"><summary>{t('배송 수량 입력','Enter delivery quantity')}</summary><div className="quick-totals">{[...new Set(j.shipments.filter(r=>!r.scu||j.reservations?.[r.to]).map(r=>r.to))].map(place=>{
+          {!simple&&!blocked&&q.deliveries.some(group=>group.unknown)&&<details className="receipt-quantities"><summary>{t('배송 수량 입력','Enter delivery quantity')}</summary><div className="quick-totals">{[...new Set(j.shipments.filter(r=>!shipmentScu(r)||j.reservations?.[r.to]).map(r=>r.to))].map(place=>{
             const group=q.deliveries.find(g=>g.id===missionFor({...j,shipments:j.shipments.filter(r=>r.to===place),mission:undefined}).cargo[0]?.dropoffId);
-            return <label key={place}>{where(place)}<span>{t('배송 총량','Delivery total')} · SCU{group&&!group.confirmed&&group.total>0?' / '+t('최대 ','max ')+group.total:''}</span><input type="number" min="1" step="1" aria-label={j.title[n]+' · '+where(place)+' · SCU'} placeholder={t('실제 총량 입력','Actual total')} value={totals[totalKey(j,place)]??j.reservations?.[place]??''} onChange={e=>{setQuickError('');setTotals(old=>({...old,[totalKey(j,place)]:e.target.value}));}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyTotals(j);}}}/></label>;
+            return <label key={place}>{where(place)}<span>{t('배송 총량','Delivery total')} · {shipmentUnit(j.shipments.filter(row=>row.to===place),!!n)}{group&&!group.confirmed&&group.total>0?' / '+t('최대 ','max ')+group.total:''}</span><input type="number" min="1" step="1" aria-label={j.title[n]+' · '+where(place)+' · '+shipmentUnit(j.shipments.filter(row=>row.to===place),!!n)} placeholder={t('실제 총량 입력','Actual total')} value={totals[totalKey(j,place)]??j.reservations?.[place]??''} onChange={e=>{setQuickError('');setTotals(old=>({...old,[totalKey(j,place)]:e.target.value}));}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyTotals(j);}}}/></label>;
           })}<button type="button" disabled={!!form||!j.shipments.some(r=>totals[totalKey(j,r.to)]!==undefined)} onClick={()=>applyTotals(j)}>{t('수량 반영','Apply totals')}</button><small>{t('픽업별 분배를 몰라도 배송 총량을 한 번만 예약합니다.','One reservation per delivery, even when pickup shares are unknown.')}</small></div></details>}
-          <footer className="receipt-bottom"><b data-value="quantity">{q.scu>0?`${q.scu} SCU${q.certainty==='upper-bound'?t(' 예상',' est.'):''}`:t('총량 미확인','Total unknown')}</b><span data-value="price">{j.rewardUnknown?t('보상 미확인','Reward unknown'):`${j.pay.toLocaleString()} aUEC`}</span><button type="button" className="receipt-correct" disabled={!!form||j.state==='ended'||j.state==='conflict'} onClick={()=>openReceipt(j)}>{j.signature&&j.state==='incomplete'?t('누락 항목 보완','Fill missing details'):t('상세 · 수정','Details · Edit')}</button>{managing&&<button type="button" onClick={()=>dismiss([j.id])}>{t('삭제','Delete')}</button>}</footer>
+          <footer className="receipt-bottom"><b data-value="quantity">{q.scu>0?`${q.scu} ${shipmentUnit(j.shipments,!!n,q.scu)}${q.certainty==='upper-bound'?t(' 예상',' est.'):''}`:t('총량 미확인','Total unknown')}</b><span data-value="price">{j.rewardUnknown?t('보상 미확인','Reward unknown'):`${j.pay.toLocaleString()} aUEC`}</span><button type="button" className="receipt-correct" disabled={!!form||j.state==='ended'||j.state==='conflict'} onClick={()=>openReceipt(j)}>{j.signature&&j.state==='incomplete'?t('누락 항목 보완','Fill missing details'):t('상세 · 수정','Details · Edit')}</button>{managing&&<button type="button" onClick={()=>dismiss([j.id])}>{t('삭제','Delete')}</button>}</footer>
         </article>;
       })}</div>}
       {!cards.length&&<div className="mission-empty"><InterfaceGlyph kind="mission"/><h3>{t('받은 계약을 이곳에 모읍니다','Your contracts arrive here')}</h3><button type="button" onClick={event=>{const intake=event.currentTarget.closest('.dispatch-contracts')?.querySelector<HTMLDetailsElement>('.dispatch-intake');if(intake){intake.open=true;intake.querySelector<HTMLElement>('summary')?.focus();}}}>{t('첫 계약 가져오기', 'Import your first contract')}</button></div>}
@@ -369,11 +373,11 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     </section>
     <aside className="manifest-summary" aria-labelledby="mission-flight-title"><h2 id="mission-flight-title" ref={manifestHeading} tabIndex={-1}>{t('이번 운송','This flight')}</h2>{!d.jobs.length && <div className="selection-count">0 <span>{t('개 계약 선택','contracts selected')}</span></div>}
       {d.jobs.length>0 && <details className="manifest-selection"><summary>{d.jobs.length} {t('개 계약 선택','contracts selected')}</summary>
-        <div className="selected-contracts">{d.jobs.map(j=><div className="manifest-row" key={j.id}><div><b>{j.title[n]}</b><span data-value="quantity">{info(j).scu||'—'} SCU{info(j).certainty==='upper-bound'?t(' 예상',' est.'):''}</span></div><button type="button" aria-label={j.title[n]+' '+t('선택 해제','Deselect')} disabled={!!form} onClick={()=>toggleJob(j)}>−</button></div>)}</div>
+        <div className="selected-contracts">{d.jobs.map(j=><div className="manifest-row" key={j.id}><div><b>{j.title[n]}</b><span data-value="quantity">{info(j).scu||'—'} {shipmentUnit(j.shipments,!!n,info(j).scu)}{info(j).certainty==='upper-bound'?t(' 예상',' est.'):''}</span></div><button type="button" aria-label={j.title[n]+' '+t('선택 해제','Deselect')} disabled={!!form} onClick={()=>toggleJob(j)}>−</button></div>)}</div>
       </details>}
-      <dl><dt>{t('총 운송량','Total freight')}</dt><dd data-value="quantity">{total} SCU{estimated?t(' 예상',' est.'):unknownQuantity?t(' 확인분',' known'):''}</dd>{!simple&&<><dt>{t('사용 가능한 적재 용량','Available cargo capacity')}</dt><dd data-value="quantity">{hold} SCU</dd></>}<dt>{t('입력된 보상 합계','Entered rewards')}</dt><dd data-value="price">{pay.toLocaleString()} aUEC</dd></dl>
+      <dl><dt>{t('총 운송량','Total freight')}</dt><dd data-value="quantity">{total} {shipmentUnit(routeJobs.flatMap(job=>job.shipments),!!n,total)}{estimated?t(' 예상',' est.'):partialVolume?t(' 확인분',' known'):''}</dd>{!simple&&<><dt>{t('사용 가능한 적재 용량','Available cargo capacity')}</dt><dd data-value="quantity">{hold} SCU</dd></>}<dt>{t('입력된 보상 합계','Entered rewards')}</dt><dd data-value="price">{pay.toLocaleString()} aUEC</dd></dl>
       {d.jobs.some(j=>j.rewardUnknown)&&<p>{t('보상 미확인 계약은 합계에서 제외됩니다.','Unknown rewards are excluded.')}</p>}
-      <p className="mission-summary-note">{simple?t('적재는 직접 관리합니다. 거점 방문 순서만 계산합니다.','Manage cargo yourself. Only the visit order is calculated.'):unknownQuantity?t('총 SCU를 입력하지 않고 계산하면 오퍼레이터의 경로 안내로 전환합니다.','Continue without total SCU to use operator route guidance.'):t('총 운송량은 동시에 싣는 양과 다릅니다. 각 구간의 공간과 상자 배치를 함께 확인합니다.','Total freight differs from peak load. Every leg is checked for capacity and box fit.')}</p>
+      <p className="mission-summary-note">{simple?t('적재는 직접 관리합니다. 거점 방문 순서만 계산합니다.','Manage cargo yourself. Only the visit order is calculated.'):parcelRoute?t('지급 시 소포 내용량으로 경로를 계산합니다. 소포의 격자 배치는 미확인입니다.','The route uses parcel contents at issue. The grid arrangement is unknown.'):unknownQuantity?t('총 SCU를 입력하지 않고 계산하면 오퍼레이터의 경로 안내로 전환합니다.','Continue without total SCU to use operator route guidance.'):t('총 운송량은 동시에 싣는 양과 다릅니다. 각 구간의 공간과 상자 배치를 함께 확인합니다.','Total freight differs from peak load. Every leg is checked for capacity and box fit.')}</p>
       {!simple&&!unknownQuantity&&routeJobs.length>0&&<button type="button" disabled={locked||!!form} onClick={()=>calculate(true)}>{t('픽업·배송 경로만 계산','Plan stops only')}</button>}
       {heldCount>0&&<p role="status">{t(`선택한 계약 중 ${heldCount}건은 수신 기록을 다시 확인해야 합니다. 경로에는 준비된 ${routeJobs.length}건만 포함됩니다.`,`Review ${heldCount} selected receipts. Only the ${routeJobs.length} ready contracts will be routed.`)}</p>}
       {showLog&&receipts.phase==='loaded'&&!receipts.cached&&acceptedFreight.length>0&&<>
@@ -400,9 +404,9 @@ export function TrialBrief({draft:d,locale,operations=false}:{draft:Draft;locale
     <h2>{operations?(en?'First stop':'첫 거점 작업'):(en?'Planned calls':'이번 운송의 방문 순서')}</h2>
     <ol>{(operations?stops.slice(0,1):stops).map((s,i)=><li key={i}><b>{placeName(s.place,n)}</b>
       {s.tasks.length?s.tasks.map(({load,job,shipment})=><span className="trial-task" key={job.id+':'+shipment.id+':'+load}>
-        {load?(en?'Load ':'픽업 '):(en?'Unload ':'배송 ')}{shipment.cargo[n]} {shipment.scu?shipment.scu+' SCU':(en?'· share unknown':'· 분배 미확인')} · {job.title[n]}
+        {load?(en?'Load ':'픽업 '):(en?'Unload ':'배송 ')}{shipment.cargo[n]} {shipment.scu?shipment.scu+' '+shipmentUnit([shipment],en,shipment.scu):(en?'· share unknown':'· 분배 미확인')} · {job.title[n]}
         {load?' → ':' ← '}{placeName(load?shipment.to:shipment.from,n)}</span>):<span>{en?'Depart':'출발'}</span>}
-      {[...new Set(s.tasks.filter(task=>!task.load&&task.job.reservations?.[s.place]).map(task=>task.job))].map(job=><span key={job.id}>{job.title[n]} · {en?'Delivery total':'배송 총량'} {job.reservations?.[s.place]} SCU</span>)}</li>)}</ol>
+      {[...new Set(s.tasks.filter(task=>!task.load&&task.job.reservations?.[s.place]).map(task=>task.job))].map(job=><span key={job.id}>{job.title[n]} · {en?'Delivery total':'배송 총량'} {job.reservations?.[s.place]} {shipmentUnit(job.shipments.filter(row=>row.to===s.place),en,job.reservations?.[s.place])}</span>)}</li>)}</ol>
     {!operations&&d.partner==='navigator'&&<><button className="cargo-review-toggle" aria-expanded={cargoOpen} onClick={()=>setCargoOpen(!cargoOpen)}>{en?'Review cargo in 3D':'적재 3D 검토'}</button>{cargoOpen&&<CargoPanel draft={d} locale={locale}/>}</>}
     <div><a href={'#/mission?lang='+locale}>{en?'Edit manifest':'계약 수정'}</a>{!operations&&<a className="manifest-primary" href={'#/operations?lang='+locale}>{en?'Open control console':'관제 콘솔로'} →</a>}</div>
   </section>;

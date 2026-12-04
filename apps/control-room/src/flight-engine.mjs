@@ -12,12 +12,13 @@ import {locationDataFor,canonicalLocationId} from './personal-locations.mjs';
 import quantum from '../../../data/quantum-drives.json' with {type:'json'};
 import performance from '../../../data/ship-performance.json' with {type:'json'};
 import {quantityPlan} from './mission-quantities.mjs';
+import {parcelContentScu} from './parcel-contents.ts';
 
 export const canonicalPlace=canonicalLocationId;
 export function missionFor(job){
   // Receipt evidence, cryopod shape, exact boxes and destination reservations survive intact.
   const mission=job.mission?structuredClone(job.mission):{id:job.id,title:job.title[1],reward:job.pay,_rewardKnown:!job.rewardUnknown,
-   cargo:job.shipments.map(row=>({commodity:row.cargo[1],scu:row.scu||null,pickupId:canonicalPlace(row.from),dropoffId:canonicalPlace(row.to),boxes:row.boxes||[],_cargoShape:row.cargoShape,maxBoxSize:row.maxBoxSize})),
+   cargo:job.shipments.map(row=>({commodity:row.cargo[1],scu:row.scu||null,pickupId:canonicalPlace(row.from),dropoffId:canonicalPlace(row.to),boxes:row.boxes||[],_cargoShape:row.cargoShape,maxBoxSize:row.maxBoxSize,...(row.parcelContents?{_parcelContents:row.parcelContents}:{})})),
    _deliveryTotals:Object.entries(job.reservations||{}).map(([id,scu])=>({dropoffId:canonicalPlace(id),scu}))};
   mission.id=job.id;
   mission.title??=job.title[1];mission.reward??=job.pay;
@@ -44,7 +45,10 @@ export function missionsFor(draft, simple = false, data=locationDataFor(draft.lo
   }
   const quantity=simple?null:quantityPlan(source,draft.allowUpperBounds!==false);
   const mission=quantity?.mission??source;
-  if(simple)for(const row of mission.cargo){if(!actualQuantity(row))row.scu=null;}
+  if(simple)for(const row of mission.cargo){
+   if(row._parcelContents)row.scu=parcelContentScu(row._parcelContents);
+   else if(!actualQuantity(row))row.scu=null;
+  }
   if(!mission.cargo.length || mission.cargo.some(row=>!byId.has(row.pickupId)||!byId.has(row.dropoffId)))throw Error('계약의 픽업지와 배송지를 확인하세요.');
   if(quantity && !quantity.ready)throw Error('실제 수량·배송 총량 또는 확인된 최대 수량이 필요합니다.');
   return mission;

@@ -5,7 +5,7 @@ import {LogEvidence} from '../integration/log/state.mjs';
 import {identityResolver} from '../integration/log/participation.mjs';
 import {index,projectReceipts} from '../integration/log/project-receipts.mjs';
 import {receiptCategory} from '../integration/log/read-assist.mjs';
-import {emptyDraft,navigablePlace,placeName,routeReady} from '../apps/control-room/src/mission-trial.ts';
+import {emptyDraft,navigablePlace,placeName,routeReady,shipmentScu} from '../apps/control-room/src/mission-trial.ts';
 import {calculateFlight} from '../apps/control-room/src/flight-engine.mjs';
 import {deliveryNotice,namedCargoGoal} from '../objective-text.mjs';
 
@@ -34,7 +34,10 @@ function evidenceRows(contract){
   }
   return [...found.values()];
 }
-const fields=r=>[place(r.from),place(r.to),r.cargo[1]||null,r.scu>0?r.scu:null];
+export function auditShipmentFields(row){
+  const volume=shipmentScu(row);
+  return [place(row.from),place(row.to),row.cargo[1]||null,row.cargoShape==='cryopod'||!(volume>0)?null:volume];
+}
 async function checkpoint(snapshot,id){
   const c=[...snapshot.contracts,...snapshot.pendingContracts].find(c=>c.missionId===id);
   const card=c&&(await projectReceipts({...snapshot,contracts:[c],pendingContracts:[],candidates:[]})).cards[0];
@@ -50,9 +53,9 @@ async function checkpoint(snapshot,id){
     variants[key]=(await projectReceipts(small)).cards[0]?.shipments||[];
   }
   const rows=card.shipments.map((s,i)=>{
-    const values=fields(s),sources=values.map((value,j)=>{
+    const values=auditShipmentFields(s),sources=values.map((value,j)=>{
       if(value==null)return 'unknown';
-      const same=key=>variants[key].length===card.shipments.length&&variants[key][i]?.cargo[1]===s.cargo[1]&&fields(variants[key][i])[j]===value;
+      const same=key=>variants[key].length===card.shipments.length&&variants[key][i]?.cargo[1]===s.cargo[1]&&auditShipmentFields(variants[key][i])[j]===value;
       if(same('static'))return 'static';
       if(same('title'))return 'title';
       if(same('marker')&&same('hud'))return 'markerOrHud';
@@ -60,7 +63,7 @@ async function checkpoint(snapshot,id){
       if(same('hud'))return 'hud';
       return 'combined';
     });
-    return {values,sources};
+    return {values,sources,...(s.parcelContents?{parcelContents:s.parcelContents}:{}),...(s.cargoShape==='cryopod'?{podCount:s.scu||null}:{})};
   });
   const status=card.state==='conflict'||card.state==='ended'?card.state:receiptCategory(card)!=='freight'?'unclassified':routeReady(card)?'planned':'needsStops';
   let visits=[];
@@ -135,8 +138,8 @@ function publicDefinitions(data){
     'generator','template_or_broker_record','classification_evidence','cargo_orders','rule_scopes','standing_min','standing_max','prefilled_crate_orders'];
   return [tsv(columns),...data.definitions.map(d=>{
     const gates=data.rules[d.gates];
-    const orders=d.orders.map(o=>({objective:o.objective,pickup:o.pickup,delivery:o.delivery,cargo:o.cargo,itemVariable:o.itemVariable,min:o.minimum,max:o.maximum,unit:o.unit,
-      source:o.source,fixedScu:o.fixedScu,fixedSource:o.fixedSource}));
+    const orders=d.orders.map((o,i)=>({objective:o.objective,pickup:o.pickup,delivery:o.delivery,cargo:o.cargo,itemVariable:o.itemVariable,min:o.minimum,max:o.maximum,unit:o.unit,
+      source:o.source,fixedScu:o.fixedScu,fixedSource:o.fixedSource,...(d.parcelOrders?.[i]?{parcelContentsAtIssue:d.parcelOrders[i].contents}:{})}));
     return tsv([d.id,d.brokerId,d.name,d.title,d.company,d.type,d.section,d.flags.join(',')||'clear',d.generator,d.template,d.classification,
       JSON.stringify(orders),gates.scope,gates.minStanding,gates.maxStanding,JSON.stringify(d.fixedPrefilledOrders||[])]);
   })].join('\n')+'\n';

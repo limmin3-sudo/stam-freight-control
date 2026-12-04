@@ -3,6 +3,8 @@ import locationData from '../../../data/log-location-index.json' with {type:'jso
 import {currentLocationData,currentLocationPoint,personalLocationPoint} from './personal-locations.mjs';
 import fleet from '../../../data/ships.json' with {type:'json'};
 import korean from '../../../data/stam-korean.json' with {type:'json'};
+import type {ParcelContents} from './flight-types';
+import {parcelContentScu} from './parcel-contents.ts';
 export type Name = [string,string];
 const translations:Record<string,string>=korean.places;
 export type Place = string;
@@ -19,7 +21,14 @@ export const places:Record<string,Name>=Object.fromEntries(currentLocationData()
 for(const [id,p]of referencePlaces)places[id]=[translations[p.name]||p.name,p.name];
 for(const id of ['hurston','crusader','arccorp','microtech'])places[id]=[placeName(id,0),placeName(id,1)];
 export const navigablePlaces=currentLocationData().locations.filter(p=>p.type!=='Star').map(p=>p.id);
-export type Shipment = { id:string; cargo:Name; from:Place; to:Place; pickupFacility?:Name; deliveryFacility?:Name; scu:number; cargoShape?:string; maxBoxSize?:number; boxes?:{size:number;count:number}[] };
+export type Shipment = { id:string; cargo:Name; from:Place; to:Place; pickupFacility?:Name; deliveryFacility?:Name; scu:number; parcelContents?:ParcelContents; cargoShape?:string; maxBoxSize?:number; boxes?:{size:number;count:number}[] };
+export const shipmentScu=(row:Shipment)=>parcelContentScu(row.parcelContents)??row.scu;
+export function shipmentUnit(rows:Shipment[], en:boolean, amount?:number) {
+ const pod=(s:Shipment)=>s.cargoShape==='cryopod'||s.cargo[1]?.toLowerCase()==='cryopod';
+ if(!rows.some(pod))return 'SCU';
+ if(rows.every(pod))return en?(amount===1?'pod':'pods'):'포드';
+ return en?'planned SCU':'계획 적재 SCU';
+}
 export type Job = { id:string; title:Name; shipments:Shipment[]; pay:number; rewardUnknown?:boolean; singleDeliveryScu?:number; directEvidence?:{cargo:string;from:string;to:string}; signature?:string; reviewedReceipt?:boolean; screenReviewed?:boolean; observedStops?:{pickup:string[];dropoff:string[]}; reservations?:Record<string,number>;
   referenceInfo?:{freightDefinitionId?:string;values:Record<string,unknown>;provenance:Record<string,string[]>;sources:Record<string,{name:string;version:string;url?:string}>};
   mission?:Partial<import('./flight-types').Mission>&Pick<import('./flight-types').Mission,'cargo'>;
@@ -48,7 +57,7 @@ export function receiptRouteLabel(job:Job,en:boolean){
   if(!rows.length||rows.some(r=>!navigablePlace(r.to)))missing.push(en?'delivery':'배송지');
  }
  if(!rows.length||rows.some(r=>!r.cargo.some(Boolean)))missing.push(en?'goods':'품목');
- if(!rows.length||rows.some(r=>!r.scu&&!job.reservations?.[r.to]))missing.push(en?'quantity':'수량');
+ if(!rows.length||rows.some(r=>!shipmentScu(r)&&!job.reservations?.[r.to]))missing.push(en?'quantity':'수량');
  const ready=route?(en?'Route ready':'경로 준비됨'):'';
  const gaps=missing.length?(en?'Check '+missing.join(', '):missing.join('·')+' 확인 필요'):'';
  return [ready,gaps].filter(Boolean).join(' · ');
@@ -66,7 +75,7 @@ function singleJob({id,pay,...row}:Single):Job {
 }
 export function jobVolume(job:Job) {
   const reserved=job.reservations||{};
-  return Object.values(reserved).reduce((sum,n)=>sum+n,0)+job.shipments.reduce((sum,row)=>sum+(Object.hasOwn(reserved,row.to)?0:row.scu),0);
+  return Object.values(reserved).reduce((sum,n)=>sum+n,0)+job.shipments.reduce((sum,row)=>sum+(Object.hasOwn(reserved,row.to)?0:shipmentScu(row)),0);
 }
 export const samples: Job[] = [
   singleJob({id:'ore', cargo:['광석','Ore'], from:'hurston', to:'arccorp', scu:16, pay:32500}),
@@ -95,7 +104,7 @@ export function readDraft():Draft {
       if(jobs.every(job=>typeof job.id==='string' && Array.isArray(job.title) && Number.isFinite(job.pay) &&
         Array.isArray(job.shipments) && job.shipments.length>0 && job.shipments.every(row=>
           row && hasPlace(row.from) && hasPlace(row.to) && Array.isArray(row.cargo) &&
-          row.cargo.length===2 && Number.isSafeInteger(row.scu) && (row.scu>0||row.scu===0&&Number.isSafeInteger(job.reservations?.[row.to]))))) return {...value,jobs};
+          row.cargo.length===2 && Number.isSafeInteger(row.scu) && (row.scu>0||row.scu===0&&(Number.isSafeInteger(job.reservations?.[row.to])||parcelContentScu(row.parcelContents)!==null))))) return {...value,jobs};
     }
   } catch { /* Storage may be unavailable. */ }
   return emptyDraft();

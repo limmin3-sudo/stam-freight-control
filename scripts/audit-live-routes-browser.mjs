@@ -6,7 +6,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseLogLine} from '../integration/log/parser.mjs';
 import {identityResolver} from '../integration/log/participation.mjs';
-import {placeName,navigablePlace} from '../apps/control-room/src/mission-trial.ts';
+import {placeName} from '../apps/control-room/src/mission-trial.ts';
+import {auditShipmentFields} from './audit-live-receipts.mjs';
 import {chooseInitialPartner} from './browser-partner-choice.mjs';
 import {mime} from './web-files.mjs';
 
@@ -88,8 +89,7 @@ try{
           return {card:cards.find(c=>c.id===id),position:cards.findIndex(c=>c.id===id)};
         },t.id);
         assert(card);
-        const place=id=>navigablePlace(id)?placeName(id,1):null;
-        assert.deepEqual(card.shipments.map(r=>[place(r.from),place(r.to),r.cargo[1]||null,r.scu>0?r.scu:null]),t.expect.rows.map(r=>r.values));
+        assert.deepEqual(card.shipments.map(auditShipmentFields),t.expect.rows.map(r=>r.values));
         const box=page.locator('.receipt-card').nth(position).getByRole('checkbox');
         await box.waitFor();
         const launch=page.locator('.dispatch-launch');

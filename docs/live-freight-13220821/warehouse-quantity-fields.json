@@ -1,0 +1,64 @@
+{
+  "build": "13220821",
+  "logFiles": 17,
+  "partialReceipts": 104,
+  "distinctDefinitions": 31,
+  "cargoRows": 202,
+  "unknownRows": 196,
+  "evidenceShapes": {
+    "no-required-quantity-observed": 70,
+    "quantity-without-row-allocation": 30,
+    "some-rows-identified": 4
+  },
+  "acceptanceToLastActiveWindows": {
+    "missionWarehouseQueries": 83,
+    "freightRequests": 83,
+    "stackSplits": 6,
+    "namedBoxAttachments": 0
+  },
+  "wholeLogInventory": {
+    "warehouseEventsWithMissionOrObjective": 0,
+    "warehouseFieldsWithScu": 0,
+    "inventoryServiceLinesWithMissionOrObjective": 0,
+    "inventoryServiceLinesWithScu": 0,
+    "splitsWithItemName": 0,
+    "nonzeroItemBank": 0,
+    "missionWarehouseQuery": 808,
+    "transfer": 104,
+    "missingEntityError": 14,
+    "personalInventoryAction": 48,
+    "splitStackOccupancy": 4,
+    "splitConfirmed": 3,
+    "splitError": 1,
+    "kioskClosed": 1,
+    "cargoClassAttachment": 2,
+    "cargoClassOther": 2,
+    "inventoryServiceLines": 16607,
+    "warehouseDocumentQueryErrors": 5,
+    "distinctMissionWarehouseOwners": 103,
+    "ownerKeyLineTags": {
+      "Query Inventory": 808
+    },
+    "distinctSplitOrMissingEntityIds": 8,
+    "entityIdLineTags": {
+      "CEntityComponentFreightElevatorUIProvider::FillUnstowRequest": 14,
+      "CEntityComponentFreightElevatorUIProvider::RmTokenSplitItemStackResult": 3
+    },
+    "successfulRequestEntityCounts": {
+      "0": 99,
+      "1": 2,
+      "3": 3
+    },
+    "personalInventoryActionTypes": {
+      "Interaction": 34,
+      "Split": 3,
+      "Move": 4,
+      "Store": 7
+    },
+    "boxClasses": [
+      "Carryable_TBO_FL_24SCU_Commodity_Metal_Iron",
+      "Carryable_TBO_FL_8SCU_Commodity_Nonmetal_Carbon"
+    ]
+  },
+  "additionalExactRowsFromWarehouse": 0
+}

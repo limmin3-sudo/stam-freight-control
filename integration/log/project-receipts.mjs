@@ -1,11 +1,13 @@
 import {createWikiLookup,lookupKey} from '../../wiki-receipt-lookup.mjs';
 import { locationIndex } from './locations.mjs';
-import { inboxCards, withDeliveryTotal } from '../inbox-core.mjs';
+import { inboxCards, withObservedDeliveryTotals } from '../inbox-core.mjs';
 import { actualQuantity, deliveryGroups } from '../../delivery-totals.mjs';
 import { prepareMissionDb } from '../../mission-match.mjs';
 import locations from '../../data/log-location-index.json' with {type:'json'};
 import catalog from '../../data/log-mission-index.json' with {type:'json'};
 import liveCrates from '../../data/live-crate-orders.json' with {type:'json'};
+import liveParcels from '../../data/live-parcel-orders.json' with {type:'json'};
+import liveResources from '../../data/live-resource-orders.json' with {type:'json'};
 import hauling from '../../data/hauling-missions.json' with {type:'json'};
 import korean from '../../data/stam-korean.json' with {type:'json'};
 import aiNames from '../../data/ai-korean.json' with {type:'json'};
@@ -19,25 +21,21 @@ const cities={Lorville:'hurston',Orison:'crusader',Area18:'arccorp','New Babbage
 const chartIds=new Map(points.map(p=>[p.id,p.system==='stanton' && Object.hasOwn(cities,p.name)?cities[p.name]:p.id]));
 
 function receipt(raw) {
-  // A logged goal can cover several pickups. Only accept an unambiguous
-  // destination total; preserve unknown per-pickup shares as unknown.
-  let draft={cargo:raw.rows,_deliveryTotals:raw.deliveryTotals||[]};
-  for(const group of deliveryGroups(draft)) {
-    const hints=(raw.quantityHints||[]).filter(h=>h.dropoffId===group.dropoffId);
-    if(hints.length!==1 || !group.dropoffId || !group.rows.every(r=>r.commodity===hints[0].commodity)) continue;
-    try { draft=withDeliveryTotal(draft,group.dropoffId,hints[0].scu); } catch { /* Keep unresolved evidence visible. */ }
-  }
+  const draft=withObservedDeliveryTotals(raw);
   const reservations={};
   for(const group of deliveryGroups(draft)) {
     if(group.reservation) reservations[chartIds.get(group.dropoffId)]=group.total;
   }
   const shipments=draft.cargo.map((row,i)=>({
-    id:raw.id+'-'+i, cargo:[(raw.definition?.source==='datacore'&&liveCrates.koreanNames[row.commodity])||
-      korean.goods[row.commodity]||aiNames.goods?.[row.commodity]||row.commodity,row.commodity],
+    id:raw.id+'-'+i, cargo:[(row._parcelContents&&liveParcels.koreanNames[row.commodity])||
+      (raw.definition?.source==='datacore'&&liveCrates.koreanNames[row.commodity])||
+      korean.goods[row.commodity]||aiNames.goods?.[row.commodity]||
+      (row._catalog?.source==='datacore'&&liveResources.koreanNames[row.commodity])||row.commodity,row.commodity],
     from:chartIds.get(row.pickupId)||'',to:chartIds.get(row.dropoffId)||'',
     ...(!row.pickupId&&row._pickupText?{pickupFacility:[row._pickupText,row._pickupText]}:{}),
     ...(!row.dropoffId&&row._dropoffText?{deliveryFacility:[row._dropoffText,row._dropoffText]}:{}),
     scu:actualQuantity(row)?row.scu:0,
+    ...(row._parcelContents?{parcelContents:row._parcelContents}:{}),
     cargoShape:row._cargoShape||row._special,maxBoxSize:row.maxBoxSize,boxes:row.boxes,
   }));
   const incomplete=!shipments.length||shipments.some(row=>!row.from||!row.to||!row.cargo[1]||!row.scu&&!reservations[row.to]);

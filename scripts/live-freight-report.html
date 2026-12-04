@@ -11,7 +11,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:.4rem .5rem;border-botto
 small{display:block;color:CanvasText;opacity:.75}p{margin:.35rem 0 .7rem}.unknown{font-weight:bold;color:light-dark(#9c3c00,#ffa263)}
 a{color:light-dark(#10615e,#98e5de)}.meta{color:CanvasText;opacity:.8}
 </style></head><body><header><h1>LIVE 운송 계약 검증</h1><p id="headline"></p></header>
-<nav aria-label="보기"><button data-view="receipts" aria-pressed="true">수락 기록</button><button data-view="definitions" aria-pressed="false">전체 계약 정의</button><button data-view="scope" aria-pressed="false">범위와 판독 기준</button></nav>
+<nav aria-label="보기"><button data-view="definitions" aria-pressed="true">전체 계약 정의</button><button data-view="receipts" aria-pressed="false">수락 기록</button><button data-view="scope" aria-pressed="false">범위와 판독 기준</button></nav>
 <div id="filters" class="filter"><label>검색 <input id="query" type="search" placeholder="계약명, 거점, 품목, 정의 ID, R번호"></label><label>표시 <select id="status"></select></label></div>
 <p id="count" aria-live="polite"></p><main id="results"></main>
 <script type="application/json" id="audit"><!--AUDIT_DATA--></script>
@@ -63,9 +63,15 @@ function defView(d){
  para(n,'의뢰인 또는 의뢰인 표기　'+(d.company||'미확인')+'　·　분류 근거　'+d.classification+'　·　플래그　'+(d.flags.join(', ')||'없음'));
  if(d.description)para(n,d.description);
  if(samples.length){for(const r of samples){const b=el('button',r.sample);b.onclick=()=>navigate('receipts',r.sample);n.append(b);}}
- else para(n,'이 빌드의 보존 로그에서 수락 사례를 찾지 못했습니다. 이번 계약의 확정 거점과 실제 SCU는 검증할 수 없습니다.');
+ else para(n,'이 빌드의 보존 로그에 수락 사례가 없습니다. 아래 표에서 정의의 고정 주문과 거점 선택 규칙을 확인할 수 있습니다.');
  table(n,['목표 ID','수거 변수','배송 변수','품목 또는 변수','최소','최대(원본)','단위','검증된 고정 SCU','출처'],d.orders.map(o=>[o.objective,o.pickup,o.delivery,o.cargo||(o.itemVariable?'변수 '+o.itemVariable:null),o.minimum,o.maximum,o.unit,o.fixedScu,o.fixedSource||o.source]));
  if(d.fixedPrefilledOrders){n.append(el('h3','게임 파일에서 검증한 고정 적재 상자'));table(n,['품목','고정 SCU','수거 변수','배송 변수'],d.fixedPrefilledOrders);}
+ if(d.parcelOrders){
+  n.append(el('h3','지급 시 소포 내용물'));
+  table(n,['임무 물건','내용 자원 또는 후보','개수','개당 SCU','내용물 합계 SCU','수거 변수','배송 변수'],
+   d.parcelOrders.map(o=>[o.name||'품목 미확인',o.contents.resource||(o.contents.candidates||[]).join(' / '),
+    o.contents.itemCount,o.contents.scuPerItem,o.contents.scu,o.pickup,o.delivery]));
+ }
  if(Number.isInteger(d.properties))json(n,'브로커 속성·선택 입력',rules[d.properties]);
  json(n,'거점·품목 선택 규칙과 태그',d.orders.map(o=>({objective:o.objective,pickup:o.pickup,delivery:o.delivery,item:o.cargo,pickupRule:rules[o.pickupMatch],deliveryRule:rules[o.deliveryMatch],itemRule:rules[o.itemMatch],rawOrder:rules[o.orderReference],maxContainer:o.maxBox})));
  if(rules[d.pools].length)json(n,'내장된 해당 빌드의 후보 거점',rules[d.pools]);
@@ -83,18 +89,18 @@ function scopeView(){
  json(root,'계약에서 참조하지 않은 운송 주문 템플릿 '+scope.unreferencedHaulingTemplates.length+'개',scope.unreferencedHaulingTemplates);
  if(scope.ambiguousBuildFiles.length)json(root,'빌드 표식을 확인하지 못한 파일',scope.ambiguousBuildFiles);
 }
-const searchText=new Map(definitions.map(d=>[d.id,term([d.id,d.brokerId,d.title,d.name,d.company,d.type,d.group,d.template,...d.orders.map(o=>o.cargo),...(d.fixedPrefilledOrders||[]).map(o=>o[0])].join(' '))]));
+const searchText=new Map(definitions.map(d=>[d.id,term([d.id,d.brokerId,d.title,d.name,d.company,d.type,d.group,d.template,...d.orders.map(o=>o.cargo),...(d.fixedPrefilledOrders||[]).map(o=>o[0]),...(d.parcelOrders||[]).flatMap(o=>[o.name,o.contents.resource,...(o.contents.candidates||[])])].join(' '))]));
 const receiptText=new Map(receipts.map(r=>[r.sample,term([r.sample,r.title,r.definition,searchText.get(r.definition),...r.lastActive.rows.flatMap(x=>x.values),...r.lastActive.visits].join(' '))]));
-let view='receipts';
+let view='definitions';
 function refreshControls(){
  for(const btn of document.querySelectorAll('nav button'))btn.setAttribute('aria-pressed',String(btn.dataset.view===view));
  document.querySelector('#filters').hidden=view==='scope';filter.replaceChildren();
- const choices=view==='receipts'?[['all','전체'],['complete','모든 운송 행 확인'],['planned','경로 계산'],['needsStops','거점 확인 필요']]:[['all','전체'],['enabled','출시 제한 플래그 없음'],['flagged','제외 플래그'],['observed','수락 기록 있음'],['unobserved','수락 기록 없음']];
+ const choices=view==='receipts'?[['all','전체'],['complete','모든 운송 행 확인'],['planned','경로 계산'],['needsStops','거점 확인 필요']]:[['all','전체'],['enabled','출시 제한 플래그 없음'],['flagged','제외 플래그'],['observed','수락 기록 있음'],['unobserved','수락 기록 없음'],['parcels','지급 시 내용량을 확인한 소포'],['crates','고정 1 SCU 상자']];
  for(const [k,v] of choices){const opt=el('option',v);opt.value=k;filter.append(opt);}
 }
 function render(){root.replaceChildren();const frag=document.createDocumentFragment(),query=term(q.value.trim()),f=filter.value;
  if(view==='scope'){count.textContent='';scopeView();return;}
- const matches=view==='receipts'?receipts.filter(r=>receiptText.get(r.sample).includes(query)&&(f==='all'||(f==='complete'?exact(r.lastActive):r.lastActive.status===f))):definitions.filter(d=>searchText.get(d.id).includes(query)&&(f==='all'||f==='enabled'&&!d.flags.length||f==='flagged'&&d.flags.length||f==='observed'&&byDef.has(d.id)||f==='unobserved'&&!byDef.has(d.id)));
+ const matches=view==='receipts'?receipts.filter(r=>receiptText.get(r.sample).includes(query)&&(f==='all'||(f==='complete'?exact(r.lastActive):r.lastActive.status===f))):definitions.filter(d=>searchText.get(d.id).includes(query)&&(f==='all'||f==='enabled'&&!d.flags.length||f==='flagged'&&d.flags.length||f==='observed'&&byDef.has(d.id)||f==='unobserved'&&!byDef.has(d.id)||f==='parcels'&&d.parcelOrders?.length||f==='crates'&&d.fixedPrefilledOrders?.length));
  count.textContent=matches.length.toLocaleString('ko-KR')+(view==='receipts'?'건 (마지막 활성 기록 기준)':'종');
  for(const row of matches)frag.append(view==='receipts'?receiptView(row):defView(row));root.append(frag);
  if(matches.length===1)root.firstChild.open=true;

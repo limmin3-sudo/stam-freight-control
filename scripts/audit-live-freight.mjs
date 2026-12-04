@@ -6,6 +6,7 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {exactFreightReference} from '../receipt-reference.mjs';
 import crateData from '../data/live-crate-orders.json' with {type:'json'};
+import parcelData from '../data/live-parcel-orders.json' with {type:'json'};
 import {auditReceipts, writeReport} from './audit-live-receipts.mjs';
 
 const [input,live,out,...options]=process.argv.slice(2);
@@ -227,6 +228,9 @@ for(const record of generators){
       if(crateData.build===build&&Object.hasOwn(crateData.definitions,c.id)){
         const profile=crateData.profiles[crateData.definitions[c.id]];
         entry.fixedPrefilledOrders=profile.rows;
+      }
+      if(parcelData.build===build&&Object.hasOwn(parcelData.definitions,c.id)){
+        entry.parcelOrders=parcelData.profiles[parcelData.definitions[c.id]].rows;
       }
       templateIndex.set(t._RecordName_,(templateIndex.get(t._RecordName_)||0)+1);
     }
