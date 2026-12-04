@@ -96,9 +96,12 @@ function choices(selector){
 }
 const packed={build:String(build),definitions:{},profiles:[],koreanNames:{}},byProfile=new Map(),counts={};
 const lines=['definition_id\tcontract\tstatus\torders_and_selectors\tmission_item_skus\tquantity_proof'];
+const otherFreight=['definition_id\tcontract\tdisplay_title\tdisplay_type\tgenerator\trelease_flags\tboard_candidate\trequired_scenarios\tprerequisite_fields\thide_in_mobiglas\tobjective\titem\titem_count\tinitial_resource\tscu_per_item\tinitial_total_scu\toccupancy_unit\toccupancy_value'];
 const usedItems=new Map();
 for(const d of definitions){
- if(!board.has(d.id)||Object.hasOwn(previous.definitions,d.id)||!d.orders.length||
+ const listed=board.has(d.id);
+ if(!listed&&(!d.generator||!['contracts','introContracts'].includes(d.section)||d.flags.length))continue;
+ if(Object.hasOwn(previous.definitions,d.id)||!d.orders.length||
     !d.orders.every(o=>o.unit==='items'&&['HaulingOrder_MissionItem','HaulingOrderContent_MissionItem'].includes(o.kind)))continue;
  const owner=generators.get(d.id);
  if(!owner)throw Error('Missing contract generator for '+d.id);
@@ -134,12 +137,25 @@ for(const d of definitions){
    ...(d.orders.length>1&&!siteTags?{choices:ids}:{}),state});
  }
  const unique=new Set(states),state=unique.size===1?states[0]:'partial';
- counts[state]=(counts[state]||0)+1;
- for(const [id,f] of seen)usedItems.set(id,f);
- const formatted=[d.id,d.name,state,JSON.stringify(orders),[...seen.keys()].sort().join(' '),'MissionItem.entityClass -> ResourceContainer.capacity.standardCargoUnits / defaultCompositionFillFactor / defaultComposition[].entry+weight; see mission-item-skus.tsv'];
- lines.push(formatted.join('\t'));
+ if(listed){
+  counts[state]=(counts[state]||0)+1;
+  for(const [id,f] of seen)usedItems.set(id,f);
+  const formatted=[d.id,d.name,state,JSON.stringify(orders),[...seen.keys()].sort().join(' '),'MissionItem.entityClass -> ResourceContainer.capacity.standardCargoUnits / defaultCompositionFillFactor / defaultComposition[].entry+weight; see mission-item-skus.tsv'];
+  lines.push(formatted.join('\t'));
+ }
  if(projected.length!==d.orders.length||!projected.every(p=>p.contents.scuPerItem<1)||changed||
     d.orders.some(o=>o.objective!==d.orders[0].objective))continue;
+ if(!listed){
+  // Classifications outside the board audit can still issue a freight item.
+  // Require exact item selections, the same complete physical proof and
+  // a matching accepted definition/build. Nothing here establishes an offer.
+  if(state!=='fixed_item_volume'||orders.some(o=>o.selector!=='explicit'))continue;
+  const gate=rules[d.gates]||{},scenarios=[...gate.recordScenarios||[],...gate.groupScenarios||[],...gate.contractScenarios||[]];
+  for(const row of projected)otherFreight.push([d.id,d.name,d.title,d.type,d.generator,'clear',false,scenarios.join(' '),
+   (gate.prerequisites||[]).map(p=>p._Type_).join(' '),gate.availability?.hideInMobiGlas,d.orders[0].objective,
+   row.name,row.contents.itemCount,row.contents.resource,row.contents.scuPerItem,row.contents.scu,
+   row.contents.occupancy?.unit,row.contents.occupancy?.value].join('\t'));
+ }
  for(const [name,koreanName] of labels)packed.koreanNames[name]=koreanName;
  const profile={objective:d.orders[0].objective,rows:projected},key=JSON.stringify(profile);
  if(!byProfile.has(key)){byProfile.set(key,packed.profiles.length);packed.profiles.push(profile);}
@@ -151,4 +167,5 @@ const skus=['mission_item\tentity_class\titem_label\tresource_type\tinitial_cont
 for(const [id,f] of [...usedItems].sort(([a],[b])=>a.localeCompare(b)))skus.push([id,f?.entity,f?.name,f?.resourceRef,
  f?.scuPerItem,f?.immutable,f?.occupancy?.unit,f?.occupancy?.value,f?.reason||'missing_record'].join('\t'));
 fs.writeFileSync(path.join(path.dirname(reportFile),'mission-item-skus.tsv'),skus.join('\n')+'\n');
-console.log({scope:lines.length-1,counts,fractionalDefinitions:Object.keys(packed.definitions).length});
+fs.writeFileSync(path.join(path.dirname(reportFile),'outside-board-parcel-orders.tsv'),otherFreight.join('\n')+'\n');
+console.log({scope:lines.length-1,counts,outsideBoardRows:otherFreight.length-1,fractionalDefinitions:Object.keys(packed.definitions).length});

@@ -4,6 +4,8 @@ import {missionSCU,quantitiesReady} from '../delivery-totals.mjs';
 import {cardReady,cardCertainty,InboxSelection,withDeliveryTotal,withObservedDeliveryTotals} from '../integration/inbox-core.mjs';
 import {LogEvidence} from '../integration/log/state.mjs';
 import {projectReceipts} from '../integration/log/project-receipts.mjs';
+import parcels from '../data/live-parcel-orders.json' with {type:'json'};
+import {readFileSync} from 'node:fs';
 const locations=['p1','p2','q','d','e'].map((id,i)=>({id,name:id,system:'stanton',type:'Manmade',position:[i*10000,0,0]})),data={locations,jumps:[]},ship={id:'reservation-test',name:'32 SCU test hold',grids:[{w:8,h:2,l:2,x:0,y:0,z:0,maxBoxSize:32}]};
 const pool=(id='pool',total=22)=>({id,title:'Delivery total',cargo:['p1','p2'].map(pickupId=>({commodity:'Aluminum',scu:16,_scuEstimated:true,_quantityBounds:{unit:'SCU',min:1,max:16},maxBoxSize:4,_maxBoxSource:'wiki',pickupId,dropoffId:'d',boxes:[]})),_deliveryTotals:[{dropoffId:'d',scu:total}]});
 const exact={id:'exact',cargo:[{commodity:'Hydrogen',scu:8,pickupId:'q',dropoffId:'e',boxes:[{size:8,count:1}]}]};
@@ -81,6 +83,26 @@ test('Covalex four-resource parcel includes Iodine and the FTL hand parcel prese
   occupancy:{unit:'microSCU',value:121441},immutable:true});
  assert.equal(iron.shipments[0].scu,0);assert.deepEqual(iron.shipments[0].boxes,[]);
  assert.equal((await receipt('0d41bca1-0bd1-4aad-bf63-9436567a221a','99999999')).shipments.some(r=>r.parcelContents),false);
+});
+test('four scenario-gated priority parcel definitions are separate from the 37 board definitions and require the matching build',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>{throw Error('Offline projection');});
+ const board=new Set(readFileSync(new URL('../docs/live-freight-13220821/availability-candidates.tsv',import.meta.url),'utf8')
+  .trim().split(/\r?\n/).slice(1).map(line=>line.split('\t')[0]));
+ const all=Object.keys(parcels.definitions),external=all.filter(id=>!board.has(id)).sort();
+ assert.equal(all.length,41);assert.equal(all.filter(id=>board.has(id)).length,37);
+ assert.deepEqual(external,['13cb853a-e19f-4f69-bb20-75481e23f257','1e3f6bbe-a68c-481a-b906-78c8c45dadd4',
+  'e58a968a-5288-485e-aa7a-8c74d0aea8c6','f4a3c08e-3840-4a25-a01e-e914823780ff']);
+ const contracts=external.map((definitionId,i)=>({missionId:'bb000000-0000-4000-8000-'+String(i).padStart(12,'0'),
+  definitionId,gameBuild:{status:'known',value:'13220821'},title:'Priority package',acceptanceObservations:[{actor:'self'}]}));
+ const current=await projectReceipts({contracts});
+ assert.equal(current.cards.length,4);
+ for(const card of current.cards){
+  assert.equal(card.shipments.length,1);
+  assert.deepEqual(card.shipments[0].parcelContents,{itemCount:1,scuPerItem:.125,scu:.125,resource:'Medical Supplies',
+   occupancy:{unit:'microSCU',value:117987},immutable:true});
+ }
+ const otherBuild=await projectReceipts({contracts:contracts.map(c=>({...c,gameBuild:{status:'known',value:'99999999'}}))});
+ assert.ok(otherBuild.cards.every(c=>c.shipments.every(s=>!s.parcelContents)));
 });
 test('a named goal updates a five-parcel order once, retaining ambiguous choices on contradictory or foreign objectives',async t=>{
  t.mock.method(globalThis,'fetch',async()=>{throw Error('Offline projection');});
