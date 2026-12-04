@@ -29,13 +29,16 @@ function evidenceRows(contract){
     const goal=namedCargoGoal(e.notification),delivery=deliveryNotice(e.notification);
     add(e,e.type,{item:goal?.commodity||delivery?.commodity,place:goal?.place||delivery?.dropoffText,amount:e.total,unit:e.unit});
   }
+  for(const e of contract.gatewayObjectives||[]){
+    if(e.confirmation)add({objectiveId:e.objectiveId,source:e.confirmation.source},e.basis,e.name);
+  }
   return [...found.values()];
 }
 const fields=r=>[place(r.from),place(r.to),r.cargo[1]||null,r.scu>0?r.scu:null];
 async function checkpoint(snapshot,id){
   const c=[...snapshot.contracts,...snapshot.pendingContracts].find(c=>c.missionId===id);
-  const card=(await projectReceipts(snapshot)).cards.find(x=>x.id===id);
-  if(!card||!c)return {status:'noCard',rows:[],visits:[],evidence:[]};
+  const card=c&&(await projectReceipts({...snapshot,contracts:[c],pendingContracts:[],candidates:[]})).cards[0];
+  if(!card)return {status:'noCard',rows:[],visits:[],evidence:[]};
   // Remove observations in groups and re-run production projection. This labels
   // the smallest tested input set that suffices for the same order/field value.
   const variants={};
@@ -91,10 +94,15 @@ export async function auditReceipts(live,build,ids,browserFile){
     });
     ambient.set(path.basename(file),global);
   }
+  // Replay every event in the same log, just as the installed reader does.
+  // Another receipt may contribute a warehouse confirmation or an exclusion.
+  const fileEvents=Map.groupBy([...contracts.values()].flat(),e=>e.source.input);
   const receipts=[],unmatched=[];let acceptanceCount=0;
   for(const [id,events] of contracts){
     events.sort(order);
-    const global=[...new Set(events.map(e=>e.source.input))].flatMap(f=>ambient.get(f));
+    const files=new Set(events.map(e=>e.source.input));
+    const global=[...files].flatMap(f=>ambient.get(f));
+    const observed=[...global,...[...files].flatMap(f=>fileEvents.get(f))];
     const identity=identityResolver(global.filter(e=>e.type==='local-character-observed'));
     const accepted=events.find(e=>e.type==='accepted'||e.type==='participant-joined'&&identity.actor(e)==='self');
     if(!accepted)continue;
@@ -107,7 +115,7 @@ export async function auditReceipts(live,build,ids,browserFile){
       registration:accepted.type,end:terminal?.completion||terminal?.state||terminal?.type||null};
     for(const phase of ['accepted','lastActive']){
       const until=Math.max(Date.parse(accepted.at)+2000,phase==='lastActive'?Date.parse(last.at):0);
-      const input=[...global,...events].filter(e=>Date.parse(e.at)<=until&&(!terminal||order(e,terminal)<0)).sort(order);
+      const input=observed.filter(e=>Date.parse(e.at)<=until&&(!terminal||order(e,terminal)<0)).sort(order);
       const state=new LogEvidence({locations:index});
       for(const e of input)state.add(e);
       const result=await checkpoint(state.snapshot(),id);

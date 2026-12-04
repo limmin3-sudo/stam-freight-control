@@ -1,0 +1,4912 @@
+{
+  "build": "13220821",
+  "enabledLocationRecords": 2103,
+  "model": "Direct general tag IDs on enabled location records, plus a sensitivity calculation including ancestors. Exclusion pointers constrain named slots. Quantity vectors span inclusive independent integer SCU intervals. Workloads deduplicate all orderings and sum the quantity of an identical item on an identical pickup/delivery pair. Actual deployed locations and server selections can differ.",
+  "distinctWorkloadsAcrossAcceptedDefinitions": {
+    "direct": "3014104619",
+    "withAncestorTags": "3014104718"
+  },
+  "placedPyroStations": {
+    "locationRecords": 13,
+    "eligibleDefinitions": 17,
+    "distinctWorkloads": "684514262"
+  },
+  "worldPlacementIndex": {
+    "locationRecords": 40,
+    "distinctWorkloads": "687211540",
+    "distinctWorkloadsWithAncestorTags": "687211617",
+    "completeReceipts": {
+      "tested": 24,
+      "direct": 23,
+      "withAncestorTags": 24
+    },
+    "allReceipts": {
+      "tested": 139,
+      "direct": 138,
+      "withAncestorTags": 139
+    }
+  },
+  "definitions": [
+    {
+      "definition": "0cbc9cc0-7b05-464d-94ff-906cf35e672b",
+      "name": "RedWind_Pyro_BulkGrade_RegionC_CFP_StationToRuin_Carbon_CargoHauling_AtoB",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            400,
+            600
+          ]
+        }
+      ],
+      "quantityVectors": "201",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "201",
+      "directWorkloads": "201",
+      "ancestorWorkloads": "201",
+      "placedStationSlots": [
+        1,
+        1
+      ],
+      "placedStationAssignments": "1",
+      "placedStationWorkloads": "201",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldDirectWorkloads": "201",
+      "worldAncestorWorkloads": "201",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "0f108ff7-98d6-43fd-97ab-604975d46b51",
+      "name": "RedWind_Pyro_SmallGrade_RegionC_CFP_TradepostToOutpost_ProcessedFood_CargoHauling_AtoB",
+      "samples": 7,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 4,
+        "direct": 4,
+        "withAncestorTags": 4
+      },
+      "allReceiptChecks": {
+        "tested": 7,
+        "direct": 7,
+        "withAncestorTags": 7
+      }
+    },
+    {
+      "definition": "11a441b6-d839-4750-a53d-df3e17419308",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_StationToRuin_Potassium_CargoHauling_Multi2ToSingle",
+      "samples": 6,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        12,
+        1,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 6,
+        "direct": 6,
+        "withAncestorTags": 6
+      }
+    },
+    {
+      "definition": "142a3f9d-2cf5-41e2-864a-f1f9f4022072",
+      "name": "RedWind_Pyro_SmallGrade_RegionB_CFP_OutpostToTradepost_Aluminum_CargoHauling_AtoB",
+      "samples": 2,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Aluminum",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "3",
+      "ancestorLocationAssignments": "3",
+      "labelledTuples": "81",
+      "directWorkloads": "81",
+      "ancestorWorkloads": "81",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldDirectWorkloads": "81",
+      "worldAncestorWorkloads": "81",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 2,
+        "direct": 2,
+        "withAncestorTags": 2
+      }
+    },
+    {
+      "definition": "192b629d-25f8-4b97-9c80-d6fce5bda80b",
+      "name": "RedWind_Pyro_BulkGrade_RegionC_HH_StationToRuin_Carbon_CargoHauling_AtoB",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            400,
+            600
+          ]
+        }
+      ],
+      "quantityVectors": "201",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "201",
+      "directWorkloads": "201",
+      "ancestorWorkloads": "201",
+      "placedStationSlots": [
+        1,
+        1
+      ],
+      "placedStationAssignments": "1",
+      "placedStationWorkloads": "201",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldDirectWorkloads": "201",
+      "worldAncestorWorkloads": "201",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "19c34e1e-91f4-4356-8619-70503b5a596d",
+      "name": "RedWind_Pyro_BulkGrade_RegionC_HH_StationToRuin_Potassium_CargoHauling_AtoB",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            400,
+            600
+          ]
+        }
+      ],
+      "quantityVectors": "201",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "201",
+      "directWorkloads": "201",
+      "ancestorWorkloads": "201",
+      "placedStationSlots": [
+        1,
+        1
+      ],
+      "placedStationAssignments": "1",
+      "placedStationWorkloads": "201",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldDirectWorkloads": "201",
+      "worldAncestorWorkloads": "201",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "265fb52e-8180-4fac-b3b8-efd09938527d",
+      "name": "RedWind_Pyro_SmallGrade_RegionA_CFP_TradepostToOutpost_Hydrogen_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "27a2c647-7789-4898-8696-4ff7ff2798df",
+      "name": "RedWind_Pyro_SmallGrade_RegionB_CFP_OutpostToTradepost_Silicon_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Silicon",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "3",
+      "ancestorLocationAssignments": "3",
+      "labelledTuples": "81",
+      "directWorkloads": "81",
+      "ancestorWorkloads": "81",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldDirectWorkloads": "81",
+      "worldAncestorWorkloads": "81",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "3220ba3f-af0d-4666-8450-cf6ff54c8bd7",
+      "name": "RedWind_Pyro_SmallGrade_RegionA_CFP_TradepostToStation_Carbon_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "430316d5-f330-4e6c-93b8-823a062689db"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "430316d5-f330-4e6c-93b8-823a062689db"
+        ]
+      },
+      "worldDirectWorkloads": "54",
+      "worldAncestorWorkloads": "54",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "3410c10e-be9f-4022-8dca-2a8665562239",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_RuinToStation_Waste_CargoHauling_SingleToMulti3",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation3_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        1,
+        12,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "350183e4-74fc-45a8-9dd4-86bb86382a1f",
+      "name": "RedWind_Pyro_SmallGrade_RegionC_CFP_TradepostToStation_Carbon_CargoHauling_AtoB",
+      "samples": 6,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "27",
+      "directWorkloads": "27",
+      "ancestorWorkloads": "27",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 6,
+        "direct": 6,
+        "withAncestorTags": 6
+      }
+    },
+    {
+      "definition": "3f32a5da-b12d-4b22-86e0-c130d50ba464",
+      "name": "RedWind_Pyro_SmallGrade_RegionC_CFP_TradepostToOutpost_Hydrogen_CargoHauling_AtoB",
+      "samples": 7,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      },
+      "allReceiptChecks": {
+        "tested": 7,
+        "direct": 7,
+        "withAncestorTags": 7
+      }
+    },
+    {
+      "definition": "45d6b81f-d09f-406d-844f-f7f42d003e3d",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_StationToRuin_Potassium_CargoHauling_Multi2ToSingle",
+      "samples": 9,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        12,
+        1,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 9,
+        "direct": 9,
+        "withAncestorTags": 9
+      }
+    },
+    {
+      "definition": "461d27cf-9431-4391-89e9-288b3a424385",
+      "name": "HaulCargo_SingleToMulti_Interstellar_Bulk_ShipAmm_Hydro_Med",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation1",
+          "cargo": "ResourceType.ShipAmmunition",
+          "quantity": [
+            32,
+            32
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation1",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            32,
+            32
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation1",
+          "cargo": "ResourceType.MedicalSupplies",
+          "quantity": [
+            20,
+            20
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation2",
+          "cargo": "ResourceType.ShipAmmunition",
+          "quantity": [
+            32,
+            32
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation2",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            32,
+            32
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation2",
+          "cargo": "ResourceType.MedicalSupplies",
+          "quantity": [
+            20,
+            20
+          ]
+        }
+      ],
+      "quantityVectors": "1",
+      "slots": {
+        "PickupLocation": [
+          "MissionLocationTemplate.LandingZone_Stanton_1_Spaceport",
+          "MissionLocationTemplate.LandingZone_Stanton_2_Orison",
+          "MissionLocationTemplate.Outpost_Mining_Admin_Stanton3b_ArcCorpMiningArea045",
+          "MissionLocationTemplate.Outpost_Mining_Admin_Stanton3b_ArcCorpMiningArea048",
+          "MissionLocationTemplate.Outpost_Mining_Admin_Stanton3b_ArcCorpMiningArea056",
+          "MissionLocationTemplate.Outpost_Mining_Admin_Stanton3b_ArcCorpMiningArea061"
+        ],
+        "DropoffLocation1": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation2": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1",
+          "DropoffLocation2"
+        ]
+      ],
+      "locationAssignments": "336",
+      "ancestorLocationAssignments": "336",
+      "labelledTuples": "336",
+      "directWorkloads": "168",
+      "ancestorWorkloads": "168",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation": [
+          "42cb64bc-0f83-48ce-8ada-f63ad61e1d2c",
+          "567f92d7-d34c-42fa-b57b-f1939d4c5f5b",
+          "63a3482b-59a3-4c95-923f-77ac16b39d91",
+          "6ba5e25d-4096-433e-91bd-28d46cdf42e0",
+          "dd89bae8-d170-45f4-8d2d-f4677254e4f7"
+        ],
+        "DropoffLocation1": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation": [
+          "42cb64bc-0f83-48ce-8ada-f63ad61e1d2c",
+          "567f92d7-d34c-42fa-b57b-f1939d4c5f5b",
+          "63a3482b-59a3-4c95-923f-77ac16b39d91",
+          "6ba5e25d-4096-433e-91bd-28d46cdf42e0",
+          "dd89bae8-d170-45f4-8d2d-f4677254e4f7"
+        ],
+        "DropoffLocation1": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldDirectWorkloads": "105",
+      "worldAncestorWorkloads": "105",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "466bc33a-11f1-4bec-a85b-50a33953f5b4",
+      "name": "RedWind_Pyro_SmallGrade_RegionB_CFP_OutpostToTradepost_Quartz_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Quartz",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "3",
+      "ancestorLocationAssignments": "3",
+      "labelledTuples": "81",
+      "directWorkloads": "81",
+      "ancestorWorkloads": "81",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldDirectWorkloads": "81",
+      "worldAncestorWorkloads": "81",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "562109d5-8c0d-4090-a23b-8bd0787793a2",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_RuinToStation_Waste_CargoHauling_SingleToMulti2",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "664f5d77-c4fc-49c1-8e7e-d04a95b54235",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_RuinToStation_Waste_CargoHauling_SingleToMulti3",
+      "samples": 2,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation3_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        1,
+        12,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 2,
+        "direct": 2,
+        "withAncestorTags": 2
+      }
+    },
+    {
+      "definition": "6b9e65c4-8cdd-4077-b0aa-19c152816884",
+      "name": "RedWind_Pyro_SupplyGrade_RegionB_HH_RuinToStation_Waste_CargoHauling_AtoB",
+      "samples": 5,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            50,
+            350
+          ]
+        }
+      ],
+      "quantityVectors": "301",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "602",
+      "directWorkloads": "602",
+      "ancestorWorkloads": "602",
+      "placedStationSlots": [
+        1,
+        2
+      ],
+      "placedStationAssignments": "2",
+      "placedStationWorkloads": "602",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation_BP": [
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "a8b1ec44-6287-4687-9a56-476663db591a"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation_BP": [
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "a8b1ec44-6287-4687-9a56-476663db591a"
+        ]
+      },
+      "worldDirectWorkloads": "602",
+      "worldAncestorWorkloads": "602",
+      "completeReceiptChecks": {
+        "tested": 2,
+        "direct": 2,
+        "withAncestorTags": 2
+      },
+      "allReceiptChecks": {
+        "tested": 5,
+        "direct": 5,
+        "withAncestorTags": 5
+      }
+    },
+    {
+      "definition": "6f207f9c-0575-4a88-82f8-ccc348eab9da",
+      "name": "HaulCargo_MultiToSingle_Interstellar_Medium_Nitro_OrganiMass_Shit",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.Nitrogen",
+          "quantity": [
+            12,
+            12
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.OrganiMass",
+          "quantity": [
+            6,
+            6
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.RantaDung",
+          "quantity": [
+            7,
+            7
+          ]
+        },
+        {
+          "pickup": "PickupLocation2",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.Nitrogen",
+          "quantity": [
+            12,
+            12
+          ]
+        },
+        {
+          "pickup": "PickupLocation2",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.OrganiMass",
+          "quantity": [
+            6,
+            6
+          ]
+        },
+        {
+          "pickup": "PickupLocation2",
+          "delivery": "DropoffLocation",
+          "cargo": "ResourceType.RantaDung",
+          "quantity": [
+            7,
+            7
+          ]
+        }
+      ],
+      "quantityVectors": "1",
+      "slots": {
+        "PickupLocation": [
+          "MissionLocationTemplate.Junksite_Outlaw_Stanton2b_BriosBreakerYard"
+        ],
+        "DropoffLocation": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "PickupLocation2": [
+          "MissionLocationTemplate.Outpost_Rayari",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton2",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton2a",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton2a_HickesResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton2c",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton2c_DeakinsResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4_DeltanaResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4a",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4a_RayariAnvikResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4a_RayariKaltagResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4b",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4b_RayariCantwellResearchOutpost",
+          "MissionLocationTemplate.Outpost_Rayari_Stanton4b_RayariMcGrathResearchOutpost"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "112",
+      "ancestorLocationAssignments": "112",
+      "labelledTuples": "112",
+      "directWorkloads": "112",
+      "ancestorWorkloads": "112",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation": [
+          "9cbe6717-5f67-4774-bed6-0150e7c1b97d"
+        ],
+        "DropoffLocation": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "PickupLocation2": [
+          "5a4e54f1-4f15-4a71-987b-e2c0baf4282f",
+          "6646c7d4-8922-415e-a099-66bbc3baf4bd",
+          "67c94c08-4e5a-4566-bc8b-bf54ef61939a",
+          "6a115f9c-6160-4b2c-97cf-542af3052364",
+          "9d750a06-8d64-41d4-8265-c2d8591c62a4",
+          "b4f2fdb2-3614-4402-bea2-f2a112819684",
+          "fb2e7153-9ca4-4318-923d-9899f68aaf73"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation": [
+          "9cbe6717-5f67-4774-bed6-0150e7c1b97d"
+        ],
+        "DropoffLocation": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "PickupLocation2": [
+          "5a4e54f1-4f15-4a71-987b-e2c0baf4282f",
+          "6646c7d4-8922-415e-a099-66bbc3baf4bd",
+          "67c94c08-4e5a-4566-bc8b-bf54ef61939a",
+          "6a115f9c-6160-4b2c-97cf-542af3052364",
+          "9d750a06-8d64-41d4-8265-c2d8591c62a4",
+          "b4f2fdb2-3614-4402-bea2-f2a112819684",
+          "fb2e7153-9ca4-4318-923d-9899f68aaf73"
+        ]
+      },
+      "worldDirectWorkloads": "49",
+      "worldAncestorWorkloads": "49",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "73e24c2c-c74c-401a-adef-83821f831786",
+      "name": "RedWind_Pyro_SmallGrade_RegionC_CFP_TradepostToStation_Aluminum_CargoHauling_AtoB",
+      "samples": 6,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Aluminum",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "27",
+      "directWorkloads": "27",
+      "ancestorWorkloads": "27",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570"
+        ],
+        "DropoffLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 2,
+        "direct": 2,
+        "withAncestorTags": 2
+      },
+      "allReceiptChecks": {
+        "tested": 6,
+        "direct": 6,
+        "withAncestorTags": 6
+      }
+    },
+    {
+      "definition": "76e68462-cba1-47d7-8f4b-3c323fb7112e",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_StationToRuin_Carbon_CargoHauling_Multi3ToSingle",
+      "samples": 9,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation3_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "PickupLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ],
+        [
+          "PickupLocation1_BP",
+          "PickupLocation3_BP"
+        ],
+        [
+          "PickupLocation2_BP",
+          "PickupLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        12,
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 9,
+        "direct": 9,
+        "withAncestorTags": 9
+      }
+    },
+    {
+      "definition": "778a8d73-2c02-4ac0-b8e6-de8088cc65d9",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_RuinToStation_Waste_CargoHauling_SingleToMulti2",
+      "samples": 7,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "DropoffLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      },
+      "allReceiptChecks": {
+        "tested": 7,
+        "direct": 7,
+        "withAncestorTags": 7
+      }
+    },
+    {
+      "definition": "7982ec8f-b91a-440e-8e13-f9efcb612444",
+      "name": "RedWind_Pyro_SmallGrade_RegionA_CFP_TradepostToOutpost_ProcessedFood_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "86f8b30f-5caa-42c4-a8c6-7c0722836641",
+      "name": "HaulCargo_SingleToMulti_Interstellar_Medium_OrganMass",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation1",
+          "cargo": "ResourceType.OrganiMass",
+          "quantity": [
+            64,
+            64
+          ]
+        },
+        {
+          "pickup": "PickupLocation",
+          "delivery": "DropoffLocation2",
+          "cargo": "ResourceType.OrganiMass",
+          "quantity": [
+            64,
+            64
+          ]
+        }
+      ],
+      "quantityVectors": "1",
+      "slots": {
+        "PickupLocation": [
+          "MissionLocationTemplate.LandingZone_Stanton_2_Orison"
+        ],
+        "DropoffLocation1": [
+          "MissionLocationTemplate.LandingZone_Nyx_Delamar_Levski",
+          "MissionLocationTemplate.LandingZone_Stanton_1_Spaceport",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR"
+        ],
+        "DropoffLocation2": [
+          "MissionLocationTemplate.LandingZone_Nyx_Delamar_Levski",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR"
+        ]
+      },
+      "ancestorSlots": {
+        "PickupLocation": [
+          "MissionLocationTemplate.LandingZone_Stanton_2_Orison"
+        ],
+        "DropoffLocation1": [
+          "MissionLocationTemplate.LandingZone_Nyx_Delamar_Levski",
+          "MissionLocationTemplate.LandingZone_Stanton_1_Spaceport",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation2": [
+          "MissionLocationTemplate.LandingZone_Nyx_Delamar_Levski",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "6",
+      "ancestorLocationAssignments": "182",
+      "labelledTuples": "6",
+      "directWorkloads": "5",
+      "ancestorWorkloads": "104",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation": [
+          "567f92d7-d34c-42fa-b57b-f1939d4c5f5b"
+        ],
+        "DropoffLocation1": [
+          "468d4102-a210-47b5-8bc3-084f791a173c"
+        ],
+        "DropoffLocation2": [
+          "468d4102-a210-47b5-8bc3-084f791a173c"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation": [
+          "567f92d7-d34c-42fa-b57b-f1939d4c5f5b"
+        ],
+        "DropoffLocation1": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "468d4102-a210-47b5-8bc3-084f791a173c",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation2": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "468d4102-a210-47b5-8bc3-084f791a173c",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1",
+      "worldAncestorWorkloads": "78",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 0,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 0,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "90bb116d-6f1e-4dec-9168-8ed65d9f493e",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_StationToRuin_Carbon_CargoHauling_Multi2ToSingle",
+      "samples": 8,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        12,
+        1,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 8,
+        "direct": 8,
+        "withAncestorTags": 8
+      }
+    },
+    {
+      "definition": "9e151be2-35d0-4aba-978c-cb3b6a5fc1eb",
+      "name": "RedWind_Pyro_SmallGrade_Solar_CFP_StationToOutpost_AgriculturalSupplies_CargoHauling_SingleToMulti4",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.AgriculturalSupplies",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.AgriculturalSupplies",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation3_BP",
+          "cargo": "ResourceType.AgriculturalSupplies",
+          "quantity": [
+            2,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation4_BP",
+          "cargo": "ResourceType.AgriculturalSupplies",
+          "quantity": [
+            2,
+            8
+          ]
+        }
+      ],
+      "quantityVectors": "3136",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation3_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation4_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation3_BP",
+          "DropoffLocation4_BP"
+        ]
+      ],
+      "locationAssignments": "2400",
+      "ancestorLocationAssignments": "2400",
+      "labelledTuples": "7526400",
+      "directWorkloads": "406700",
+      "ancestorWorkloads": "406700",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation3_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation4_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation3_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation4_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldDirectWorkloads": "52871",
+      "worldAncestorWorkloads": "52871",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "a3b93395-78ea-4ef1-ac90-25e85566876c",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_StationToRuin_Potassium_CargoHauling_Multi3ToSingle",
+      "samples": 6,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation3_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "PickupLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ],
+        [
+          "PickupLocation1_BP",
+          "PickupLocation3_BP"
+        ],
+        [
+          "PickupLocation2_BP",
+          "PickupLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        12,
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 6,
+        "direct": 6,
+        "withAncestorTags": 6
+      }
+    },
+    {
+      "definition": "a8b7d4a8-1263-45ea-ad82-097828080b3e",
+      "name": "RedWind_Pyro_BulkGrade_RegionC_CFP_StationToRuin_Potassium_CargoHauling_AtoB",
+      "samples": 3,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            400,
+            600
+          ]
+        }
+      ],
+      "quantityVectors": "201",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "201",
+      "directWorkloads": "201",
+      "ancestorWorkloads": "201",
+      "placedStationSlots": [
+        1,
+        1
+      ],
+      "placedStationAssignments": "1",
+      "placedStationWorkloads": "201",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ]
+      },
+      "worldDirectWorkloads": "201",
+      "worldAncestorWorkloads": "201",
+      "completeReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      },
+      "allReceiptChecks": {
+        "tested": 3,
+        "direct": 3,
+        "withAncestorTags": 3
+      }
+    },
+    {
+      "definition": "ac3d36c3-eeb7-467d-b906-062b5250dc80",
+      "name": "RedWind_Pyro_SmallGrade_RegionA_CFP_TradepostToStation_Copper_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Copper",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "2",
+      "ancestorLocationAssignments": "2",
+      "labelledTuples": "54",
+      "directWorkloads": "54",
+      "ancestorWorkloads": "54",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "430316d5-f330-4e6c-93b8-823a062689db"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b"
+        ],
+        "DropoffLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "430316d5-f330-4e6c-93b8-823a062689db"
+        ]
+      },
+      "worldDirectWorkloads": "54",
+      "worldAncestorWorkloads": "54",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "b19372d9-3da9-42da-abe4-ec91ceccfe8f",
+      "name": "RedWind_Pyro_SmallGrade_RegionB_CFP_OutpostToTradepost_Carbon_CargoHauling_AtoB",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "3",
+      "ancestorLocationAssignments": "3",
+      "labelledTuples": "81",
+      "directWorkloads": "81",
+      "ancestorWorkloads": "81",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldDirectWorkloads": "81",
+      "worldAncestorWorkloads": "81",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "bcb7f70d-d1bf-47fc-8f5f-2931386268b5",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_StationToRuin_Potassium_CargoHauling_Multi3ToSingle",
+      "samples": 5,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation3_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Potassium",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "PickupLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ],
+        [
+          "PickupLocation1_BP",
+          "PickupLocation3_BP"
+        ],
+        [
+          "PickupLocation2_BP",
+          "PickupLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        12,
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 5,
+        "direct": 5,
+        "withAncestorTags": 5
+      }
+    },
+    {
+      "definition": "bdb0c983-e5a9-42e1-a172-ab216d66a6b7",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_HH_StationToRuin_Carbon_CargoHauling_Multi3ToSingle",
+      "samples": 7,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        },
+        {
+          "pickup": "PickupLocation3_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            16,
+            116
+          ]
+        }
+      ],
+      "quantityVectors": "1030301",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "PickupLocation3_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ],
+        [
+          "PickupLocation1_BP",
+          "PickupLocation3_BP"
+        ],
+        [
+          "PickupLocation2_BP",
+          "PickupLocation3_BP"
+        ]
+      ],
+      "locationAssignments": "5814",
+      "ancestorLocationAssignments": "5814",
+      "labelledTuples": "5990170014",
+      "directWorkloads": "998361669",
+      "ancestorWorkloads": "998361669",
+      "placedStationSlots": [
+        12,
+        1,
+        12,
+        12
+      ],
+      "placedStationAssignments": "1320",
+      "placedStationWorkloads": "226666220",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "PickupLocation3_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "226666220",
+      "worldAncestorWorkloads": "226666220",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 7,
+        "direct": 7,
+        "withAncestorTags": 7
+      }
+    },
+    {
+      "definition": "c18d51ec-be1f-4615-ad63-ddc5d6ecd4fc",
+      "name": "RedWind_Pyro_SmallGrade_RegionC_CFP_StationToOutpost_Waste_CargoHauling_AtoB",
+      "samples": 5,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Waste",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "1",
+      "ancestorLocationAssignments": "1",
+      "labelledTuples": "27",
+      "directWorkloads": "27",
+      "ancestorWorkloads": "27",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "6654a246-09af-4e6a-bbab-764dce07d635"
+        ]
+      },
+      "worldDirectWorkloads": "27",
+      "worldAncestorWorkloads": "27",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 5,
+        "direct": 5,
+        "withAncestorTags": 5
+      }
+    },
+    {
+      "definition": "cbb70e7c-ba0e-46f9-9c2d-30c747609751",
+      "name": "RedWind_Pyro_SmallGrade_Solar_HH_StationToOutpost_Hydrogen_CargoHauling_SingleToMulti4",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation3_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            2,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation4_BP",
+          "cargo": "ResourceType.Hydrogen",
+          "quantity": [
+            2,
+            8
+          ]
+        }
+      ],
+      "quantityVectors": "3136",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro1_Rustville",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro5b_SeersCanyon",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro6_LastLandings",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro3_TheGoldenRiviera",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro4_FallowField",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro5a_Ashland"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro1_Rustville",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro5b_SeersCanyon",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro6_LastLandings",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro3_TheGoldenRiviera",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro4_FallowField",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro5a_Ashland"
+        ],
+        "DropoffLocation3_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro1_Rustville",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro5b_SeersCanyon",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro6_LastLandings",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro3_TheGoldenRiviera",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro4_FallowField",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro5a_Ashland"
+        ],
+        "DropoffLocation4_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro1_Rustville",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro5b_SeersCanyon",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_scrp_Pyro6_LastLandings",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro3_TheGoldenRiviera",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro4_FallowField",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_HH_trdpst_Pyro5a_Ashland"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation3_BP",
+          "DropoffLocation4_BP"
+        ]
+      ],
+      "locationAssignments": "7200",
+      "ancestorLocationAssignments": "7200",
+      "labelledTuples": "22579200",
+      "directWorkloads": "1220100",
+      "ancestorWorkloads": "1220100",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation2_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation3_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation4_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation2_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation3_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ],
+        "DropoffLocation4_BP": [
+          "0d636f4c-c113-4622-9848-b824f5270eb7",
+          "256e7587-7c08-41de-8786-2338e51be039",
+          "4a971e19-7390-4075-bd16-3ef71ad9394e",
+          "8d7e2b47-d27b-4e0d-9760-7bb502ae02e1",
+          "b7732f5f-8ad0-416e-bc4b-8e8329a73ba8",
+          "ffab0e7d-7874-412b-8894-7b310880af1b"
+        ]
+      },
+      "worldDirectWorkloads": "793065",
+      "worldAncestorWorkloads": "793065",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "d6e4596d-8f57-4175-8e00-9445f730f991",
+      "name": "RedWind_Pyro_SmallGrade_RegionB_CFP_OutpostToTradepost_Copper_CargoHauling_AtoB",
+      "samples": 2,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Copper",
+          "quantity": [
+            6,
+            32
+          ]
+        }
+      ],
+      "quantityVectors": "27",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [],
+      "locationAssignments": "3",
+      "ancestorLocationAssignments": "3",
+      "labelledTuples": "81",
+      "directWorkloads": "81",
+      "ancestorWorkloads": "81",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a"
+        ],
+        "DropoffLocation_BP": [
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b"
+        ]
+      },
+      "worldDirectWorkloads": "81",
+      "worldAncestorWorkloads": "81",
+      "completeReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      },
+      "allReceiptChecks": {
+        "tested": 2,
+        "direct": 2,
+        "withAncestorTags": 2
+      }
+    },
+    {
+      "definition": "ef4a40cc-dc5e-409b-aa7f-a1670f6f7608",
+      "name": "RedWind_Pyro_SmallGrade_Solar_CFP_StationToOutpost_ProcessedFood_CargoHauling_SingleToMulti4",
+      "samples": 1,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation1_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation2_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            1,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation3_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            2,
+            8
+          ]
+        },
+        {
+          "pickup": "PickupLocation_BP",
+          "delivery": "DropoffLocation4_BP",
+          "cargo": "ResourceType.ProcessedFood",
+          "quantity": [
+            2,
+            8
+          ]
+        }
+      ],
+      "quantityVectors": "3136",
+      "slots": {
+        "PickupLocation_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "DropoffLocation1_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation2_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation3_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ],
+        "DropoffLocation4_BP": [
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro3_ShepherdsRest",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_frm_Pyro6_001",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_mng_Pyro3_BuenoRavine",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro2_SunsetMesa",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_scrp_Pyro4_ChawlasBeach",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro2_JacksonsSwap",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro4_SacrensPlot",
+          "MissionLocationTemplate.Outpost_Col_M_Pyro_CFP_trdp_Pyro6_CanardView"
+        ]
+      },
+      "exclusions": [
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation2_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation3_BP"
+        ],
+        [
+          "DropoffLocation1_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation2_BP",
+          "DropoffLocation4_BP"
+        ],
+        [
+          "DropoffLocation3_BP",
+          "DropoffLocation4_BP"
+        ]
+      ],
+      "locationAssignments": "33600",
+      "ancestorLocationAssignments": "33600",
+      "labelledTuples": "105369600",
+      "directWorkloads": "5693800",
+      "ancestorWorkloads": "5693800",
+      "worldPlacementScope": "indexed-placements-only",
+      "worldDirectSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation3_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation4_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation1_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation2_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation3_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ],
+        "DropoffLocation4_BP": [
+          "15f00205-1b3a-49ec-9b21-d74b60cf2b86",
+          "310f1f19-11f7-45b1-b897-0685b01ab570",
+          "399b5e2a-603b-4c4e-a1f8-c86f8e00713a",
+          "57a9e4e4-477a-40c8-971c-5b4129f6b73b",
+          "6654a246-09af-4e6a-bbab-764dce07d635",
+          "d2cccd21-41a2-43fc-bebb-9bce14f6c59b",
+          "d4086e66-2a16-4b58-be48-2bde84620f2e"
+        ]
+      },
+      "worldDirectWorkloads": "1850485",
+      "worldAncestorWorkloads": "1850485",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 1,
+        "direct": 1,
+        "withAncestorTags": 1
+      }
+    },
+    {
+      "definition": "fb0bb443-95a7-4425-9cd6-0275c113e8bc",
+      "name": "RedWind_Pyro_SupplyGrade_Solar_CFP_StationToRuin_Carbon_CargoHauling_Multi2ToSingle",
+      "samples": 9,
+      "limitations": [],
+      "orders": [
+        {
+          "pickup": "PickupLocation1_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            25,
+            175
+          ]
+        },
+        {
+          "pickup": "PickupLocation2_BP",
+          "delivery": "DropoffLocation_BP",
+          "cargo": "ResourceType.Carbon",
+          "quantity": [
+            25,
+            175
+          ]
+        }
+      ],
+      "quantityVectors": "22801",
+      "slots": {
+        "PickupLocation1_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ],
+        "DropoffLocation_BP": [
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_LEO_Ruin"
+        ],
+        "PickupLocation2_BP": [
+          "MissionLocationTemplate.JumpPoint_Pyro",
+          "MissionLocationTemplate.JumpPoint_Pyro-Cano",
+          "MissionLocationTemplate.JumpPoint_Pyro-Castra",
+          "MissionLocationTemplate.JumpPoint_Pyro-Hadrian",
+          "MissionLocationTemplate.JumpPoint_Pyro-Nyx",
+          "MissionLocationTemplate.JumpPoint_Pyro-Oso",
+          "MissionLocationTemplate.JumpPoint_Pyro-Stanton",
+          "MissionLocationTemplate.JumpPoint_Pyro-Terra",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P2_L4_CheckMate",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L1_Starlight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_L3_Patch",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P3_LEO_Orb",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L2_Gaslight",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L4_RodsFuel",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P5_L5_Rat",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L3_Endgame",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L4_DD",
+          "MissionLocationTemplate.RestStop_Pyro_Rundown_RR_P6_L5_Meg"
+        ]
+      },
+      "exclusions": [
+        [
+          "PickupLocation1_BP",
+          "PickupLocation2_BP"
+        ]
+      ],
+      "locationAssignments": "342",
+      "ancestorLocationAssignments": "342",
+      "labelledTuples": "7797942",
+      "directWorkloads": "3898971",
+      "ancestorWorkloads": "3898971",
+      "placedStationSlots": [
+        12,
+        1,
+        12
+      ],
+      "placedStationAssignments": "132",
+      "placedStationWorkloads": "1504866",
+      "worldPlacementScope": "pyro-station-index",
+      "worldDirectSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldAncestorSlots": {
+        "PickupLocation1_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ],
+        "DropoffLocation_BP": [
+          "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea"
+        ],
+        "PickupLocation2_BP": [
+          "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+          "1711f3cc-59ef-4b08-a762-19d8691ae268",
+          "28e220ba-ba74-42eb-bae5-382475eba65d",
+          "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+          "430316d5-f330-4e6c-93b8-823a062689db",
+          "5e241629-e58f-4c15-b938-acc2cc287cd4",
+          "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+          "a1b8a311-6465-45dc-873d-e8d06d4372df",
+          "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+          "a8b1ec44-6287-4687-9a56-476663db591a",
+          "b6771617-3965-4663-bb53-5f595ab1c761",
+          "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60"
+        ]
+      },
+      "worldDirectWorkloads": "1504866",
+      "worldAncestorWorkloads": "1504866",
+      "completeReceiptChecks": {
+        "tested": 0,
+        "direct": 0,
+        "withAncestorTags": 0
+      },
+      "allReceiptChecks": {
+        "tested": 9,
+        "direct": 9,
+        "withAncestorTags": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+sample	definition	missing_role	slot	opposite_stop	item	allowed_marker_places	logged_total_scu	integer_scu_vectors_per_place	integer_manifests_before_extra_evidence	resolved_place	web_route	confirmation
+R041	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway	293	58	116		needsStops	unresolved
+R047	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R048	11a441b6-d839-4750-a53d-df3e17419308	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R050	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	PickupLocation3_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway	260	4005	8010	Stanton Gateway	planned	freight-warehouse-and-excluded-stop
+R059	bcb7f70d-d1bf-47fc-8f5f-2931386268b5	pickup	PickupLocation3_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		1030301	2060602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R060	a3b93395-78ea-4ef1-ac90-25e85566876c	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway	266	3486	6972	Nyx Gateway	planned	freight-warehouse-and-zone-host
+R062	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway	159	110	220	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R064	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	PickupLocation1_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		22801	45602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R072	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway	134	3828	7656		needsStops	unresolved
+R073	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	PickupLocation1_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R074	90bb116d-6f1e-4dec-9168-8ed65d9f493e	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R078	562109d5-8c0d-4090-a23b-8bd0787793a2	dropoff	DropoffLocation2_BP	Ruin Station	Waste	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R086	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		1030301	2060602		needsStops	unresolved
+R087	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		22801	45602		needsStops	unresolved
+R093	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		22801	45602	Nyx Gateway	planned	freight-warehouse-and-zone-host
+R098	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	PickupLocation1_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		1030301	2060602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R101	bcb7f70d-d1bf-47fc-8f5f-2931386268b5	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway		1030301	2060602		needsStops	unresolved
+R111	90bb116d-6f1e-4dec-9168-8ed65d9f493e	pickup	PickupLocation1_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway	264	87	174	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R114	bcb7f70d-d1bf-47fc-8f5f-2931386268b5	pickup	PickupLocation3_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway	198	7651	15302	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R115	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	PickupLocation1_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		22801	45602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R120	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	PickupLocation1_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		22801	45602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R121	bdb0c983-e5a9-42e1-a172-ab216d66a6b7	pickup	PickupLocation2_BP	Ruin Station	Carbon	Nyx Gateway | Stanton Gateway		1030301	2060602	Stanton Gateway	planned	freight-warehouse-and-zone-host
+R127	11a441b6-d839-4750-a53d-df3e17419308	pickup	PickupLocation2_BP	Ruin Station	Potassium	Nyx Gateway | Stanton Gateway	194	145	290		needsStops	unresolved

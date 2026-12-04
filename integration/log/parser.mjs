@@ -1,4 +1,5 @@
 import {parseNavigationLine} from './navigation.mjs';
+import {parseFreightContext} from './gateway-freight.mjs';
 // Observed Game.log formats and STAM 2.6.8 notification text (build 13165946).
 // These are observations, not a complete cargo manifest or a position tracker.
 const UUID = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
@@ -19,6 +20,8 @@ export function parseLogLine(line, provenance) {
   }
   const navigation=parseNavigationLine(line,provenance);
   if(navigation)return navigation;
+  const freightContext = parseFreightContext(line, provenance);
+  if (freightContext) return freightContext;
   const tag = TAGS.find(name => line.includes(`<${name}>`));
   if (!tag) return {};
   const fail = () => ({ diagnostic: 'unrecognized-mission-format' });

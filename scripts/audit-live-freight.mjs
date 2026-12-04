@@ -8,7 +8,10 @@ import {exactFreightReference} from '../receipt-reference.mjs';
 import crateData from '../data/live-crate-orders.json' with {type:'json'};
 import {auditReceipts, writeReport} from './audit-live-receipts.mjs';
 
-const [input,live,out,browserFile]=process.argv.slice(2);
+const [input,live,out,...options]=process.argv.slice(2);
+const browserFile=options[0]&&!options[0].startsWith('--')?options.shift():undefined;
+const [saveFlag,recordOutput]=options;
+if(options.length&&(saveFlag!=='--save-combination-records'||!recordOutput||options.length!==2))throw Error('Expected --save-combination-records <private-directory>');
 if(!input||!live||!out)throw Error('Usage: node scripts/audit-live-freight.mjs <starbreaker.exe | record-directory> <LIVE> <private-output-directory>');
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const build=String(read(path.join(live,'build_manifest.id')).Data.RequestedP4ChangeNum);
@@ -79,6 +82,18 @@ if(fs.statSync(input).isDirectory()){
   }
 }
 const ofType=type=>[...records.values()].filter(r=>r._RecordValue_._Type_===type);
+if(recordOutput){
+  for(const type of ['TagDatabase','ContractGenerator','ContractTemplate','MissionBrokerEntry']){
+    fs.mkdirSync(type==='TagDatabase'?recordOutput:path.join(recordOutput,type),{recursive:true});
+    for(const r of ofType(type)){
+      const name=r._RecordName_;
+      if(!name.startsWith(type+'.')||/[<>:"/\\|?*]/.test(name))throw Error('Invalid DataCore export name');
+      if(type==='TagDatabase'&&name!=='TagDatabase.TagDatabase')continue;
+      const dest=type==='TagDatabase'?'TagDatabase.json':path.join(type,name+'.json');
+      fs.writeFileSync(path.join(recordOutput,dest),JSON.stringify(r));
+    }
+  }
+}
 const generators=ofType('ContractGenerator'),templates=ofType('ContractTemplate');
 if(!generators.length||!templates.length)throw Error('Missing DataCore generator or template records');
 const tags=new Map();
@@ -201,6 +216,7 @@ for(const record of generators){
       const entry={id:c.id,name:c.debugName||t._RecordName_,title:local.title||item?.title||null,company:local.company||item?.giver||null,
         description:local.description,type,
         generator:record._RecordName_,group:g.debugName,section,template:t._RecordName_,templatePath:compact(c.template),
+        subContracts:(c.subContracts||[]).map(s=>s.id),
         classification:explicit?'haulingOrders':'contractDisplayInfo.type',flags:status,
         gates:rule({faction:g.factionReputation,scope:g.reputationScope,minStanding:c.minStanding,maxStanding:c.maxStanding,
           recordScenarios:record._RecordValue_.required_active_scenarios,groupScenarios:g.required_active_scenarios,contractScenarios:c.required_active_scenarios,
@@ -239,7 +255,10 @@ for(const r of brokers){
     section:section||'standaloneBrokerRecord',template:r._RecordName_,templatePath:c?compact(c.missionBrokerEntry):r._RecordName_,
     classification:explicit?'MissionBrokerEntry.haulingOrders':deliveryType?'MissionBrokerEntry.type':deliveryModule?'MissionBrokerEntry.missionModule':'MissionBrokerEntry.deliveryItemItinerary',
     flags:[...flags(g,'generator'),...flags(c,'contract'),...flags(b,'broker')],
-    gates:rule({...gateFields,generatorAvailability:g?.defaultAvailability,generation:c?.generationParams,generatorPrerequisites:c?.additionalPrerequisites}),
+    subContracts:(c?.subContracts||[]).map(s=>s.id),
+    gates:rule({...gateFields,generatorAvailability:g?.defaultAvailability,generation:c?.generationParams,generatorPrerequisites:c?.additionalPrerequisites,
+      faction:g?.factionReputation,scope:g?.reputationScope,minStanding:c?.minStanding,maxStanding:c?.maxStanding,
+      recordScenarios:record?._RecordValue_.required_active_scenarios,groupScenarios:g?.required_active_scenarios,contractScenarios:c?.required_active_scenarios}),
     rewards:rule({fixedOrCalculated:b.missionReward,partial:b.partialRewardPayout,reputation:b.missionResultReputationRewards}),
     orders:markFixedOrders(orderRules({...b,contractProperties:b.properties},g||{},c||{}).map(o=>({...o,source:o.source.replace(/^template/,'broker')})),item),
     module:b.missionModule,properties:rule(b.properties||[]),
