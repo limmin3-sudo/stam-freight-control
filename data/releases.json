@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-04-beta-3-13-3",
+    "channel": "beta",
+    "version": "3.13.3",
+    "date": "2026-12-04",
+    "title": "첫 출항 파티영상 원음 복구",
+    "changes": [
+      "첫 화면과 시네마에서 한국어·한영 혼합 모드로 첫 출항 파티영상을 재생하면 원래 음원이 나옵니다. 영어 모드에서는 영어 더빙을 들을 수 있습니다."
+    ],
+    "en": {
+      "title": "Original First Departure party soundtrack restored",
+      "changes": [
+        "The opening screen and cinema now play the original party soundtrack in Korean and mixed-language modes. English mode plays the English dub."
+      ]
+    }
+  },
+  {
+    "id": "2026-12-04-beta-3-13-2",
+    "channel": "beta",
+    "version": "3.13.2",
+    "date": "2026-12-04",
+    "title": "파트너 호출·복귀 영상 한국어 원음 복구",
+    "changes": [
+      "한국어·한영 혼합 모드에서 파트너 여섯 명과 라운지 안내데스크의 접근·복귀 영상에 원래 한국어 대사와 현장음이 재생됩니다."
+    ],
+    "en": {
+      "title": "Original Korean audio restored for partner arrivals and departures",
+      "changes": [
+        "In Korean and mixed-language modes, all six partners and the lounge reception desk play their original Korean dialogue and ambient audio during arrivals and departures."
+      ]
+    }
+  },
+  {
     "id": "2026-12-03-beta-3-13-1",
     "channel": "beta",
     "version": "3.13.1",
