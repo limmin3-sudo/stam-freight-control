@@ -1,12 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFrame,collectedGoals,matchFrame,withScreens} from '../src/contract-screen.ts';
+import {reviewReceipt} from '../src/receipt-edit.mjs';
+import {refreshSelectedReceipt} from '../src/receipt-cache.ts';
 import type {Job} from '../src/mission-trial.ts';
 const image=new Blob(['stub'],{type:'image/jpeg'});
 const sample='직송 · 수습생 등급 · 소량 운송 화물\n보상 104,500\n주요 목표\n납품: 0/22 504ㆍ화물: 폐기물ㆍ목적지: 차울라 해변.';
 const withPickup=sample+'\n폐기물을 가스라이트에서 수집하세요.';
 const frame=(s:string)=>({...readFrame(s,image)!,acceptedTab:true});
 const job:Job={id:'11111111-1111-4111-8111-111111111111',signature:'log',state:'incomplete',title:['직송 · 수습생 등급 · 소량 운송 화물','Haul'],pay:0,rewardUnknown:true,shipments:[{id:'one',cargo:['폐기물','Waste'],from:'',to:'',scu:22}]};
+test('a selected OCR receipt can refresh from new log evidence after replaying its frames; explicit edits stay held',()=>{
+ const frames=[frame(withPickup)],selected=withScreens(job,frames),raw={...job,signature:'new-log'};
+ const reapplied=withScreens(raw,frames);
+ assert.equal(refreshSelectedReceipt(selected,raw,true),selected);
+ assert.equal(refreshSelectedReceipt(selected,reapplied,true),reapplied);
+ const manual=reviewReceipt(selected,{...selected,pay:99000},true);
+ assert.equal(refreshSelectedReceipt(manual,reapplied,true),manual);
+ assert.equal(withScreens(manual,frames).screenReviewed,undefined);
+});
 test('unique receipt corroborated by title and cargo can be filled; indistinguishable receipts require a choice',()=>{
  assert.equal(matchFrame(frame(withPickup),[job]).length,1);assert.equal(matchFrame({...frame(withPickup),acceptedTab:false},[job]).length,0);assert.equal(matchFrame(frame(withPickup),[job,{...job,id:'second'}]).length,0);
  const out=withScreens(job,[frame(withPickup),frame(withPickup)]);

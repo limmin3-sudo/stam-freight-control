@@ -3,10 +3,27 @@ import assert from 'node:assert/strict';
 import {LogEvidence} from '../integration/log/state.mjs';
 import {inboxCards} from '../integration/inbox-core.mjs';
 import {parseLogLine} from '../integration/log/parser.mjs';
+import {projectReceipts} from '../integration/log/project-receipts.mjs';
 
 const id='77777777-7777-4777-8777-777777777777',definition='ad7fe12b-b1fb-48f9-8347-8c12f8dcad79';
 const stamp='<2026-11-05T10:00:00.000Z> [Notice] ';
 const accepted=stamp+`<SHUDEvent_OnNotification> Added notification "Contract Accepted: Junior small haul | from Ashland" [1] to queue. MissionId: [${id}], ObjectiveId: [pickup_test_0]`;
+test('offer binding receives the explicit original local acceptance, never a join, unknown actor or shared receipt',async()=>{
+ const identity=stamp+'<AccountLoginCharacterStatus_Character> Character: - geid 12345 - accountId 444 - name Test - state STATE_CURRENT';
+ const joined=stamp+`<PlayerJoined> Received PlayerJoined push message for: mission_id ${id} - player_id 12345`;
+ const shared=stamp+`<MissionShared> Received share push message: missionId[${id}], ownerId[12345]`;
+ async function receipt(lines){
+  const e=new LogEvidence();
+  lines.forEach((line,i)=>e.ingest(line,{input:'test-live',line:i+1}));
+  return (await projectReceipts(e.snapshot())).cards[0];
+ }
+ const local=await receipt([identity,accepted,accepted]);
+ assert.deepEqual(local.offerAcceptance,{at:'2026-11-05T10:00:00.000Z',title:'Junior small haul | from Ashland'});
+ for(const lines of [[accepted],[identity,joined],[identity,shared,accepted]]){
+  const card=await receipt(lines);
+  assert.equal(card.id,id);assert.equal(card.offerAcceptance,undefined);
+ }
+});
 // Deliberately unrecognised synthetic name: this tests preservation, not a claim
 // about the template emitted by any particular live game build.
 const marker=(def=definition)=>stamp+`<CLocalMissionPhaseMarker::CreateMarker> missionId [${id}], contract [Unrecognised_Template], contractDefinitionId[${def}], objectiveId [pickup_test_0], zoneHostId [42], position [x: 1, y: 2, z: 3]`;

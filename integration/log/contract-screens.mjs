@@ -35,7 +35,9 @@ export function contractScreens(feedback,notify=()=>{}){
    if(Object.hasOwn(v,'read')){feedback?.(v);return;}
    if(!/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(v.id)||typeof v.text!=='string'||!v.text.length||v.text.length>20000||
     typeof v.header!=='string'||v.header.length>20000||typeof v.image!=='string'||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(v.image))throw Error('invalid');
-   const key=createHash('sha256').update(JSON.stringify([v.id,v.header,v.text])).digest('hex');
+   if(v.offerDescription!==undefined&&(typeof v.offerDescription!=='string'||!v.offerDescription.length||
+    v.offerDescription.length>20000||!v.text.includes(v.offerDescription)))throw Error('invalid');
+   const key=createHash('sha256').update(JSON.stringify([v.id,v.header,v.text,v.offerDescription])).digest('hex');
    if(v.preview===true){
     const goals=screenObjectives(v.header);
     if(goals.length){
@@ -46,7 +48,8 @@ export function contractScreens(feedback,notify=()=>{}){
    }
    if(entries.has(key))return;
    while(entries.size>=128||bytes+size>12000000){const first=entries.keys().next().value;bytes-=entries.get(first).size;entries.delete(first);}
-   entries.set(key,{revision:++revision,size,id:v.id,text:v.text,header:v.header,image:v.image});bytes+=size;
+   entries.set(key,{revision:++revision,size,id:v.id,text:v.text,header:v.header,image:v.image,
+    ...(v.offerDescription?{offerDescription:v.offerDescription}:{})});bytes+=size;
   },
   since(n){const frames=[];for(const e of entries.values())if(e.revision>n){frames.push(e);if(frames.length===3)break;}
    return {revision:frames.at(-1)?.revision??revision,frames};},

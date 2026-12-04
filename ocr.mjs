@@ -126,8 +126,8 @@ export function createOCRReader(language) {
    workerPromise??=start().catch(error=>{workerPromise=null;throw error;});
    const worker=await workerPromise;
    if(closed)throw Error('OCR stopped');
-   if(layout==='line'){
-    await worker.setParameters({tessedit_pageseg_mode:globalThis.Tesseract.PSM.SINGLE_LINE});
+   if(layout==='line'||layout==='block'){
+    await worker.setParameters({tessedit_pageseg_mode:layout==='line'?globalThis.Tesseract.PSM.SINGLE_LINE:globalThis.Tesseract.PSM.SINGLE_BLOCK});
     try{return (await worker.recognize(image)).data;}
     finally{if(!closed)await worker.setParameters({tessedit_pageseg_mode:globalThis.Tesseract.PSM.AUTO});}
    }

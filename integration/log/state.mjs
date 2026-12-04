@@ -5,6 +5,7 @@ import { identityScope, identityResolver, participation } from './participation.
 import { buildResolver } from './builds.mjs';
 import { resolveBoxProfile } from './box-profiles.mjs';
 import { resolveOriginalManifest } from './manifest.mjs';
+import {applyGatewayFreight} from './gateway-freight.mjs';
 
 const stable = value => JSON.stringify(value);
 const compare = (a, b) => a.at.localeCompare(b.at) || stable(a).localeCompare(stable(b));
@@ -21,6 +22,7 @@ export class LogEvidence {
     this.identities = [];
     this.builds = [];
     this.navigation = [];
+    this.freightContext = [];
     this.awards = [];
     this.diagnostics = new Map();
     this.lines = 0;
@@ -39,8 +41,10 @@ export class LogEvidence {
     const identity = event.type === 'local-character-observed';
     const build = event.type === 'game-build-observed';
     const navigation=isNavigationEvent(event);
+    const freightContext=event.type.startsWith('freight-context-');
     const award=event.type==='credit-award-observed';
-    const key = stable(identity || build || navigation ? { ...observation, scope: identityScope(source) } : observation);
+    const key = stable(freightContext ? {...observation, source}
+      : identity || build || navigation ? { ...observation, scope: identityScope(source) } : observation);
     if (this.events.has(key)) {
       this.duplicates++;
       // Deterministic provenance when backup files repeat the same log line.
@@ -50,8 +54,9 @@ export class LogEvidence {
     }
     if (this.events.size >= this.maxEvents) throw new Error('event-limit');
     if (this.evidenceBytes + key.length * 2 > this.maxEvidenceBytes) throw new Error('evidence-size-limit');
-    let contract = identity ? this.identities : build ? this.builds : navigation ? this.navigation : award ? this.awards : this.contracts.get(event.missionId);
-    if (!identity && !build && !navigation && !award && !contract) {
+    let contract = identity ? this.identities : build ? this.builds : navigation ? this.navigation
+      : freightContext ? this.freightContext : award ? this.awards : this.contracts.get(event.missionId);
+    if (!contract) {
       if (this.contracts.size >= this.maxContracts) throw new Error('contract-limit');
       contract = [];
       this.contracts.set(event.missionId, contract);
@@ -144,6 +149,7 @@ export class LogEvidence {
       }
       (accepted.length || membership.selfJoinObserved ? hauling : candidates).push(entry);
     }
+    applyGatewayFreight([...hauling, ...pendingContracts], this.navigation, this.freightContext, this.locations);
     hauling.sort((a, b) => a.missionId.localeCompare(b.missionId));
     candidates.sort((a, b) => a.missionId.localeCompare(b.missionId));
     pendingContracts.sort((a,b)=>a.missionId.localeCompare(b.missionId));

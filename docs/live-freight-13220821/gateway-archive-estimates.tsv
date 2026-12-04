@@ -1,0 +1,12 @@
+sample	definition_id	missing_role	archive_status	prior_gateway	common_independent_stations	three_controls_by_last_active	planner_visits_if_confirmed
+R041	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	unresolved	unknown	none	n/a	not calculated
+R047	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	unresolved	unknown	none	n/a	not calculated
+R048	11a441b6-d839-4750-a53d-df3e17419308	pickup	unresolved	unknown	none	n/a	not calculated
+R072	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	cross-login-estimate	Nyx Gateway	Orbituary | Patch City | Ruin Station	false	Lorville -> Patch City -> Starlight Service Station -> Nyx Gateway -> Ruin Station
+R073	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup	cross-login-estimate	Nyx Gateway	Orbituary | Patch City | Ruin Station	false	Lorville -> Gaslight -> Ruin Station -> Nyx Gateway -> Ruin Station
+R074	90bb116d-6f1e-4dec-9168-8ed65d9f493e	pickup	cross-login-estimate	Nyx Gateway	Orbituary | Patch City | Ruin Station	true	Lorville -> Orbituary -> Ruin Station -> Nyx Gateway -> Ruin Station
+R078	562109d5-8c0d-4090-a23b-8bd0787793a2	dropoff	cross-login-estimate	Stanton Gateway	Orbituary | Patch City | Ruin Station	true	Lorville -> Ruin Station -> Stanton Gateway -> Gaslight
+R086	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup	unresolved	unknown	none	n/a	not calculated
+R087	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup	unresolved	unknown	none	n/a	not calculated
+R101	bcb7f70d-d1bf-47fc-8f5f-2931386268b5	pickup	unresolved	unknown	none	n/a	not calculated
+R127	11a441b6-d839-4750-a53d-df3e17419308	pickup	unresolved	unknown	none	n/a	not calculated

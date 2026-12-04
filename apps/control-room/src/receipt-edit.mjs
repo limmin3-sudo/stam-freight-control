@@ -2,6 +2,7 @@ import {withDeliveryTotal} from '../../../integration/inbox-core.mjs';
 import {actualQuantity, deliveryGroups, quantitiesReady} from '../../../delivery-totals.mjs';
 import {boxList} from '../../../engine.mjs';
 import {canonicalLocationId as routeId} from './personal-locations.mjs';
+import {parcelContentScu} from './parcel-contents.ts';
 
 // The old workbench can store one box configuration for a whole delivery.
 export function reservationBoxes(job){
@@ -16,10 +17,11 @@ export function reviewReceipt(source,form,allowUnknown=false,groupBoxes=reservat
   const original=source.mission || {
     id:source.id, cargo:source.shipments.map(row=>({
       commodity:row.cargo[1],pickupId:routeId(row.from),dropoffId:routeId(row.to),
-      scu:row.scu||null,boxes:row.boxes,maxBoxSize:row.maxBoxSize,_cargoShape:row.cargoShape
+      scu:row.scu||null,boxes:row.boxes,maxBoxSize:row.maxBoxSize,_cargoShape:row.cargoShape,
+      ...(row.parcelContents?{_parcelContents:row.parcelContents}:{})
     }))
   };
-  const byRow=new Map(source.shipments.map((row,i)=>[row.id,{row,cargo:original.cargo[i]}]));
+  const byRow=new Map(source.shipments.flatMap((row,i)=>original.cargo[i]?[[row.id,{row,cargo:original.cargo[i]}]]:[]));
   const changedGroups=new Set(), changedDestinations=new Set();
   const mark=cargo=>{
     changedGroups.add(JSON.stringify([cargo.pickupId,cargo.dropoffId]));
@@ -76,9 +78,10 @@ export function reviewReceipt(source,form,allowUnknown=false,groupBoxes=reservat
       }
     }
   }
-  const ready=quantitiesReady(mission);
+  const ready=quantitiesReady(mission)||mission.cargo.every(row=>actualQuantity(row)||row.commodity&&parcelContentScu(row._parcelContents)!==null);
   if(!mission.cargo.length||!allowUnknown&&!ready)throw Error('픽업 수량 또는 배송지별 총량을 입력하세요.');
-  return {...form,mission,state:ready?'ready':'incomplete',reviewedReceipt:true,reservations,shipments:form.shipments.map((row,i)=>({
+  const {screenReviewed,...fields}=form;
+  return {...fields,mission,state:ready?'ready':'incomplete',reviewedReceipt:true,reservations,shipments:form.shipments.map((row,i)=>({
     ...row,scu:actualQuantity(mission.cargo[i])?mission.cargo[i].scu:0
   }))};
 }

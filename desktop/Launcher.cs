@@ -429,7 +429,7 @@ internal sealed class BridgeWindow : Form {
         if(data!=null&&data.ContainsKey("lastReadAt")&&data["lastReadAt"]!=null){DateTime stamp;if(DateTime.TryParse(Convert.ToString(data["lastReadAt"]),out stamp))updated.Text=T("최근 확인  ","Last checked  ")+stamp.ToLocalTime().ToString("HH:mm:ss");}
         else if(updated.Text=="")updated.Text=T("로그 읽기 대기","Waiting to read");
         fileLabel.Text=selected=="--auto"?T("Star Citizen · 자동 탐색","Star Citizen · Auto discovery"):Path.GetFileName(Path.GetDirectoryName(selected))+"  /  Game.log";
-        filePath.Text=selected=="--auto"?T("일반 설치 경로에서 LIVE 로그를 찾습니다.","Searches standard installation folders for LIVE."):selected;hints.SetToolTip(filePath,selected=="--auto"?filePath.Text:selected);
+        filePath.Text=selected=="--auto"?T("RSI 런처의 최근 LIVE 경로와 일반 설치 폴더를 확인합니다.","Checks the last LIVE launch and standard installation folders."):selected;hints.SetToolTip(filePath,selected=="--auto"?filePath.Text:selected);
         tray.Text=Text+" · "+name;disconnect.Text=manualStop?T("다시 연결","Reconnect"):T("연결 중지","Disconnect");
     }
     static void Until(Func<bool> ready){var deadline=DateTime.UtcNow.AddSeconds(15);while(!ready()){if(DateTime.UtcNow>deadline)throw new Exception("window-timeout");Application.DoEvents();Thread.Sleep(25);}Application.DoEvents();}

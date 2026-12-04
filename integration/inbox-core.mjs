@@ -1,12 +1,25 @@
 import {cargoGoals,mergeCargoGoals,objectiveLabelResolver} from './log/cargo-goals.mjs';
 import {applyContractInfo} from '../contract-info.mjs';
-import {definitionDraft} from '../mission-catalog.mjs';
+import {definitionDraft,expectedFreightStopGroups} from '../mission-catalog.mjs';
 import {deliveryGroups,quantitiesReady,actualQuantity} from '../delivery-totals.mjs';
 import {deliveryNotice,objectivePlaceLookup} from '../objective-text.mjs';
+import distinctStops from '../data/live-distinct-stops.json' with {type:'json'};
+import liveFreight from '../data/live-freight-types.json' with {type:'json'};
+const dedicatedFreight = new Set(liveFreight.ids);
 // The inbox projects evidence into editable drafts. Receiving never changes planner missions.
 const key=s=>String(s||'').normalize('NFKC').trim().toLowerCase();
 const text=s=>String(s||'').slice(0,240);
 const idPattern=/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+function freightSource(contract,markers){
+ if(contract.gameBuild?.status==='known' && String(contract.gameBuild.value)===liveFreight.build &&
+    dedicatedFreight.has(contract.definitionId?.toLowerCase()))return 'definition';
+ if(markers.some(m=>m.hauling))return 'objectives';
+ const deliveries=new Set(markers.filter(m=>m.role==='dropoff'&&m.objectiveId).map(m=>m.objectiveId.toLowerCase()));
+ for(const marker of markers){
+  const order=marker.role==='pickup'&&/^pickup_([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}_\d+)$/i.exec(marker.objectiveId);
+  if(order&&deliveries.has('dropoff_'+order[1].toLowerCase()))return 'objectives';
+ }
+}
 export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=null,wikiFor=null){
  if(snapshot?.identity?.mixedPlayers)return {blocked:true,cards:[]};
  const all=[...(snapshot?.contracts||[]),...(snapshot?.pendingContracts||[])],unique=new Map();
@@ -27,7 +40,12 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
     const matching = candidates.filter(p => corroborated.has(p.name));
     if (corroborated.size === 1 && matching.length === 1) point = matching[0];
    }
-   return {role, objectiveId, point, pointId: point ? placeId(point) : '', candidateIds: gateway ? candidates.map(placeId) : []};
+   return {role, objectiveId, point, pointId: point ? placeId(point) : '',
+     zoneHost:/^[1-9]\d*$/.test(marker.zoneHostId)?marker.zoneHostId:null,
+     scope:marker.source?.input||marker.source?.file
+       ?JSON.stringify([marker.source.input,marker.source.generation,marker.source.file]):null,
+     labelCandidates:candidates.length>1&&candidates.every(p=>!p.multipleInstances)?candidates.map(placeId):[],
+     candidateIds: gateway ? candidates.map(placeId).sort() : []};
   });
   const markerPlaces = markerMatches.filter(m => m.point);
   const markers = markerPlaces.map(({role,objectiveId,pointId}) => ({role,objectiveId,pointId}));
@@ -71,6 +89,22 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   for(const r of rows)if(!r._locationConflict&&r.dropoffId&&r._objectiveId?.startsWith('dropoff_'))
    markers.push({role:'dropoff',objectiveId:r._objectiveId,pointId:r.dropoffId});
   const reference=definitionDraft(c,places,catalog,missionDb,{wiki:wikiFor?.(c),markers,pickups:pickupIds,dropoffs:[...new Set(markerPlaces.filter(m=>m.role==='dropoff').map(m=>placeId(m.point)).filter(Boolean))]});
+  if(!useOriginal&&reference?.rows.some(r=>r._parcelContents)){
+   const parcelOrders=new Set();
+   for(const parcel of reference.rows.filter(r=>r._parcelContents)){
+    parcelOrders.add(parcel._objectiveId);
+    const suffix=parcel._objectiveId.slice('dropoff_'.length);
+    const names=new Set([...namedGoals.filter(g=>g.suffix===suffix).map(g=>key(g.commodity)),
+     ...rows.filter(r=>r._objectiveId===parcel._objectiveId).map(r=>key(r.commodity))]);
+    const confirmed=parcel._parcelContents.candidates?.filter(name=>names.has(key(name)));
+    if(!parcel.commodity&&names.size===1&&confirmed?.length===1){
+     parcel.commodity=confirmed[0];parcel._parcelContents.resource=confirmed[0];
+    }
+   }
+   // A parcel is counted in items. Never turn a HUD freight counter for its
+   // objective into another cargo row or replace its per-item contents.
+   rows=rows.filter(row=>!parcelOrders.has(row._objectiveId));
+  }
   // A single delivery counter can cover several fixed catalogue orders even
   // when all orders use one location pool. Keep their quantities exactly once.
   if(reference&&!useOriginal&&!reference.multipleDropoffs&&!reference.multiplePickups){
@@ -84,10 +118,18 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
    });
   }
   if(reference?.multiplePickups&&!reference.multipleDropoffs&&!useOriginal){
-   const matchesOrder=(row,base)=>(base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`);
+   const matchesOrder=(row,base)=>key(row.commodity)===key(base.commodity)&&
+    (base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`);
    // A single delivery counter can aggregate several pickup orders. Show that
    // evidence, but never assign the whole amount to just the first pickup.
-   rows=rows.filter(row=>{const base=reference.rows.find(b=>matchesOrder(row,b)),commodity=base?.commodity||row.commodity,siblings=reference.rows.filter(b=>key(b.commodity)===key(commodity)),complete=siblings.every(b=>rows.some(r=>matchesOrder(r,b)));if(siblings.length<2||complete)return true;quantityHints.push({commodity,scu:row.scu,dropoffId:row.dropoffId||reference.dropoffId,dropoffText:row._dropoffText});return false;});
+   rows=rows.filter(row=>{
+    const siblings=reference.rows.filter(b=>key(b.commodity)===key(row.commodity));
+    if(siblings.length<2||siblings.every(b=>rows.some(r=>matchesOrder(r,b))))return true;
+    // A contradictory or unbound order cannot qualify a shared goal total.
+    const bound=siblings.some(b=>matchesOrder(row,b))&&!row._locationConflict;
+    quantityHints.push({commodity:row.commodity,scu:row.scu,dropoffId:bound?(row.dropoffId||reference.dropoffId):'',dropoffText:row._dropoffText});
+    return false;
+   });
   }
   if(reference){if(!rows.length)rows=reference.rows;else if(!useOriginal){
    const observed=rows,used=new Set();rows=reference.rows.map(base=>{const available=observed.map((row,i)=>({row,i})).filter(({i})=>!used.has(i)),exact=available.filter(({row})=>(base._catalog?.objectives||[]).some(id=>row._objectiveId===`dropoff_${id}_${base._catalog.orderIndex}`)),matches=exact.length?exact:available.filter(({row})=>key(row.commodity)===key(base.commodity)&&(!base.dropoffId||row.dropoffId===base.dropoffId));if(matches.length!==1)return base;const {row,i}=matches[0];used.add(i);return {...base,...row,commodity:base.commodity,pickupId:reference.multiplePickups?base.pickupId:row.pickupId||base.pickupId,dropoffId:row._locationConflict?'':row.dropoffId||base.dropoffId};});for(const [i,row] of observed.entries())if(!used.has(i))rows.push({...row,pickupId:reference.multiplePickups?'':row.pickupId||reference.pickupId,dropoffId:row.dropoffId||reference.dropoffId});
@@ -105,6 +147,26 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   }
   for(const role of ['pickup','dropoff'])for(const id of reference?.catalogStops?.[role]||[])routeStops[role].add(id);
   for(const r of rows)for(const role of ['pickup','dropoff'])if(r[role+'Id'])routeStops[role].add(r[role+'Id']);
+  // Two different required stops drawn from the same two gateways determine
+  // the itinerary even when the order-to-gateway allocation remains unknown.
+  const covered=new Set();
+  const profile=c.gameBuild?.status==='known'&&c.gameBuild.value===distinctStops.build
+    ?distinctStops.profiles[distinctStops.definitions[c.definitionId]]:null;
+  if(profile){
+   const [token,...pairs]=profile.split(' ');
+   for(const pair of pairs){
+    const [role,i,j]=pair.split('/');
+    const sides=[i,j].map(slot=>markerMatches.filter(m=>m.objectiveId===role+'_'+token+'_'+slot));
+    const [a,b]=sides.map(side=>side.find(m=>m.zoneHost));
+    if(!a||!b||!a.scope||a.scope!==b.scope||a.zoneHost===b.zoneHost||a.candidateIds.length!==2||
+       !a.candidateIds.every(Boolean)||a.candidateIds[0]===a.candidateIds[1])continue;
+    const consistent=sides.every((side,k)=>side.every(m=>m.candidateIds.length===2&&
+      m.candidateIds.every((id,n)=>id===a.candidateIds[n])&&(!m.zoneHost||m.zoneHost===[a,b][k].zoneHost)));
+    if(!consistent||a.pointId&&a.pointId===b.pointId)continue;
+    for(const id of a.candidateIds)routeStops[role].add(id);
+    covered.add(a.objectiveId);covered.add(b.objectiveId);
+   }
+  }
   // Some clients put a complete direct itinerary in the acceptance title,
   // before any objective marker has spawned.
   if(/haul|cargo|freight|delivery|운송|배송|배달|수송/i.test(c.title||'')){
@@ -122,14 +184,39 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   // A list of known stops is usable only once every observed freight objective
   // has a location. An unmatched marker otherwise silently removes a real stop.
   const hasUnlocatedObjective = observedMarkers.some(m =>
-   (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId));
-  const observedStops=!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
+   (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId)&&!covered.has(m.objectiveId));
+  // A later objective can introduce another required stop. A complete pair
+  // for the first order is insufficient when another site variable is unbound.
+  const required=reference?.expectedStopGroups??expectedFreightStopGroups(c);
+  const conflictingGroup=required&&['pickup','dropoff'].some(role=>required[role].some(group=>{
+   const sites=new Set(group.flatMap(id=>[...(byObjective.get(id)||[])]));
+   return sites.size>1;
+  }));
+  function locatedGroup(role,group) {
+   if(group.some(id=>byObjective.has(id)||covered.has(id)))return true;
+   if(required[role].length===1&&routeStops[role].size===1)return true;
+   return reference?.rows.some(row=>{
+    if(!row[role+'Id'])return false;
+    const slot=row._catalog?.orderIndex;
+    if(row._catalog?.objectives?.some(token=>group.includes(role+'_'+token+'_'+slot)))return true;
+    return row._objectiveId?.startsWith('dropoff_')&&group.includes(role+'_'+row._objectiveId.slice(8));
+   });
+  }
+  const missingGroup=required&&['pickup','dropoff'].some(role=>required[role].some(group=>!locatedGroup(role,group)));
+  const observedStops=!missingGroup&&!conflictingGroup&&!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
    new Set([...pickup,...dropoff]).size>1&&
    (!rows.length||rows.some(r=>!r.pickupId||!r.dropoffId))?{pickup,dropoff}:null;
   rows=rows.map(({_objectiveId,...row})=>row);
   const ended=c.status==='end-observed'||c.participation?.state==='left-observed';
   const card={id:c.missionId,title:text((reference?.basis==='exact-template-name'?c.title:null)||reference?.title||c.title||'수신한 계약'),company:reference?.company||'',definition:reference?{id:reference.id,basis:reference.basis,version:reference.version,rank:reference.rank,source:reference.source}:null,observedDefinitionId:idPattern.test(c.definitionId||'')?c.definitionId:null,acceptedAt:c.acceptedAt||null,ended,conflict:c.status==='conflict'||!!c.conflicts?.length||rows.some(r=>r._locationConflict),rows,pickupNames:[...new Set(markerPlaces.filter(p=>p.role==='pickup').map(p=>p.point.name))],pendingType:!reference&&(c.status==='classification-pending'||!(c.markerObservations||[]).some(m=>m.hauling))};
   if (/[가-힣]/.test(c.title || '')) card.koreanTitle = text(c.title);
+  // Only an original, explicit local HUD acceptance can claim an offered screen.
+  const acceptance=c.acceptanceObservations?.find(e=>e.at===c.acceptedAt&&e.actor==='local-hud'&&e.title===c.title);
+  if(acceptance?.at&&acceptance.title&&!c.participation?.shared&&!c.participation?.reentryObserved)
+   card.offerAcceptance={at:acceptance.at,title:acceptance.title};
+  if(conflictingGroup)card.conflict=true;
+  if(required?.pickup.length>1||required?.dropoff.length>1||pickup.length>1||dropoff.length>1)
+   card.multipleFreightStops=true;
   // Only a known single-order definition and a delivery counter observed on
   // this accepted instance can distinguish same-title receipts by quantity.
   const observedDeliveries=(c.quantityObservations||[]).filter(q=>q.unit==='SCU'&&q.objectiveId?.startsWith('dropoff_'));
@@ -149,9 +236,13 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
    if(Number.isSafeInteger(total)&&total>0)card.singleDeliveryScu=total;
   }
   if(reference?.lookupMetadata)card.lookupMetadata=reference.lookupMetadata;
+  if(reference?.basis==='definition-id'&&c.gameBuild?.status==='known'&&
+     (String(reference.version)===String(c.gameBuild.value)||String(reference.version).toLowerCase().endsWith('-live.'+c.gameBuild.value)))card.quantityBoundsVerified=true;
   if(observedStops)card.observedStops=observedStops;
+  const source=freightSource(c,observedMarkers);
+  if(source)card.freightSource=source;
   if(quantityHints.length)card.quantityHints=quantityHints;
-  card.signature=JSON.stringify([card.ended,card.conflict,card.rows,card.quantityHints,...(observedStops?[observedStops]:[])]);unique.set(card.id,card);
+  card.signature=JSON.stringify([card.ended,card.conflict,card.rows,card.quantityHints,...(card.quantityBoundsVerified&&quantityHints.length?['build-bounds']:[]),...(observedStops?[observedStops]:[])]);unique.set(card.id,card);
  }
  return {blocked:false,cards:[...unique.values()].sort((a,b)=>(b.acceptedAt||'').localeCompare(a.acceptedAt||'')||a.id.localeCompare(b.id))};
 }
@@ -186,15 +277,65 @@ export function cardCertainty(card){
  return confirmed?'boxes':'quantity';
 }
 
+function applyRequiredTotal(rows,scu,{useBounds=true,manual=false}={}){
+ if(!rows.length||!Number.isSafeInteger(scu)||scu<1||scu>rows.length*10000)throw Error('invalid-delivery-total');
+ // A hand-delivered parcel has an item count and separate fractional contents.
+ // It cannot be a variable in a whole-SCU freight reservation.
+ if(rows.some(row=>row._parcelContents))throw Error('invalid-delivery-total');
+ if(manual&&rows.length===1){
+  rows[0].scu=scu;rows[0]._scuEstimated=false;rows[0]._scuAssumed=false;return;
+ }
+ const remaining=rows.filter(row=>!actualQuantity(row));
+ const known=rows.filter(actualQuantity).reduce((sum,row)=>sum+row.scu,0);
+ if(!remaining.length&&scu!==known)throw Error('conflicting-delivery-total');
+ if(remaining.length===1&&scu-known>10000)throw Error('invalid-delivery-total');
+ const ranges=remaining.map(row=>{
+  const bounds=row._quantityBounds;
+  const valid=useBounds&&bounds?.unit==='SCU'&&Number.isSafeInteger(bounds.max)&&bounds.max>=1&&
+   (bounds.min==null||Number.isSafeInteger(bounds.min)&&bounds.min<=bounds.max);
+  return valid?[Math.max(1,bounds.min||1),bounds.max]:[1,scu];
+ });
+ const min=known+ranges.reduce((sum,[low])=>sum+low,0);
+ const max=known+ranges.reduce((sum,[,high])=>sum+high,0);
+ if(scu<min||scu>max)throw Object.assign(Error('delivery-total-outside-bounds'),{min,max});
+ remaining.forEach((row,i)=>{
+  // Eliminate the other orders using their full allowed ranges. Only a
+  // singleton interval identifies this pickup's share of the delivery.
+  const [low,high]=ranges[i];
+  const first=Math.max(low,scu-(max-high)),last=Math.min(high,scu-(min-low));
+  if(first===last&&first<=10000){row.scu=first;row._scuEstimated=false;row._scuAssumed=false;}
+ });
+}
+
 export function withDeliveryTotal(draft,dropoffId,scu){
  const next=structuredClone(draft),rows=next.cargo.filter(r=>r.dropoffId===dropoffId);
- if(!rows.length||!Number.isSafeInteger(scu)||scu<1||scu>rows.length*10000)throw Error('invalid-delivery-total');
- const unknown=rows.filter(r=>r._scuEstimated||r._scuAssumed||!Number.isSafeInteger(r.scu)||r.scu<=0),known=rows.filter(r=>!unknown.includes(r)).reduce((n,r)=>n+r.scu,0);
- if(rows.length===1){rows[0].scu=scu;rows[0]._scuEstimated=false;rows[0]._scuAssumed=false;}
- else if(unknown.length===1){const remaining=scu-known;if(remaining<1||remaining>10000)throw Error('invalid-delivery-total');unknown[0].scu=remaining;unknown[0]._scuEstimated=false;unknown[0]._scuAssumed=false;}
- else if(!unknown.length&&scu!==known)throw Error('conflicting-delivery-total');
- else if(unknown.length>1){const bounded=unknown.every(r=>r._quantityBounds?.unit==='SCU'&&Number.isSafeInteger(r._quantityBounds.max)&&r._quantityBounds.max>0);if(bounded){const min=known+unknown.reduce((n,r)=>n+(r._quantityBounds.min>0?r._quantityBounds.min:1),0),max=known+unknown.reduce((n,r)=>n+r._quantityBounds.max,0);if(scu<min||scu>max){const error=Error('delivery-total-outside-bounds');error.min=min;error.max=max;throw error;}}}
+ applyRequiredTotal(rows,scu,{manual:true});
  next._deliveryTotals=[...(next._deliveryTotals||[]).filter(t=>t.dropoffId!==dropoffId),{dropoffId,scu}];return next;
+}
+
+export function withObservedDeliveryTotals(card){
+ const draft={cargo:card.rows,_deliveryTotals:[...(card.deliveryTotals||[])]};
+ if(!card.quantityHints?.length)return draft;
+ draft.cargo=structuredClone(card.rows);
+ for(const {dropoffId,rows} of deliveryGroups(draft)){
+  const hints=card.quantityHints.filter(h=>h.dropoffId===dropoffId);
+  if(!dropoffId||!hints.length||rows.some(r=>!r.commodity))continue;
+  let total=0,complete=true;
+  for(const [item,members] of Map.groupBy(rows,row=>key(row.commodity))){
+   const matching=hints.filter(h=>key(h.commodity)===item);
+   if(!matching.length&&members.every(actualQuantity)){total+=members.reduce((n,r)=>n+r.scu,0);continue;}
+   if(matching.length!==1||draft.cargo.some(r=>!r.dropoffId&&(!r.commodity||key(r.commodity)===item))){
+    complete=false;continue;
+   }
+   try{
+    applyRequiredTotal(members,matching[0].scu,{useBounds:card.quantityBoundsVerified===true});
+    total+=matching[0].scu;
+   }catch{complete=false;}
+  }
+  if(complete&&hints.every(h=>rows.some(r=>key(h.commodity)===key(r.commodity)))&&
+     !draft._deliveryTotals.some(t=>t.dropoffId===dropoffId))draft._deliveryTotals.push({dropoffId,scu:total});
+ }
+ return draft;
 }
 
 export class InboxSelection {

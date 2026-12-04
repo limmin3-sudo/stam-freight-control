@@ -6,6 +6,7 @@ import {pollScreenChoice,waitForReadButton} from './screen-relay';
 import {pendingFrames,stageFrame,clearPending,type PendingFrame} from './screen-archive';
 import {spokenScreenChoice,frameCandidates,retryFrame,withScreens} from './contract-screen';
 import {captureContracts,type ReadOnce,type ReadOutcome} from './game-capture';
+import {offerSession} from './contract-offer-session';
 
 function OriginalFrame({frame}:{frame:Frame}){
  const [url,setUrl]=useState('');
@@ -18,12 +19,16 @@ export function ScreenOriginals({frames,en}:{frames:Frame[];en:boolean}){
  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>{en?'Captured contract':'게임 계약 원본'} · {frames.length}</summary>
   {open&&frames.map(f=><OriginalFrame key={f.key} frame={f}/>)}</details>;
 }
-type Props={jobs:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>};
+type Props={jobs:Job[];liveJobs?:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>};
 export function ContractScreenReader(props:Props){
  const {en,locked,jobs}=props,latest=useRef(props);latest.current=props;
  const controller=useRef<AbortController|null>(null),alive=useRef(false),trigger=useRef<ReadOnce|null>(null);
+ const [autoRead,setAutoRead]=useState(true);
  const [language,setLanguage]=useState<'eng'|'kor'>(en?'eng':'kor');
  const [running,setRunning]=useState(false),[armed,setArmed]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+ const offers=useRef<ReturnType<typeof offerSession>|null>(null);
+ const [offerBuffered,setOfferBuffered]=useState(false);
+ useEffect(()=>{void offers.current?.reconcile();},[props.liveJobs,locked]);
  const [pending,setPending]=useState<PendingFrame[]>([]),[saving,setSaving]=useState(false);
  const available=jobs.filter(j=>j.signature&&(j.state==='ready'||j.state==='incomplete'));
  const assigning=useRef(false),picker=useRef<{token:string;key:string}|null>(null);
@@ -44,26 +49,51 @@ export function ContractScreenReader(props:Props){
  async function start(){
   if(controller.current||locked)return;
   const ctl=new AbortController();controller.current=ctl;setRunning(true);
+  const waiting=en?'Offer details read · waiting for a matching acceptance.':'제안 내용 읽음 · 일치하는 수락 기록 대기 중';
+  const session=offerSession(()=>!latest.current.locked?latest.current.liveJobs:undefined,
+    async(job,frame)=>{await save(job,frame);},
+    hasFrame=>{if(alive.current){
+      setOfferBuffered(hasFrame);
+      setNotice(prior=>hasFrame?waiting:prior===waiting?'':prior);
+    }},
+    ()=>{if(alive.current)setNotice(en?'Could not save the offer on its receipt. Retrying…':'수락 카드에 화면을 저장하지 못해 다시 시도합니다.');});
+  offers.current=session;
+  ctl.signal.addEventListener('abort',()=>session.stop(),{once:true});
   let capturedIds:string[]=[];
+  let lastAutomatic='',automatic=false;
   setNotice(en?'Select the Star Citizen window.':'Star Citizen 게임 창을 선택하세요.');
-  try{await captureContracts(language,ctl.signal,async frame=>{
+  try{await captureContracts(language,ctl.signal,async (frame,sample)=>{
    if(ctl.signal.aborted||latest.current.locked)return {code:'cancel'};
+   if(sample.tab==='offer'){
+    if(frame.offerTab){
+     session.decoded(frame,sample);
+     if(!latest.current.liveJobs)setNotice(en?'Connect the live game log to link offers at acceptance.':'수락 시 제안 화면을 연결하려면 실시간 게임 로그를 연결하세요.');
+    }
+    return {code:'cancel'};
+   }
+   const key=JSON.stringify([capturedIds,frame.missionId,frame.title,frame.pay,frame.goals,frame.continuations]);
+   if(automatic&&lastAutomatic===key)return {code:'cancel'};
    const match=retryFrame(frame,capturedIds,latest.current.jobs);
-   if(match)return save(match,frame);
+   if(match){
+    if(automatic&&!missingFields(match).length)return {code:'cancel'};
+    const result=await save(match,frame);lastAutomatic=key;return result;
+   }
    await stageFrame(frame,capturedIds);
+   lastAutomatic=key;
    if(!ctl.signal.aborted){setPending(await pendingFrames());setNotice(en?'Screen saved. Waiting for matching log evidence.':'화면을 보관했어요. 새 수신 정보가 들어오면 다시 대조합니다.');}
    return {code:'choose'};
   },read=>{
    setArmed(true);
-   setNotice(en?'Open the accepted contract objectives and tap the talk shortcut once.':'진행 중인 계약의 상세 목표를 열고 말하기 단축키를 짧게 누르세요.');
+   setNotice(autoRead?(en?'Accept offers in the game as usual. Visible objectives are linked to the new receipt.':'게임에서 평소처럼 계약을 수락하세요. 화면에 보인 목표를 새 수락 카드에 연결합니다.'):(en?'Open the contract objectives and tap the talk shortcut once.':'게임에서 계약 목표를 열고 말하기 단축키를 짧게 누르세요.'));
    let reading=false;
-   const once:ReadOnce=async()=>{
+   const once:ReadOnce=async(changedOnly=false)=>{
     if(reading||ctl.signal.aborted)return {code:'cancel'};
     capturedIds=latest.current.jobs.filter(j=>j.state==='ready'||j.state==='incomplete').map(j=>j.id);
-    reading=true;setBusy(true);
+    if(changedOnly&&!latest.current.jobs.some(j=>capturedIds.includes(j.id)&&missingFields(j).length))return {code:'cancel'};
+    reading=true;automatic=changedOnly;setBusy(true);
     try{
-     const result=await read();
-     if(result.code==='unreadable'&&alive.current)setNotice(en?'Show the objective rows and read again.':'계약의 목표 줄이 보이도록 화면을 옮기고 다시 눌러주세요.');
+     const result=await read(changedOnly);
+     if(!changedOnly&&result.code==='unreadable'&&alive.current)setNotice(en?'Show the objective rows and read again.':'계약의 목표 줄이 보이도록 화면을 옮기고 다시 눌러주세요.');
      return result;
     }catch{
      if(ctl.signal.aborted)return {code:'cancel'};
@@ -72,10 +102,14 @@ export function ContractScreenReader(props:Props){
     }finally{reading=false;if(alive.current)setBusy(false);}
    };
    trigger.current=once;
+   if(autoRead){
+    const timer=setInterval(()=>{if(!assigning.current&&!picker.current)void once(true);},2500);
+    ctl.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+   }
    void waitForReadButton(ctl.signal,once);
-  });}
+  },session.sample,autoRead);}
   catch(e){if(alive.current&&!ctl.signal.aborted)setNotice(e instanceof Error?e.message:String(e));}
-  finally{ctl.abort();controller.current=null;trigger.current=null;if(alive.current){setRunning(false);setArmed(false);}}
+  finally{ctl.abort();offers.current=null;controller.current=null;trigger.current=null;if(alive.current){setRunning(false);setArmed(false);}}
  }
  async function finishPending(entry:PendingFrame,job?:Job){
   if(assigning.current||locked)return;
@@ -138,11 +172,12 @@ export function ContractScreenReader(props:Props){
  },[choiceStamp,saving]);
  const labels:Record<string,string>=en?{pickup:'pickup',destination:'destination',quantity:'quantity',cargo:'goods'}:{pickup:'픽업지',destination:'배송지',quantity:'수량',cargo:'품목'};
  return <section aria-label={en?'Game contract capture':'게임 계약 읽기'}>
+  <label><input type="checkbox" checked={autoRead} disabled={running||locked} onChange={e=>setAutoRead(e.target.checked)}/>{en?'Automatically read contract details before and after acceptance':'수락 전후 계약 상세 자동 판독'}</label>
   <label>{en?'Game language':'게임 언어'} <select value={language} disabled={running||locked} onChange={e=>setLanguage(e.target.value==='eng'?'eng':'kor')}><option value="kor">{en?'Korean':'한국어'}</option><option value="eng">English</option></select></label>{' '}
   <button type="button" disabled={locked||!navigator.mediaDevices?.getDisplayMedia} onClick={()=>running?controller.current?.abort():void start()}>
    {running?(en?'Stop reading':'게임 화면 읽기 중지'):(en?'Read game contracts':'게임 계약 화면 읽기')}</button>
   {armed&&<button type="button" disabled={busy||locked} onClick={()=>void trigger.current?.()}>{busy?(en?'Reading…':'읽는 중…'):(en?'Read this screen once':'현재 화면 한 번 읽기')}</button>}
-  {notice&&<p role="status">{notice}</p>}
+  {notice&&<p role="status" data-offer-buffered={offerBuffered||undefined}>{notice}</p>}
   {frame&&<div><p>{en?'Saved screens awaiting a match':'계약 일치 확인 대기'} · {pending.length}</p>
    <p>{frame.title} {frame.goals.length?'·':(en?' · Scroll to the objectives':' · 목표 줄까지 스크롤하세요')} {frame.goals.map(g=>g.item+' '+g.total+' SCU → '+g.destination).join(' / ')}</p>
    <ScreenOriginals frames={[frame]} en={en}/>

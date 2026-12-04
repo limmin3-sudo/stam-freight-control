@@ -3,7 +3,7 @@ import {receiptChangeToken} from './flight-receipts';
 import type {ReceiptAction,ReceiptChange} from './flight-receipts';
 import type {useFlight} from './use-flight';
 import type {Locale} from './navigation';
-import {placeName} from './mission-trial';
+import {placeName,shipmentScu,shipmentUnit} from './mission-trial';
 import type {Job} from './mission-trial';
 import './flight-receipt-review.css';
 
@@ -20,7 +20,7 @@ export function FlightReceiptReview({flight,locale}:{flight:ReturnType<typeof us
   setActions(Object.fromEntries(changes.map(c=>[c.id,c.kind==='ended'?'exclude':c.canApply?'apply':'keep'])));
   setReview({changes,token:receiptChangeToken(changes),expected:JSON.stringify(flight.session)});
  }
- const details=(j:Job)=><><b>{j.title[n]}</b><ul>{j.shipments.map((s,i)=><li key={i}>{s.cargo[n]||t('품목 미확인','Unknown cargo')} · {s.scu?s.scu+' SCU':t('픽업 수량 미확인','Pickup share unknown')}<span>{placeName(s.from,n)} → {placeName(s.to,n)}</span></li>)}</ul>{Object.entries(j.reservations||{}).map(([id,total])=><p key={id}>{placeName(id,n)} · {t('배송 총량','Delivery total')} {total} SCU</p>)}<p>{t('보상','Reward')} · {j.rewardUnknown?t('미확인','Unknown'):j.pay.toLocaleString()+' aUEC'}</p></>;
+const details=(j:Job)=><><b>{j.title[n]}</b><ul>{j.shipments.map((s,i)=><li key={i}>{s.cargo[n]||t('품목 미확인','Unknown cargo')} · {shipmentScu(s)?shipmentScu(s)+' '+shipmentUnit([s],!!n,shipmentScu(s)):t('픽업 수량 미확인','Pickup share unknown')}<span>{placeName(s.from,n)} → {placeName(s.to,n)}</span></li>)}</ul>{Object.entries(j.reservations||{}).map(([id,total])=><p key={id}>{placeName(id,n)} · {t('배송 총량','Delivery total')} {total} {shipmentUnit(j.shipments.filter(s=>s.to===id),!!n,total)}</p>)}<p>{t('보상','Reward')} · {j.rewardUnknown?t('미확인','Unknown'):j.pay.toLocaleString()+' aUEC'}</p></>;
  if(!flight.receiptChanges.length)return null;
  return <>
   <aside className="receipt-update-notice" aria-label={t('운항 계약 변경','Flight contract changes')}>

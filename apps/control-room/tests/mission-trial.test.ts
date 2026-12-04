@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyDraft, itinerary, jobVolume, samples } from '../src/mission-trial.ts';
+import { emptyDraft, itinerary, jobVolume, samples, shipmentUnit } from '../src/mission-trial.ts';
+
+test('cryopod order counts retain their units in both locales and across saved receipts', () => {
+  const freight=samples[0]?.shipments[0];
+  assert.ok(freight);
+  const pod={...freight,cargoShape:'cryopod'};
+  assert.equal(shipmentUnit([pod],false,4),'포드');
+  assert.equal(shipmentUnit([pod],true,1),'pod');
+  assert.equal(shipmentUnit([{...freight,cargo:['냉동포드','CryoPod']}],true,4),'pods');
+  assert.equal(shipmentUnit([pod,freight],true),'planned SCU');
+  assert.equal(shipmentUnit([freight],false),'SCU');
+});
 
 test('split deliveries retain contract ownership, quantities and unload destinations', () => {
   const contract = samples.find(sample=>sample.id==='outpost')!;

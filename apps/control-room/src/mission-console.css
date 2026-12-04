@@ -1,5 +1,8 @@
 .manifest,.trial-brief{grid-column:1/-1;min-width:0;color:#e6f0f2}
 .manifest{--edge:#34515d;--muted:#abc1cb}
+.received-freight-route{margin:0 0 16px;padding:16px 20px;border:1px solid var(--edge);background:#102731}
+.received-freight-route ol{display:flex;flex-wrap:wrap;gap:8px 28px;padding-inline-start:24px}
+.received-freight-route summary{cursor:pointer}
 .manifest-config,.manifest-work,.manifest-summary,.trial-brief{border:1px solid #304955;background:#0d202a;padding:clamp(16px,2vw,30px)}
 .manifest-config{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px;background:#102731}
 .manifest label{display:grid;gap:6px;color:var(--muted);font-size:12px}

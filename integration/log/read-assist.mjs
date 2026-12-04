@@ -10,7 +10,7 @@ export function missingFields(job){
 
 export function receiptCategory(job){
  const title=(job.title||[]).join(' ');
- if(job.directEvidence?.cargo||job.singleDeliveryScu||job.hints?.length||
+ if(job.freightSource||job.directEvidence?.cargo||job.singleDeliveryScu||job.hints?.length||
     job.shipments.some(row=>row.cargo.some(Boolean)||row.scu>0)||
     /\bhaul(?:ing|er)?\b|freight|deliver(?:y|ies)|cargo (?:transport|run)|shipment|운송|배송|배달/.test(title.toLowerCase()))return 'freight';
  if(/combat (?:training|assistance)|bounty (?:hunt|assessment)|eliminate (?:the |hostile)|destroy (?:the |enemy)|전투 (?:실전)?훈련|현상금 사냥/i.test(title))return 'other';
