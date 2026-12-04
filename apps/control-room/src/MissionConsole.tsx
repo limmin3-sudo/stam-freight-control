@@ -309,7 +309,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       </div>
     </div>
     <div hidden={!contractsOpen} className="dispatch-contracts">
-    <ContractScreenReader jobs={scanned} en={locale==='en'} locked={locked||!!form} frames={archive.frames} attach={archive.attach}/>
+    <ContractScreenReader jobs={scanned} liveJobs={receipts.liveCards} en={locale==='en'} locked={locked||!!form} frames={archive.frames} attach={archive.attach}/>
     {archive.syncPending&&<p role="status">{t('원본 저장됨 · 네비게이터 동기화 재시도 중','Original saved · retrying Navigator sync')}</p>}
     {archive.error&&<p role="status">{t('계약 원본 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인하세요.','Contract originals are unavailable. Check browser storage.')}</p>}
     <details className="dispatch-intake" open={cards.length===0}>

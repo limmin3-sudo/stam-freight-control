@@ -1,4 +1,4 @@
-import {readFrame,type Frame} from './contract-screen';
+import {readFrame,readOfferFrame,type Frame} from './contract-screen';
 import {saveFrame} from './screen-archive';
 const local=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1';
 function endpoint(){
@@ -20,7 +20,7 @@ export async function relayFrame(id:string,frame:Frame,preview=false){
  const ep=endpoint();if(!ep)return;
  const image=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(frame.image);});
  const res=await fetch(ep.url,{method:'POST',headers:{...ep.headers,'Content-Type':'application/json'},credentials:ep.credentials,
-  signal:AbortSignal.timeout(4000),body:JSON.stringify({id,preview,header:frame.header,text:frame.text,image})});
+  signal:AbortSignal.timeout(4000),body:JSON.stringify({id,preview,header:frame.header,text:frame.text,image,offerDescription:frame.offerDescription})});
  if(!res.ok)throw Error('relay');
 }
 export function followScreens(changed:()=>void){
@@ -36,7 +36,8 @@ export function followScreens(changed:()=>void){
    for(const v of data.frames){
     if(stopped)return;
     const bytes=Uint8Array.from(atob(v.image.split(',')[1]),s=>s.charCodeAt(0));
-    const frame=readFrame(v.header,new Blob([bytes],{type:'image/jpeg'}),v.text);
+    const image=new Blob([bytes],{type:'image/jpeg'});
+    const frame=v.offerDescription?readOfferFrame(v.header,image,v.offerDescription,v.text):readFrame(v.header,image,v.text);
     if(frame)await saveFrame(v.id,frame);
    }
    if(!stopped&&data.frames.length){changed();delay=300;}

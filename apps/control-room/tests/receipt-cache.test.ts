@@ -6,6 +6,18 @@ import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiveReceipts,refr
 const raw=():Job=>({...structuredClone(samples[0]!),id:'accepted-A',state:'incomplete',signature:'evidence-A',shipments:[{...samples[0]!.shipments[0]!,scu:0}]});
 const reviewed=(source:Job):Job=>({...source,state:'ready',reviewedReceipt:true,pay:12345,shipments:source.shipments.map(r=>({...r,scu:22,boxes:[{size:2,count:11}]}))});
 
+test('local HUD exposure metadata never invalidates or gets invented by a saved correction',()=>{
+ const source=raw(),card=reviewed(source);
+ const saved=correctReceipt(receiveReceipts({phase:'loaded',cards:[source]},null),card);
+ const accepted={...source,offerAcceptance:{at:'2026-12-01T01:02:03.000Z',title:'Original HUD title'}};
+ const updated=receiveReceipts({phase:'loaded',cards:[accepted]},saved);
+ assert.deepEqual(effectiveReceipts(updated),[{...card,offerAcceptance:accepted.offerAcceptance}]);
+ const corrected=correctReceipt(updated,{...card,offerAcceptance:accepted.offerAcceptance});
+ const joined=receiveReceipts({phase:'loaded',cards:[source]},corrected);
+ assert.equal(effectiveReceipts(joined)[0]?.offerAcceptance,undefined);
+ assert.equal(effectiveReceipts(joined)[0]?.pay,card.pay);
+});
+
 test('recognizing a freight definition preserves a saved correction on the same receipt',()=>{
  const source=raw(),card=reviewed(source);
  const saved=correctReceipt(receiveReceipts({phase:'loaded',cards:[source]},null),card);

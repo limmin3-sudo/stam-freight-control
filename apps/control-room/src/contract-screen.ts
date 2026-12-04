@@ -4,9 +4,11 @@ import {currentLocationData,canonicalLocationId} from './personal-locations.mjs'
 import ko from '../../../data/stam-korean.json' with {type:'json'};
 import {pickupInstructions,screenKey,screenLocation,screenObjectives} from '../../../screen-objectives.mjs';
 import {parseMissionText} from '../../../ocr.mjs';
+import {offerRoute} from './offer-text.ts';
 
 type Goal={item:string;destination:string;pickups:string[];total:number;done:number};
-export type Frame={key:string;acceptedTab?:boolean;header:string;text:string;goals:Goal[];title:string;pay:number|null;missionId:string|null;image:Blob;continuations:{item:string;place:string}[]};
+type DirectRoute={from:string;to:string;item?:string};
+export type Frame={key:string;acceptedTab?:boolean;offerTab?:boolean;offerRoute?:DirectRoute;offerDescription?:string;header:string;text:string;goals:Goal[];title:string;pay:number|null;missionId:string|null;image:Blob;continuations:{item:string;place:string}[]};
 const norm=(s:string)=>screenKey(s) as string;
 const previousGoods:Record<string,string[]>=ko.previousGoods;
 const goods=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[[norm(en),en],...[kr,...(previousGoods[en]??[])].map(name=>[norm(name),kr])] as [string,string][]));
@@ -16,10 +18,20 @@ export function objectiveScore(text:string){
  return goals.reduce((sum,g)=>sum+4+(loc(g.destination)?5:0)+(g.pickups.some(loc)?5:0),0);
 }
 export function readFrame(text:string,image:Blob,original=text):Frame|null{
+ return parseFrame(text,image,original);
+}
+export function readOfferFrame(text:string,image:Blob,description:string,original=text+'\n'+description):Frame|null{
+ const locations=currentLocationData().locations;
+ const route=offerRoute(description,name=>screenLocation(name,locations,ko.places));
+ const item=route?.item&&itemIds.get(norm(route.item));
+ const frame=parseFrame(text,image,original,!!route);
+ return frame&&{...frame,offerTab:true,...(route?{offerDescription:description,offerRoute:{from:route.from,to:route.to,...(item?{item}:{})}}:{})};
+}
+function parseFrame(text:string,image:Blob,original:string,hasRoute=false):Frame|null{
  const goals:Goal[]=screenObjectives(text).map(g=>({...g,item:goods.get(norm(g.item))||g.item}));
  const cutoff=text.search(/(?:납품|배송|deliver(?:ed|y)?)\s*[:：]?\s*\d+\s*\//i);
  const continuations=pickupInstructions(cutoff<0?text:text.slice(0,cutoff));
- if(!goals.length&&!continuations.length&&!/주요\s*목표|Primary\s*Objectives/i.test(text))return null;
+ if(!hasRoute&&!goals.length&&!continuations.length&&!/주요\s*목표|Primary\s*Objectives/i.test(text))return null;
  const parsed=parseMissionText(text);
  const title=parsed.title.split(/\s{3,}|\s+Contract Availability/i)[0]!.trim();
  const rewardLine=text.split('\n').find(l=>/^\s*(?:Reward\b|보상)(?:\s|[:：])/i.test(l));
@@ -32,6 +44,7 @@ const available=(job:Job)=>job.state==='ready'||job.state==='incomplete';
 function sameGoods(row:Shipment,item:string){return row.cargo.some(c=>norm(c)===norm(item));}
 // Never use a catalogue cargo range or the number of blank fields to break a tie.
 const itemIds=new Map(Object.entries(ko.goods).flatMap(([en,kr])=>[en,kr,...(previousGoods[en]??[])].map(name=>[norm(name),en] as const)));
+const itemKey=(name:string)=>norm(itemIds.get(norm(name))||(/^[\x20-\x7e]+$/.test(name)?name:''));
 const untitled=(j:Job)=>!j.title.some(t=>t&&t!=='수신한 계약'&&t!=='—');
 // Korean OCR can render a short Hangul word as Latin glyphs. Both unchanged
 // sides must anchor the same full title. The match still needs log evidence.
@@ -42,23 +55,30 @@ function damagedTitle(observed:string,expected:string){
  const missing=name.length-gap[1]!.length-gap[2]!.length;
  return missing>=1&&missing<=4&&name.startsWith(gap[1]!)&&name.endsWith(gap[2]!);
 }
+export function instanceScreenEvidence(frame:Frame,job:Job):'consistent'|'contradictory'|'unknown'{
+ const goal=frame.goals.length===1?frame.goals[0]:undefined;
+ const loc=(name:string)=>screenLocation(name,currentLocationData().locations,ko.places);
+ const direct=frame.offerTab&&frame.offerRoute;
+ if(direct&&!directOfferRoute(job,[frame],frame.goals,loc))return 'contradictory';
+ const from=goal?.pickups.length===1?loc(goal.pickups[0]!):direct&&direct.from;
+ const to=goal?loc(goal.destination):direct&&direct.to;
+ const item=itemKey(goal?.item||(direct&&direct.item)||'');
+ if(frame.pay!==null&&!job.rewardUnknown&&job.pay!==frame.pay)return 'contradictory';
+ if(goal?.total&&job.singleDeliveryScu&&job.singleDeliveryScu!==goal.total)return 'contradictory';
+ const e=job.directEvidence;
+ const known=e&&itemKey(e.cargo);
+ if(item&&known&&item!==known||from&&e?.from&&canonicalLocationId(e.from)!==from||
+  to&&e?.to&&canonicalLocationId(e.to)!==to)return 'contradictory';
+ if(goal?.total&&goal.total===job.singleDeliveryScu||item&&known&&item===known||
+  from&&e?.from&&from===canonicalLocationId(e.from)||to&&e?.to&&to===canonicalLocationId(e.to))return 'consistent';
+ return 'unknown';
+}
 export function frameCandidates(frame:Frame,jobs:Job[]){
  if(frame.missionId)return jobs.filter(j=>j.id.toLowerCase()===frame.missionId?.toLowerCase());
  if(!frame.acceptedTab||!frame.title)return [];
- const goal=frame.goals.length===1?frame.goals[0]:undefined;
- const loc=(name:string)=>screenLocation(name,currentLocationData().locations,ko.places);
- const from=goal?.pickups.length===1?loc(goal.pickups[0]!):'';
- const to=goal?loc(goal.destination):'';
- const item=goal&&itemIds.get(norm(goal.item));
  return jobs.filter(job=>{
   if(!untitled(job)&&!job.title.some(t=>norm(t)===norm(frame.title)||damagedTitle(frame.title,t)))return false;
-  if(frame.pay!==null&&!job.rewardUnknown&&job.pay!==frame.pay)return false;
-  if(goal?.total&&job.singleDeliveryScu&&job.singleDeliveryScu!==goal.total)return false;
-  const e=job.directEvidence;
-  if(!e)return true;
-  const known=itemIds.get(norm(e.cargo));
-  return !(item&&known&&item!==known||from&&e.from&&canonicalLocationId(e.from)!==from||
-   to&&e.to&&canonicalLocationId(e.to)!==to);
+  return instanceScreenEvidence(frame,job)!=='contradictory';
  });
 }
 export function matchFrame(frame:Frame,jobs:Job[]){
@@ -181,13 +201,46 @@ export function withScreens(job:Job,frames:Frame[]):Job{
    used.add(next.id);
   }
  }
+ const direct=directOfferRoute(job,frames,goals,loc);
+ if(direct){
+  if(!shipments.length)shipments.push({id:job.id+'-screen-0-0',from:'',to:'',cargo:['',''],scu:0});
+  for(const row of shipments){
+   const single=shipments.length===1;
+   const confirmedScu=single&&!row.scu&&job.singleDeliveryScu;
+   if(!row.from||!row.to||single&&direct.item&&!row.cargo.some(Boolean)||confirmedScu){
+    row.from||=direct.from;row.to||=direct.to;
+    if(single&&direct.item&&!row.cargo.some(Boolean))row.cargo=[(ko.goods as Record<string,string>)[direct.item]||direct.item,direct.item];
+    if(confirmedScu)row.scu=confirmedScu;
+    used.add(row.id);
+   }
+  }
+ }
  if(!used.size)return job;
  for(const id of needTotal)if(!unresolved.has(id)&&!reservations[id]&&shipments.filter(r=>r.to===id).every(r=>used.has(r.id)))reservations[id]=groupTotals.get(id)!;
  const recent=job.rewardUnknown?[...frames].reverse().find(f=>f.pay!==null):undefined;
  const form={...job,shipments,reservations,pay:recent?.pay??job.pay,rewardUnknown:recent?false:job.rewardUnknown};
  try{
   const reviewed=reviewReceipt(job,form,true);
-  if(reviewed.shipments.some(r=>!r.from||!r.to))reviewed.state='incomplete';
+  if(reviewed.shipments.some(r=>!r.from||!r.to||!r.cargo.some(Boolean)))reviewed.state='incomplete';
   return !job.reviewedReceipt||job.screenReviewed?{...reviewed,screenReviewed:true}:reviewed;
  }catch{return job;}
+}
+
+function directOfferRoute(job:Job,frames:Frame[],goals:Goal[],loc:(name:string)=>string){
+ const routes=frames.flatMap(f=>f.offerTab&&f.offerRoute?[f.offerRoute]:[]);
+ const route=routes[0];
+ if(!route||job.multipleFreightStops||routes.some(r=>r.from!==route.from||r.to!==route.to))return;
+ const agrees=(raw:string|undefined,id:string)=>!raw||canonicalLocationId(raw)===id;
+ if(!agrees(job.directEvidence?.from,route.from)||!agrees(job.directEvidence?.to,route.to)||
+  job.shipments.some(r=>!agrees(r.from,route.from)||!agrees(r.to,route.to)||
+   r.pickupFacility&&!r.from&&loc(r.pickupFacility[1])!==route.from||
+   r.deliveryFacility&&!r.to&&loc(r.deliveryFacility[1])!==route.to)||
+  job.observedStops?.pickup.some(id=>!agrees(id,route.from))||job.observedStops?.dropoff.some(id=>!agrees(id,route.to))||
+  job.hints?.some(h=>!agrees(h.place,route.to))||Object.keys(job.reservations||{}).some(id=>!agrees(id,route.to))||
+  goals.some(g=>g.pickups.some(p=>loc(p)!==route.from)||g.destination&&loc(g.destination)!==route.to))return;
+ const commodities=[...new Set(routes.flatMap(r=>r.item?[r.item]:[]))];
+ if(commodities.length>1)return;
+ const item=commodities[0],single=job.shipments.length===1&&job.shipments[0];
+ if(item&&single&&single.cargo.some(Boolean)&&!single.cargo.some(c=>itemKey(c)===itemKey(item)))return;
+ return {from:route.from,to:route.to,item};
 }

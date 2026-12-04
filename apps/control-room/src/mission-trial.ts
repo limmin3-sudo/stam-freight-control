@@ -31,6 +31,8 @@ export function shipmentUnit(rows:Shipment[], en:boolean, amount?:number) {
 }
 export type Job = { id:string; title:Name; shipments:Shipment[]; pay:number; rewardUnknown?:boolean; singleDeliveryScu?:number; directEvidence?:{cargo:string;from:string;to:string}; signature?:string; reviewedReceipt?:boolean; screenReviewed?:boolean; observedStops?:{pickup:string[];dropoff:string[]}; reservations?:Record<string,number>;
   freightSource?:'definition'|'objectives';
+  multipleFreightStops?:true;
+  offerAcceptance?:{at:string;title:string};
   referenceInfo?:{freightDefinitionId?:string;values:Record<string,unknown>;provenance:Record<string,string[]>;sources:Record<string,{name:string;version:string;url?:string}>};
   mission?:Partial<import('./flight-types').Mission>&Pick<import('./flight-types').Mission,'cargo'>;
   state?:'ready'|'incomplete'|'ended'|'conflict'; hints?:{cargo:string;scu:number;place:string;name?:string}[] };

@@ -21,7 +21,7 @@ export function reviewReceipt(source,form,allowUnknown=false,groupBoxes=reservat
       ...(row.parcelContents?{_parcelContents:row.parcelContents}:{})
     }))
   };
-  const byRow=new Map(source.shipments.map((row,i)=>[row.id,{row,cargo:original.cargo[i]}]));
+  const byRow=new Map(source.shipments.flatMap((row,i)=>original.cargo[i]?[[row.id,{row,cargo:original.cargo[i]}]]:[]));
   const changedGroups=new Set(), changedDestinations=new Set();
   const mark=cargo=>{
     changedGroups.add(JSON.stringify([cargo.pickupId,cargo.dropoffId]));

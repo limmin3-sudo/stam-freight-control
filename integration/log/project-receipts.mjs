@@ -46,6 +46,8 @@ function receipt(raw) {
     :indexed||base;
   return {id:raw.id,title:[raw.koreanTitle || raw.title,raw.title],shipments,pay:raw.reward||0,rewardUnknown:!raw._rewardKnown,reservations,referenceInfo:referenceInfo||undefined,
     ...(raw.freightSource?{freightSource:raw.freightSource}:{}),
+    ...(raw.multipleFreightStops?{multipleFreightStops:true}:{}),
+    ...(raw.offerAcceptance?{offerAcceptance:raw.offerAcceptance}:{}),
     ...(raw.observedStops?{observedStops:{pickup:raw.observedStops.pickup.map(id=>chartIds.get(id)),dropoff:raw.observedStops.dropoff.map(id=>chartIds.get(id))}}:{}),
     ...(raw.directEvidence?{directEvidence:{cargo:raw.directEvidence.cargo,from:chartIds.get(raw.directEvidence.from)||'',to:chartIds.get(raw.directEvidence.to)||''}}:{}),
     ...(raw.singleDeliveryScu?{singleDeliveryScu:raw.singleDeliveryScu}:{}),

@@ -118,5 +118,6 @@ export function useLogReceipts(){
   }catch(error){if(serial===generation.current&&(error as Error).name!=='AbortError'){stopWatching();failed();}}
  }
  const cards=useMemo(()=>effectiveReceipts(cache),[cache]);
- return {phase,fileUnavailable,rawCards:cache?.cards||[],cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion};
+ const liveCards=phase==='loaded'&&!cached&&watching&&(source==='browser'||source==='companion'&&connection==='watching')?cache?.cards:undefined;
+ return {phase,fileUnavailable,rawCards:cache?.cards||[],liveCards,cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion};
 }

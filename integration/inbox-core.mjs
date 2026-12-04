@@ -210,7 +210,13 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   const ended=c.status==='end-observed'||c.participation?.state==='left-observed';
   const card={id:c.missionId,title:text((reference?.basis==='exact-template-name'?c.title:null)||reference?.title||c.title||'수신한 계약'),company:reference?.company||'',definition:reference?{id:reference.id,basis:reference.basis,version:reference.version,rank:reference.rank,source:reference.source}:null,observedDefinitionId:idPattern.test(c.definitionId||'')?c.definitionId:null,acceptedAt:c.acceptedAt||null,ended,conflict:c.status==='conflict'||!!c.conflicts?.length||rows.some(r=>r._locationConflict),rows,pickupNames:[...new Set(markerPlaces.filter(p=>p.role==='pickup').map(p=>p.point.name))],pendingType:!reference&&(c.status==='classification-pending'||!(c.markerObservations||[]).some(m=>m.hauling))};
   if (/[가-힣]/.test(c.title || '')) card.koreanTitle = text(c.title);
+  // Only an original, explicit local HUD acceptance can claim an offered screen.
+  const acceptance=c.acceptanceObservations?.find(e=>e.at===c.acceptedAt&&e.actor==='local-hud'&&e.title===c.title);
+  if(acceptance?.at&&acceptance.title&&!c.participation?.shared&&!c.participation?.reentryObserved)
+   card.offerAcceptance={at:acceptance.at,title:acceptance.title};
   if(conflictingGroup)card.conflict=true;
+  if(required?.pickup.length>1||required?.dropoff.length>1||pickup.length>1||dropoff.length>1)
+   card.multipleFreightStops=true;
   // Only a known single-order definition and a delivery counter observed on
   // this accepted instance can distinguish same-title receipts by quantity.
   const observedDeliveries=(c.quantityObservations||[]).filter(q=>q.unit==='SCU'&&q.objectiveId?.startsWith('dropoff_'));
