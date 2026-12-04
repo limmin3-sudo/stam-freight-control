@@ -11,13 +11,30 @@ test('known-install search prefers a unique LIVE, never arbitrarily selects mult
  const root=path.join('games','StarCitizen'),live=path.join(root,'LIVE','Game.log');
  const files=new Map([[live,10],[path.join(root,'PTU','Game.log'),100]]);
  const inspect=async file=>{if(!files.has(file))throw Error('absent');return {isFile:()=>true,mtimeMs:files.get(file)};};
- const found=await discoverLogs({roots:[root],inspect});
+ const found=await discoverLogs({roots:[root],inspect,launcherLog:null});
  assert.equal(found.length,2);assert.equal(automaticLog(found),live);
  assert.equal(automaticLog(found.filter(f=>f.channel==='PTU')),null);
  assert.equal(automaticLog([...found,{channel:'LIVE',file:'/other/LIVE/Game.log'}]),null);
  const roots=installationRoots({ProgramFiles:'C:\\Program Files'},['C:','D:']);
  assert.ok(roots.includes('C:\\Program Files\\Roberts Space Industries\\StarCitizen'));
  assert.equal(new Set(roots.map(r=>r.toLowerCase())).size,roots.length);assert.ok(roots.length<48);
+});
+test('the latest local LIVE launch resolves a custom install and disambiguates separate LIVE logs',async()=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'stam-launcher-discovery-'));
+ try{
+  const launcherLog=path.join(dir,'log.log');
+  const custom=String.raw`G:\Library (games)\RSI\StarCitizen\LIVE`;
+  const log=path.win32.join(custom,'Game.log');
+  const root=path.join('games','StarCitizen'),other=path.join(root,'LIVE','Game.log');
+  const inspect=async file=>{if(file!==log&&file!==other)throw Error('absent');return {isFile:()=>true,mtimeMs:1};};
+  const launch=(channel,folder)=>JSON.stringify({'[main][info] ':'[Launcher::launch] Launching Star Citizen '+channel+' from ('+folder+')'})+',';
+  await writeFile(launcherLog,[launch('LIVE',String.raw`G:\Retired\LIVE`),launch('LIVE',custom),launch('PTU',String.raw`C:\RSI\PTU`),'incomplete last line'].join('\n'));
+  const found=await discoverLogs({roots:[root],inspect,launcherLog});
+  assert.equal(found.length,2);
+  assert.equal(automaticLog(found),log);
+  await writeFile(launcherLog,launch('LIVE',String.raw`\\fileserver\games\LIVE`));
+  assert.equal(automaticLog(await discoverLogs({roots:[root],inspect,launcherLog})),other);
+ }finally{await rm(dir,{recursive:true,force:true});}
 });
 test('companion package carries its real fonts and auto discovery without bundling the website',async()=>{
  const files=(await desktopFiles()).map(f=>f.split(path.sep).join('/'));

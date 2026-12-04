@@ -24,6 +24,7 @@ import {capacity} from './cargo-plan.mjs';
 import {useCargoPreferences} from './use-cargo-preferences';
 import type {Session} from './flight-session';
 import {MissionReference} from './MissionReference';
+import {ReceivedFreightRoute} from './ReceivedFreightRoute';
 
 import {BoxInputs,ContractFields,DeliveryTotalFields,invalidCargo,ReceiptGaps} from './ContractFields';
 import type {BoxCounts} from './ContractFields';
@@ -94,8 +95,8 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
   }
   const [reviewCargo,setReviewCargo]=useState(false);
   const edit = (patch:Partial<Draft>)=>change({...d,...patch,reviewed:false});
-  const [sampleMode,setSampleMode]=useState(receipts.phase==='idle');
-  const showLog = !sampleMode || receipts.phase!=='idle' && !d.received;
+  const [sampleMode,setSampleMode]=useState<boolean|null>(null);
+  const showLog = sampleMode===null ? receipts.phase!=='idle'||!d.received : !sampleMode;
   const {archive,scanned}=receipts;
   const appliedScreens=useRef(new Map<string,Frame[]>())
   // Keep already selected contracts in sync before the flight is launched.
@@ -287,6 +288,9 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         <button type="button" popoverTarget="mission-backups">{t('백업·복원','Backup & restore')}</button>
       </div>
     </header>
+    {showLog && receipts.phase==='loaded' && !receipts.cached && (receipts.source==='companion'||receipts.source==='browser') && acceptedFreight.length>0 &&
+      <ReceivedFreightRoute jobs={acceptedFreight} draft={d} en={locale==='en'} locked={locked||!!form}
+        open={jobs=>onReview({...d,jobs,partner:'operator',partnerSelected:true,allowUpperBounds:false,reviewed:false})}/>}
     <fieldset disabled={locked} className="dispatch-controls" aria-label={contractsOpen?t('운송 계약','Freight contracts'):t('운항 준비','Flight setup')}>
     <div hidden={contractsOpen} className="dispatch-setup">
       <div className="dispatch-ship">

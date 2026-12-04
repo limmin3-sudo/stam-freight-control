@@ -7,7 +7,7 @@ import liveCrates from '../data/live-crate-orders.json' with {type:'json'};
 import {LogEvidence} from '../integration/log/state.mjs';
 import {inboxCards} from '../integration/inbox-core.mjs';
 import {definitionDraft} from '../mission-catalog.mjs';
-import {objectivePlaceLookup} from '../objective-text.mjs';
+import {deliveryNotice,namedCargoGoal,objectivePlaceLookup} from '../objective-text.mjs';
 
 const objective='aa000000-0000-4000-8000-000000000001';
 const stamp='<2026-11-19T12:00:00.000Z> [Notice] ';
@@ -183,6 +183,34 @@ test('uncounted pickups and deliveries join by mission and order, independent of
  const {cards}=inboxCards(e.snapshot(),places);
  assert.equal(cards.length,2);
  for(const c of cards)assert.deepEqual(c.rows.map(r=>[r.pickupId,r.dropoffId,r.scu]).sort(),[['1','2',''],['2','3','']]);
+});
+
+test('LIVE Korean courier objective captions supply both stops without a coordinate marker',()=>{
+ const e=new LogEvidence(),id='bb000000-0000-4000-8000-000000000001';
+ const goal=role=>role+'_'+objective+'_0';
+ notices(e,id,'','의뢰 수락: 택배');
+ notices(e,id,goal('dropoff'),'새로운 목표: 수소를 Port Charlie로 배송하세요.');
+ notices(e,id,goal('pickup'),'새로운 목표: 수소 수거 · 위치: Port Bravo');
+ const [card]=inboxCards(e.snapshot(),places).cards;
+ assert.deepEqual(card.rows.map(r=>[r.commodity,r.pickupId,r.dropoffId,r.scu]),[['Hydrogen','2','3','']]);
+ for (const text of ['수소를 Port Bravo에서 수거하세요.','수소를 Port Bravo에서 수집하세요.','Pick Up Hydrogen At Port Bravo']) {
+  assert.deepEqual(namedCargoGoal(text),{role:'pickup',commodity:'Hydrogen',place:'Port Bravo'});
+ }
+ for (const text of ['수소를 Port Charlie에 배송하세요.','수소 에서 Port Charlie 에 배송 드롭오프','Drop Off Hydrogen At Port Charlie']) {
+  assert.deepEqual(namedCargoGoal(text),{role:'dropoff',commodity:'Hydrogen',place:'Port Charlie'});
+ }
+ assert.equal(namedCargoGoal('새로운 목표: 복귀하세요:'),null);
+ assert.equal(namedCargoGoal('새로운 목표: 수소 수거 · 위치: ~mission(Location)'),null);
+});
+
+test('LIVE Korean native resource quota joins the observed pickup and named destination',()=>{
+ const e=new LogEvidence(),id='bb000000-0000-4000-8000-000000000001';
+ notices(e,id,'','의뢰 수락: 수송');
+ notices(e,id,'pickup_'+objective+'_0','새로운 목표: 수소를 Port Alpha에서 수집하세요.');
+ notices(e,id,'dropoff_'+objective+'_0','새로운 목표: 납품: 2/7 SCU · 화물: 수소 · 목적지: Port Charlie.');
+ const [card]=inboxCards(e.snapshot(),places).cards;
+ assert.deepEqual(card.rows.map(r=>[r.commodity,r.pickupId,r.dropoffId,r.scu]),[['Hydrogen','1','3',7]]);
+ assert.equal(deliveryNotice('납품: 0/7 SCU · 화물: 수소 · 목적지: ~mission(Destination)'),null);
 });
 
 test('different exact stations retain their own codes and conflicting names never choose a clinic',()=>{

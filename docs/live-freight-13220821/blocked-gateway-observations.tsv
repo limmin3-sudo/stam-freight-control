@@ -1,0 +1,12 @@
+sample	definition	missing_objective	log	marker_line	retained_files_with_same_receipt	lines_with_zone_host_and_explicit_gateway_name	objective_state_lines_before_cutoff	local_warehouse_clue	marker_remove_line	named_warehouse_query_line	repeat_warehouse_query_line	lift_transfer_line	objective_update_line	platform_start_line	baseline_route_status
+R041	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup_605d0388-4d9f-4e18-bc46-e99c43df1b10_1	Game Build(13220821) 21 Nov 26 (19 23 51).log	62809	1	0	76658 MISSION_OBJECTIVE_STATE_INPROGRESS	RR_JP_PyroNyx	75640	75651	76630	76650	76658	76659	needsStops
+R047	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup_96ca83c9-2ccd-4bce-a6e7-696d322d68fd_1	Game Build(13220821) 22 Nov 26 (15 22 44).log	23082	1	0									needsStops
+R048	11a441b6-d839-4750-a53d-df3e17419308	pickup_96ca83c9-2ccd-4bce-a6e7-696d322d68fd_1	Game Build(13220821) 22 Nov 26 (15 22 44).log	23109	1	0									needsStops
+R072	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup_7f261002-d641-49e9-bcdf-61c256727fcb_1	Game Build(13220821) 23 Nov 26 (22 59 37).log	5354	1	0									needsStops
+R073	fb0bb443-95a7-4425-9cd6-0275c113e8bc	pickup_605d0388-4d9f-4e18-bc46-e99c43df1b10_0	Game Build(13220821) 23 Nov 26 (22 59 37).log	5388	1	0									needsStops
+R074	90bb116d-6f1e-4dec-9168-8ed65d9f493e	pickup_605d0388-4d9f-4e18-bc46-e99c43df1b10_1	Game Build(13220821) 23 Nov 26 (22 59 37).log	5415	1	0									needsStops
+R078	562109d5-8c0d-4090-a23b-8bd0787793a2	dropoff_2a16b664-958f-4a08-8978-b5ee55aa17d4_1	Game Build(13220821) 23 Nov 26 (22 59 37).log	5529	1	0									needsStops
+R086	76e68462-cba1-47d7-8f4b-3c323fb7112e	pickup_7f261002-d641-49e9-bcdf-61c256727fcb_1	Game Build(13220821) 25 Nov 26 (17 18 56).log	22551	1	0									needsStops
+R087	45d6b81f-d09f-406d-844f-f7f42d003e3d	pickup_96ca83c9-2ccd-4bce-a6e7-696d322d68fd_1	Game Build(13220821) 25 Nov 26 (17 18 56).log	22581	1	0									needsStops
+R101	bcb7f70d-d1bf-47fc-8f5f-2931386268b5	pickup_488a294f-7665-4c7c-8eaa-7a91d82b245f_1	Game Build(13220821) 29 Nov 26 (14 57 08).log	5094	1	0									needsStops
+R127	11a441b6-d839-4750-a53d-df3e17419308	pickup_96ca83c9-2ccd-4bce-a6e7-696d322d68fd_1	Game Build(13220821) 01 Dec 26 (19 21 37).log	3220	1	0	4752 MISSION_OBJECTIVE_STATE_INPROGRESS	RR_JP_PyroNyx	4151	4186	4742	4750	4752	4756	needsStops

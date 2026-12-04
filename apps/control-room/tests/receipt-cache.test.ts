@@ -6,6 +6,13 @@ import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiveReceipts,refr
 const raw=():Job=>({...structuredClone(samples[0]!),id:'accepted-A',state:'incomplete',signature:'evidence-A',shipments:[{...samples[0]!.shipments[0]!,scu:0}]});
 const reviewed=(source:Job):Job=>({...source,state:'ready',reviewedReceipt:true,pay:12345,shipments:source.shipments.map(r=>({...r,scu:22,boxes:[{size:2,count:11}]}))});
 
+test('recognizing a freight definition preserves a saved correction on the same receipt',()=>{
+ const source=raw(),card=reviewed(source);
+ const saved=correctReceipt(receiveReceipts({phase:'loaded',cards:[source]},null),card);
+ const next=receiveReceipts({phase:'loaded',cards:[{...source,freightSource:'definition'}]},saved);
+ assert.deepEqual(effectiveReceipts(next),[{...card,freightSource:'definition'}]);
+});
+
 test('new log evidence refreshes the same selection without needing a screenshot',()=>{
  const selected=raw(),latest={...selected,signature:'updated-objective',shipments:selected.shipments.map(r=>({...r,scu:32}))};
  assert.equal(refreshSelectedReceipt(selected,latest,true),latest);

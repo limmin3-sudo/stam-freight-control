@@ -30,6 +30,7 @@ export function shipmentUnit(rows:Shipment[], en:boolean, amount?:number) {
  return en?'planned SCU':'계획 적재 SCU';
 }
 export type Job = { id:string; title:Name; shipments:Shipment[]; pay:number; rewardUnknown?:boolean; singleDeliveryScu?:number; directEvidence?:{cargo:string;from:string;to:string}; signature?:string; reviewedReceipt?:boolean; screenReviewed?:boolean; observedStops?:{pickup:string[];dropoff:string[]}; reservations?:Record<string,number>;
+  freightSource?:'definition'|'objectives';
   referenceInfo?:{freightDefinitionId?:string;values:Record<string,unknown>;provenance:Record<string,string[]>;sources:Record<string,{name:string;version:string;url?:string}>};
   mission?:Partial<import('./flight-types').Mission>&Pick<import('./flight-types').Mission,'cargo'>;
   state?:'ready'|'incomplete'|'ended'|'conflict'; hints?:{cargo:string;scu:number;place:string;name?:string}[] };
@@ -63,11 +64,16 @@ export function receiptRouteLabel(job:Job,en:boolean){
  return [ready,gaps].filter(Boolean).join(' · ');
 }
 export function missingStopPrompt(job:Job,en:boolean){
+ if(job.state==='conflict')return [job.id.slice(-8),en?'Conflicting contract records':'계약 기록 충돌'].join(' · ');
  const rows=job.shipments,details=rows.flatMap((r,i)=>{
   const missing=[!navigablePlace(r.from)&&(en?'pickup':'픽업지'),!navigablePlace(r.to)&&(en?'delivery':'배송지')].filter(Boolean);
   return missing.length?[(r.cargo[en?1:0]||'#'+(i+1))+' · '+missing.join(' / ')]:[];
  });
- return [job.id.slice(-8),...new Set(details),en?'Open this accepted contract in the game window reader.':'게임 창 읽기에서 이 수락 계약의 상세 목표를 열어주세요.'].join(' · ');
+ if(!rows.length){
+  if(!job.directEvidence?.from)details.push(en?'pickup':'픽업지');
+  if(!job.directEvidence?.to)details.push(en?'delivery':'배송지');
+ }
+ return [job.id.slice(-8),...new Set(details),en?'Waiting for a location from this contract’s objectives.':'이 계약의 목표에서 거점 정보 수신 대기 중'].join(' · ');
 }
 type Single = Omit<Shipment,'id'> & { id:string; pay:number };
 function singleJob({id,pay,...row}:Single):Job {

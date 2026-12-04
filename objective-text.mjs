@@ -34,8 +34,10 @@ export function objectivePlaceLookup(places){
 
 export function deliveryNotice(notification){
  const line=String(notification||'').replace(/<[^>]*>/g,'').replace(/(\d)\s*\/\s*(?=\d)/g,'$1/').replace(/:\s*$/,'').trim().replace(/^(?:New Objective|Objective Complete|새 목표|새로운 목표|목표 달성|목표 완료):\s*/i,'');
+ if(/~mission\(|@LOC_UNINITIALIZED/i.test(line))return null;
  let m=line.match(/^Deliver\s+\d+\/(\d+)\s*SCU\s+of\s+(.+?)\s+to\s+(.+?)\.?$/i),commodity,scu,dropoffText;
  if(m)[,scu,commodity,dropoffText]=m;
+ else if(m=line.match(/^납품\s*[:：]\s*\d+\/(\d+)\s*SCU\s*·\s*화물\s*[:：]\s*(.+?)\s*·\s*목적지\s*[:：]\s*(.+?)[.!]?$/i))[,scu,commodity,dropoffText]=m;
  else if(m=line.match(/^(.+?)(?:을\(를\)|을|를)\s*\d+\/(\d+)\s*SCU\s+(.+?)에\s*배송(?:하십시오|하세요)[.!]?$/))[,commodity,scu,dropoffText]=m;
  else if(m=line.match(/^(.+?)에\s*\d+\/(\d+)\s*SCU의\s+(.+?)(?:을\(를\)|을|를)\s*(?:배달|배송)(?:하십시오|하세요)[.!]?$/))[,dropoffText,scu,commodity]=m;
  else if(m=line.match(/^(.+?)에\s+(.+?)\s+\d+\/(\d+)\s*SCU\s+전달[.!]?$/))[,dropoffText,commodity,scu]=m;
@@ -49,13 +51,24 @@ export function namedCargoGoal(notification){
  const line=String(notification||'').replace(/<[^>]*>/g,'').trim()
   .replace(/^(?:New Objective|Objective Complete|새 목표|새로운 목표|목표 달성|목표 완료)\s*[:：]\s*/i,'')
   .replace(/[.:：!]+$/,'').trim();
+ if(/~mission\(|@LOC_UNINITIALIZED/i.test(line))return null;
  const counted=line.match(/^(?:Collect|Pick up|Retrieve)\s+\d+\s*\/\s*\d+\s*SCU\s+of\s+(.+?)\s+(?:from|at)\s+(.+)$/i);
  if(counted)return {role:'pickup',commodity:canonicalObjectiveGood(counted[1]),place:counted[2].trim()};
  const pickup=line.match(/^(.+?)에서\s+(.+?)\s+\d+\s*\/\s*\d+\s*SCU\s+(?:수령|수거|픽업)$/);
  if(pickup)return {role:'pickup',place:pickup[1].trim(),commodity:canonicalObjectiveGood(pickup[2])};
  if(/\d\s*\/\s*\d|\bSCU\b/i.test(line))return null;
  let match,role,place,commodity;
- if(match=line.match(/^(.+?)에서\s+(.+?)\s+(?:수령|수거|픽업)$/)){
+ if(match=line.match(/^(.+?)\s+수거\s*·\s*위치\s*[:：]\s*(.+)$/)){
+  [,commodity,place]=match;role='pickup';
+ }else if(match=line.match(/^(.+?)(?:을\(를\)|을|를)\s+(.+?)에서\s*(?:수거|수집)하세요$/)){
+  [,commodity,place]=match;role='pickup';
+ }else if(match=line.match(/^(.+?)(?:을\(를\)|을|를)\s+(.+?)(?:으로|로|에)\s*배송하세요$/)){
+  [,commodity,place]=match;role='dropoff';
+ }else if(match=line.match(/^(.+?)\s+에서\s+(.+?)\s+에\s+배송 드롭오프$/)){
+  [,commodity,place]=match;role='dropoff';
+ }else if(match=line.match(/^Drop Off\s+(.+?)\s+At\s+(.+)$/i)){
+  [,commodity,place]=match;role='dropoff';
+ }else if(match=line.match(/^(.+?)에서\s+(.+?)\s+(?:수령|수거|픽업)$/)){
   [,place,commodity]=match;role='pickup';
  }else if(match=line.match(/^(.+?)에\s+(.+?)\s+(?:전달|배송|배달)$/)){
   [,place,commodity]=match;role='dropoff';

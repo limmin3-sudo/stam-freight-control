@@ -1,13 +1,25 @@
 import {cargoGoals,mergeCargoGoals,objectiveLabelResolver} from './log/cargo-goals.mjs';
 import {applyContractInfo} from '../contract-info.mjs';
-import {definitionDraft} from '../mission-catalog.mjs';
+import {definitionDraft,expectedFreightStopGroups} from '../mission-catalog.mjs';
 import {deliveryGroups,quantitiesReady,actualQuantity} from '../delivery-totals.mjs';
 import {deliveryNotice,objectivePlaceLookup} from '../objective-text.mjs';
 import distinctStops from '../data/live-distinct-stops.json' with {type:'json'};
+import liveFreight from '../data/live-freight-types.json' with {type:'json'};
+const dedicatedFreight = new Set(liveFreight.ids);
 // The inbox projects evidence into editable drafts. Receiving never changes planner missions.
 const key=s=>String(s||'').normalize('NFKC').trim().toLowerCase();
 const text=s=>String(s||'').slice(0,240);
 const idPattern=/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
+function freightSource(contract,markers){
+ if(contract.gameBuild?.status==='known' && String(contract.gameBuild.value)===liveFreight.build &&
+    dedicatedFreight.has(contract.definitionId?.toLowerCase()))return 'definition';
+ if(markers.some(m=>m.hauling))return 'objectives';
+ const deliveries=new Set(markers.filter(m=>m.role==='dropoff'&&m.objectiveId).map(m=>m.objectiveId.toLowerCase()));
+ for(const marker of markers){
+  const order=marker.role==='pickup'&&/^pickup_([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}_\d+)$/i.exec(marker.objectiveId);
+  if(order&&deliveries.has('dropoff_'+order[1].toLowerCase()))return 'objectives';
+ }
+}
 export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=null,wikiFor=null){
  if(snapshot?.identity?.mixedPlayers)return {blocked:true,cards:[]};
  const all=[...(snapshot?.contracts||[]),...(snapshot?.pendingContracts||[])],unique=new Map();
@@ -173,13 +185,32 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   // has a location. An unmatched marker otherwise silently removes a real stop.
   const hasUnlocatedObjective = observedMarkers.some(m =>
    (m.role === 'pickup' || m.role === 'dropoff') && !byObjective.has(m.objectiveId)&&!covered.has(m.objectiveId));
-  const observedStops=!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
+  // A later objective can introduce another required stop. A complete pair
+  // for the first order is insufficient when another site variable is unbound.
+  const required=reference?.expectedStopGroups??expectedFreightStopGroups(c);
+  const conflictingGroup=required&&['pickup','dropoff'].some(role=>required[role].some(group=>{
+   const sites=new Set(group.flatMap(id=>[...(byObjective.get(id)||[])]));
+   return sites.size>1;
+  }));
+  function locatedGroup(role,group) {
+   if(group.some(id=>byObjective.has(id)||covered.has(id)))return true;
+   if(required[role].length===1&&routeStops[role].size===1)return true;
+   return reference?.rows.some(row=>{
+    if(!row[role+'Id'])return false;
+    const slot=row._catalog?.orderIndex;
+    if(row._catalog?.objectives?.some(token=>group.includes(role+'_'+token+'_'+slot)))return true;
+    return row._objectiveId?.startsWith('dropoff_')&&group.includes(role+'_'+row._objectiveId.slice(8));
+   });
+  }
+  const missingGroup=required&&['pickup','dropoff'].some(role=>required[role].some(group=>!locatedGroup(role,group)));
+  const observedStops=!missingGroup&&!conflictingGroup&&!ambiguous&&!hasUnlocatedObjective&&pickup.length&&dropoff.length&&
    new Set([...pickup,...dropoff]).size>1&&
    (!rows.length||rows.some(r=>!r.pickupId||!r.dropoffId))?{pickup,dropoff}:null;
   rows=rows.map(({_objectiveId,...row})=>row);
   const ended=c.status==='end-observed'||c.participation?.state==='left-observed';
   const card={id:c.missionId,title:text((reference?.basis==='exact-template-name'?c.title:null)||reference?.title||c.title||'수신한 계약'),company:reference?.company||'',definition:reference?{id:reference.id,basis:reference.basis,version:reference.version,rank:reference.rank,source:reference.source}:null,observedDefinitionId:idPattern.test(c.definitionId||'')?c.definitionId:null,acceptedAt:c.acceptedAt||null,ended,conflict:c.status==='conflict'||!!c.conflicts?.length||rows.some(r=>r._locationConflict),rows,pickupNames:[...new Set(markerPlaces.filter(p=>p.role==='pickup').map(p=>p.point.name))],pendingType:!reference&&(c.status==='classification-pending'||!(c.markerObservations||[]).some(m=>m.hauling))};
   if (/[가-힣]/.test(c.title || '')) card.koreanTitle = text(c.title);
+  if(conflictingGroup)card.conflict=true;
   // Only a known single-order definition and a delivery counter observed on
   // this accepted instance can distinguish same-title receipts by quantity.
   const observedDeliveries=(c.quantityObservations||[]).filter(q=>q.unit==='SCU'&&q.objectiveId?.startsWith('dropoff_'));
@@ -202,6 +233,8 @@ export function inboxCards(snapshot,places=[],index=null,catalog=null,missionDb=
   if(reference?.basis==='definition-id'&&c.gameBuild?.status==='known'&&
      (String(reference.version)===String(c.gameBuild.value)||String(reference.version).toLowerCase().endsWith('-live.'+c.gameBuild.value)))card.quantityBoundsVerified=true;
   if(observedStops)card.observedStops=observedStops;
+  const source=freightSource(c,observedMarkers);
+  if(source)card.freightSource=source;
   if(quantityHints.length)card.quantityHints=quantityHints;
   card.signature=JSON.stringify([card.ended,card.conflict,card.rows,card.quantityHints,...(card.quantityBoundsVerified&&quantityHints.length?['build-bounds']:[]),...(observedStops?[observedStops]:[])]);unique.set(card.id,card);
  }

@@ -5,6 +5,22 @@ import liveStops from './data/live-distinct-stops.json' with {type:'json'};
 import liveCrates from './data/live-crate-orders.json' with {type:'json'};
 import liveParcels from './data/live-parcel-orders.json' with {type:'json'};
 import liveResources from './data/live-resource-orders.json' with {type:'json'};
+import freightTypes from './data/live-freight-types.json' with {type:'json'};
+const stopProfileIds=new Map(Object.entries(freightTypes.extraStopProfiles));
+freightTypes.ids.forEach((id,i)=>{if(freightTypes.stopProfiles[i]>=0)stopProfileIds.set(id,freightTypes.stopProfiles[i]);});
+const alignedStopIds=new Set([...freightTypes.extraAlignedIds,...freightTypes.alignedIdIndices.map(i=>freightTypes.ids[i])]);
+const stopLayout=c=>c?.gameBuild?.status==='known'&&c.gameBuild.value===freightTypes.build
+ ?freightTypes.profiles[stopProfileIds.get(c.definitionId)]:null;
+export function expectedFreightStopGroups(contract){
+ const layout=stopLayout(contract);
+ if(!layout)return null;
+ const group=(role,indices)=>{
+  const sites=[];
+  indices.forEach((site,i)=>{(sites[site]??=[]).push(role+'_'+layout[0]+'_'+i);});
+  return sites;
+ };
+ return {pickup:group('pickup',layout[1]),dropoff:group('dropoff',layout[2])};
+}
 const caches=new WeakMap();
 export function catalogIndex(data){if(!data?.definitions)return null;if(!caches.has(data))caches.set(data,new Map(data.definitions.map(d=>[d.id,{...d,rules:{...d.rules,pools:(d.rules?.pools||[]).map(p=>({...p,candidates:p.candidates||data.pools?.[p.candidatesKey]||[]}))}}])));return caches.get(data);}
 const ports={'teasaspaceport':'Lorville','rikermemorialspaceport':'Area18','augustdunlowspaceport':'Orison','newbabbageinterstellarspaceport':'New Babbage'};
@@ -86,11 +102,14 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
  const poolId=p=>exactPlace(p.id)||exactPlace(p.name);
  // Verified order groups only link stops already observed in this instance.
  const verifiedBuild=basis==='definition-id'&&contract.gameBuild?.status==='known'?contract.gameBuild.value:null;
+ const layout=verifiedBuild===freightTypes.build&&alignedStopIds.has(definition.id)?stopLayout(contract):null;
+ const alignedGroups=layout&&layout[1].length===orders.length?{objective:layout[0],items:orders.map(o=>o.name),
+  pickup:layout[1].map(i=>'pickup'+i),dropoff:layout[2].map(i=>'dropoff'+i)}:null;
  const profile=crateProfile?{objective:crateProfile.objective,items:crateProfile.rows.map(r=>r[0]),
   pickup:crateProfile.rows.map(r=>r[2]),dropoff:crateProfile.rows.map(r=>r[3])}:
   resourceProfile?{objective:resourceProfile.objective,items:orders.map(o=>o.name),
    pickup:orders.map(o=>o.pickupPool),dropoff:orders.map(o=>o.dropoffPool)}:
-  verifiedBuild===liveStops.build?liveStops.orderGroups[definition.id]:
+  verifiedBuild===liveStops.build?(liveStops.orderGroups[definition.id]||alignedGroups):
   verifiedBuild===groupSource.build?groupSource.definitions[definition.id]:null;
  const groups=profile&&orders.length===profile.items.length&&orders.every((o,i)=>o.orderIndex===i&&
   (o.name===profile.items[i]||o.previousName===profile.items[i]))?profile:null;
@@ -102,7 +121,7 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
  };
  const fromReference=(role,order)=>{
   if(!lookedUp)return '';
-  if(resourceProfile)return groupedMulti(role)?'':lookedUp.fixed[role];
+  if(resourceProfile||groups&&groups===alignedGroups&&groupedMulti(role))return groupedMulti(role)?'':lookedUp.fixed[role];
   return lookedUp.ordered(role,order,orders)||lookedUp.fixed[role];
  };
  const resolve=(role,order)=>{
@@ -147,7 +166,7 @@ export function definitionDraft(contract,places,catalog,missionDb,{pickups=[],dr
     commodity:o.name,maxBoxSize:limit,orderIndex:o.orderIndex,objectives:o.resourceObjective?[o.resourceObjective]:rules.haulingObjectives||[]}}:{}),
    _quantityBounds:{min,max,unit:entity?'items':'SCU'},_catalogBasis:o.fixedQuantity?'definition-fixed-quota':'definition-bounds'};
  });
- return {id:definition.id,title:definition.title,company:definition.giver||meta?.giver||'',rank:definition.rank??meta?.rank,rows,basis,version:definition.quantityVersion||catalog.version,source:definition.rulesSource||'wiki',catalogStops:lookedUp?.stops,lookupMetadata:referenceMetadata(external,definition.id),pickupId:resolve('pickup'),dropoffId:resolve('dropoff'),multiplePickups:!!groupedMulti('pickup')||flattenedSide('pickup')||poolNames('pickup').length>1||pools.filter(p=>/^Location/.test(p.purpose||'')).length>1,multipleDropoffs:!!groupedMulti('dropoff')||flattenedSide('dropoff')||poolNames('dropoff').length>1||pools.filter(p=>/^Destination/.test(p.purpose||'')).length>1};
+ return {id:definition.id,title:definition.title,company:definition.giver||meta?.giver||'',rank:definition.rank??meta?.rank,rows,basis,expectedStopGroups:expectedFreightStopGroups(contract),version:definition.quantityVersion||catalog.version,source:definition.rulesSource||'wiki',catalogStops:lookedUp?.stops,lookupMetadata:referenceMetadata(external,definition.id),pickupId:resolve('pickup'),dropoffId:resolve('dropoff'),multiplePickups:!!groupedMulti('pickup')||flattenedSide('pickup')||poolNames('pickup').length>1||pools.filter(p=>/^Location/.test(p.purpose||'')).length>1,multipleDropoffs:!!groupedMulti('dropoff')||flattenedSide('dropoff')||poolNames('dropoff').length>1||pools.filter(p=>/^Destination/.test(p.purpose||'')).length>1};
 }
 function referenceMetadata(reference,id){
  if(!reference)return null;

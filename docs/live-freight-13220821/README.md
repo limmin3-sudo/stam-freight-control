@@ -1,5 +1,7 @@
 # LIVE 13220821 운송 계약 목록
 
+네비게이터의 자동 수신부터 웹 경로 계산까지는 [실제 수락 로그 재생](navigator-route.md)과 [게시판 후보 839종의 정의별 경로 검증](board-route-coverage.md)에서 확인할 수 있다. 여러 수거·배송지 중 한 곳이 아직 정해지지 않은 계약은 같은 인스턴스의 후속 목표로 갱신된다. [두 게이트웨이의 마커가 겹친 11건](blocked-gateway-recheck.md)에는 게임 파일 원본 필드와 창고 로그 줄 번호를 남겼다.
+
 [전체 2,516종의 수량 규칙과 수거·배송 수량 복원 결과](scu-restoration.md)에서 개인 수락 이력이 없는 정의의 카드, 빌드별 고정 주문, 여러 거점의 배송 합계, 창고 대조 결과를 확인할 수 있다. 기본 주문의 [품목·수량 규칙표](quantity-rules.tsv)와 [수락 입력에 대한 실제 카드 출력표](definition-cards.tsv)는 정의 ID로 대조할 수 있다.
 
 수락이 확인된 [37종](availability-observed.tsv), 출시·생성·계약창 표시 조건을 통과한 [839종](availability-candidates.tsv), [수거지·배송지·품목·SCU 조합과 장소 누락 재검증](live-board-and-combinations.md)을 함께 볼 수 있다.
