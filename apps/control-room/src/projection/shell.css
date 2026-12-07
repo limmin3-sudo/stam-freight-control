@@ -33,9 +33,9 @@
 }
 #root .space-topbar .shell-control-bank {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);
   align-items:stretch;gap:3px;
-  flex:0 1 min(55%,790px);
+  flex:0 1 min(72%,900px);
   min-width:0;
   padding:4px 8px;
   border:0;background:transparent;box-shadow:none;
@@ -67,7 +67,7 @@
   filter:none;
 }
 #root .space-experience .space-sidebar :is(.space-division-button,.space-group-button) {
-  padding-inline:18px 22px;gap:13px;
+  box-sizing:border-box;width:100%;padding-inline:18px 22px;gap:13px;
 }
 #root .space-experience .space-sidebar :is(.space-division-button,.space-group-button) small {
   color:#b8bbc0;font-size:9px;letter-spacing:.19em;
@@ -136,7 +136,13 @@
   #root .space-experience .space-topbar .room-brand {gap:6px}
 }
 @media (max-width:760px) {
-  #root .space-topbar .shell-control-bank {grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:min(53%,370px);padding:3px 5px}
+  #root .space-experience > .space-topbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;height:auto;min-height:0;flex-basis:auto;gap:4px;padding:5px 8px}
+  #root .space-topbar .shell-brand-tools {grid-area:1 / 1}
+  #root .space-topbar .shell-control-bank {display:contents}
+  #root .space-topbar .shell-control-bank .pilot-connections {display:grid;grid-area:2 / 1 / 3 / -1;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;margin:0}
+  #root .space-topbar .shell-control-bank .space-download {grid-area:1 / 2}
+  #root .space-topbar .shell-control-bank .space-language {grid-area:1 / 3}
+  #root .space-topbar .shell-control-bank :is(button,.space-download,.space-language) {height:36px;min-height:36px;padding:3px 8px;min-width:0}
   #root .space-experience .space-topbar .brand-wordmark small {font-size:7px;letter-spacing:.15em}
   #root .space-experience .space-sidebar .space-dock {background:var(--shell-casting)}
 }
