@@ -289,7 +289,7 @@ internal sealed partial class CompanionOverlay {
         if(TalkChanged!=null)TalkChanged();
         if(aloud)ReadAnswer(text,new[]{recording??RecordedAnswer(text)});
     }
-    internal void StopChatterAudio(){StopNarration();}
+    internal void InterruptReplyForFlight(){StopNarration();}
     internal void ReadAnswer(string text,string[] recordings){
         if(Narrator!="off"&&!Listening){
             string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","voices","free-flight",english?"en":"ko");

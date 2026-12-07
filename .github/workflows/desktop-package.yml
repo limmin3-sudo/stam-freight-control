@@ -27,6 +27,9 @@ jobs:
           node scripts/build-ai-korean.mjs
       - name: Verify app tests
         run: npm test
+      - name: Check every ship, destination, commodity and joke recording before publishing
+        if: inputs.publish || contains(github.event.head_commit.message, '[publish desktop]')
+        run: python tools/navigation-voice/check.py
       - name: Compile, assemble and smoke-test Windows app
         shell: powershell
         run: ./desktop/build-windows.ps1

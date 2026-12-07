@@ -248,6 +248,7 @@ internal sealed partial class BridgeWindow {
         }catch(Exception e){System.IO.File.WriteAllText(path+".error",e.ToString());return 1;}
     }
     void CaptureHeaderChoices(string directory){
+        bool originalFace=HoloFonts.ReviewPretendard;
         foreach(var face in new[]{"Pretendard","SUIT"}){
             HoloFonts.ReviewPretendard=face=="Pretendard";
             HoloFonts.CheckSelection(Path.Combine(directory,"서체-"+face+".json"));
@@ -258,6 +259,7 @@ internal sealed partial class BridgeWindow {
                     crop.Save(Path.Combine(directory,"상단바-"+face+".png"),System.Drawing.Imaging.ImageFormat.Png);
             }
         }
+        HoloFonts.ReviewPretendard=originalFace;Invalidate(true);Update();
         var button=workspaceButtons[1];
         using(var strip=new Bitmap(450,85))
         using(var g=Graphics.FromImage(strip)){

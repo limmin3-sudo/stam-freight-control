@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 internal sealed partial class FreeFlightRun : IDisposable {
-    internal Action OnLiftoff;
+    internal Action OnLiftoff, BeforeFlightVoice;
     internal Action<string,string> CockpitPlayback;
     internal Action<bool,DateTime> PositionPainted;
     internal Action<bool> SaveVoiceMuted;
@@ -191,7 +191,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
         if(Legs.InLeg&&String.Equals(Place(Legs.To,true),mapTarget,StringComparison.OrdinalIgnoreCase)){
             bool first=flightSeconds<=0;
             flightSeconds=seconds+(int)Math.Max(0,(at-Legs.Departed).TotalSeconds);
-            if(first&&!English&&!Muted&&!IsOrbitalMarker(mapTarget))
+            if(first&&!Muted&&!IsOrbitalMarker(mapTarget))
                 phaseClips.Enqueue(new PhaseClip("eta-intro",null,seconds));
         }
     }
@@ -382,7 +382,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
                     if(AtcDirection!="departure"&&AtcDirection!="landing")AtcDirection="unknown";
                     cockpit.Request(AtcDirection,time);
                     if(ReceiptObserved!=null)ReceiptObserved(AtcDirection);
-                    if(English||AtcDirection=="departure"||lastAutomaticCall==DateTime.MinValue||Math.Abs((time-lastAutomaticCall).TotalSeconds)>30)
+                    if(AtcDirection=="departure"||lastAutomaticCall==DateTime.MinValue||Math.Abs((time-lastAutomaticCall).TotalSeconds)>30)
                         QueueFlightNotice("atc-"+AtcDirection);
                 }
             }
@@ -541,7 +541,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
         var result=SendLanding();
         string attempt=id+"/"+result;
         if(StationEvent!=null&&(result!=LandingResult.Waiting||attempt!=lastAtcAttempt))StationEvent("atc-"+result.ToString().ToLowerInvariant(),id,km);
-        if(result==LandingResult.Sent&&!English){lastAutomaticCall=DateTime.UtcNow;QueueFlightNotice("landing-call-sent");}
+        if(result==LandingResult.Sent){lastAutomaticCall=DateTime.UtcNow;QueueFlightNotice("landing-call-sent");}
         lastAtcAttempt=attempt;
         return result;
     }
@@ -654,12 +654,24 @@ internal sealed partial class FreeFlightRun : IDisposable {
         if(name!="next-stop"&&name!="current-ship"&&!name.StartsWith("names/"))detailClips.Clear();
         if(playingChatter){voice.Stop();playingChatter=false;}
         if(Muted)return;
+        if(BeforeFlightVoice!=null)BeforeFlightVoice();
         var voices=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","voices");
         var f=Path.Combine(voices,"free-flight",English?"en":"ko",name+".wav");
         string shipClip=name=="welcome"?NameClip("ship",targetName):null;
         var recorded=GreetingAudio.Recording(Path.GetDirectoryName(f),shipClip);
         if(recorded!=null)f=recorded;
         var dirPath=Path.GetDirectoryName(f);
+        if(English&&seconds>0&&seconds<86400&&(name=="quantum-start"||name=="terminus-depart"||name=="ruin-depart"||name=="eta-intro")){
+            var parts=new List<string>();
+            if(name=="quantum-start"&&!String.IsNullOrWhiteSpace(targetName)){
+                var slot=CatalogRecording("place",targetName);
+                parts.Add("depart-place");
+                parts.Add(slot!=null&&File.Exists(Path.Combine(dirPath,slot+".wav"))?slot:NumericVoice.TextSlot(targetName));
+            }else if(name!="eta-intro")parts.Add(name);
+            parts.Add(NumericVoice.TextSlot("Estimated travel time, "+seconds/60+" minutes and "+seconds%60+" seconds."));
+            if(ReviewPlayback==null)PlaySequence(dirPath,parts.ToArray());else ReviewPlayback(name);
+            return;
+        }
         bool boarding=name=="welcome",depart=name=="quantum-start",arrivalCue=name=="quantum"||name=="quantum-arrival";
         if(recorded==null&&!String.IsNullOrWhiteSpace(targetName)&&(boarding||depart||arrivalCue||name=="approach-20")){
             var id=boarding?shipClip:NameClip("place",targetName);

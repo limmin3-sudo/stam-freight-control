@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-08-beta-3-13-4",
+    "channel": "beta",
+    "version": "3.13.4",
+    "date": "2026-12-08",
+    "title": "STAM 네비게이션과 비행 음성",
+    "changes": [
+      "Windows 앱에서 미션, 경로, 관제, 무역 시세를 전환할 수 있습니다. 게임 오버레이는 하단바·미니맵·요약 표시를 지원합니다.",
+      "퀀텀 안내가 확인된 경유지를 읽습니다. 정거장 접근 안내는 20km에서 시작하고, 자동 호출을 켜면 7km에서 격납고를 요청합니다.",
+      "녹음된 이름과 운항 안내를 우선 재생합니다. 수량·시세는 로컬 음성으로 읽으며, 잡담에서는 언어별로 다른 개그를 한 편씩 들을 수 있습니다."
+    ],
+    "en": {
+      "title": "STAM Navigation and flight audio",
+      "changes": [
+        "Switch between missions, routes, operations and market prices in the Windows app. Choose a movable bar, minimap or compact overlay.",
+        "Quantum callouts name the confirmed waypoint. Station approach alerts trigger at 20 km and automatic hangar requests at 7 km when enabled.",
+        "Navigation uses recorded names and announcements first. Local speech reads quantities and prices. Optional chatter plays one joke at a time from a separate library for each language."
+      ]
+    }
+  },
+  {
     "id": "2026-12-04-beta-3-13-3",
     "channel": "beta",
     "version": "3.13.3",

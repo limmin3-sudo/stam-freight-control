@@ -107,6 +107,7 @@ internal sealed partial class BridgeWindow {
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});
     }
     void SetupFreeMap(){
+        freeRun.BeforeFlightVoice=()=>{if(overlay!=null)overlay.InterruptReplyForFlight();};
         freeRun.OnLiftoff=()=>{if(overlay!=null)overlay.DepartMission();};
         freeRun.PositionPainted=(compact,fix)=>{
             if(child==null)return;
