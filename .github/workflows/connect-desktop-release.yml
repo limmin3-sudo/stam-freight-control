@@ -1,0 +1,112 @@
+name: Connect verified Windows release to the site
+on:
+  workflow_dispatch:
+    inputs:
+      package_run:
+        description: Windows desktop package run ID
+        type: string
+        required: true
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: navigation-download-promotion
+  cancel-in-progress: false
+jobs:
+  connect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Wait for the Windows package and public download checks
+        id: package
+        uses: actions/github-script@v7
+        env:
+          PACKAGE_RUN: ${{ inputs.package_run }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const id = Number(process.env.PACKAGE_RUN);
+            if (!Number.isSafeInteger(id) || id <= 0) throw Error('Invalid package run ID');
+            for (let attempt = 0; attempt < 120; attempt++) {
+              const {data: run} = await github.rest.actions.getWorkflowRun({owner, repo, run_id: id});
+              if (run.path !== '.github/workflows/desktop-package.yml' || run.head_repository?.full_name !== owner + '/' + repo)
+                throw Error('Unexpected package workflow');
+              if (run.status === 'completed') {
+                if (run.conclusion !== 'success') throw Error('Windows package check: ' + run.conclusion);
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {owner, repo, run_id: id});
+                if (!jobs.some(j => j.name === 'publish' && j.conclusion === 'success' && j.steps.some(s => s.name === 'Verify published ZIP from its public download' && s.conclusion === 'success')))
+                  throw Error('Public download verification missing');
+                core.setOutput('source', run.head_sha);
+                return;
+              }
+              await new Promise(resolve => setTimeout(resolve, 30000));
+            }
+            throw Error('Timed out waiting for the Windows package');
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify the release manifest against GitHub assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.package.outputs.source }}
+        run: |
+          set -eu
+          git merge-base --is-ancestor "$SOURCE" HEAD
+          version=$(jq -er .version desktop/version.json)
+          test "$(git show "$SOURCE:desktop/version.json" | jq -er .version)" = "$version"
+          repo="https://github.com/$GITHUB_REPOSITORY/releases/download/$version"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$version" > "$RUNNER_TEMP/release.json"
+          curl --fail --retry 4 --location "$repo/desktop-release.json" -o "$RUNNER_TEMP/manifest.json"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re
+          tmp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          manifest = (tmp / 'manifest.json').read_bytes()
+          meta = json.loads(manifest)
+          release = json.loads((tmp / 'release.json').read_bytes())
+          files = {item['name']: item for item in release['assets']}
+          version = json.loads(pathlib.Path('desktop/version.json').read_text())['version']
+          assert re.fullmatch(r'app\.\d+\.\d+\.\d+', version)
+          assert not release['draft'] and release['target_commitish'] == os.environ['SOURCE']
+          assert release['tag_name'] == meta['version'] == version and meta['status'] == 'published'
+          assert files['desktop-release.json']['digest'] == 'sha256:' + hashlib.sha256(manifest).hexdigest()
+          base = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/releases/download/' + version + '/'
+          for entry, name in [(meta, f'STAM-{version}-win-x64.zip'), (meta['installer'], f'STAM-{version}-setup-win-x64.exe')]:
+              asset = files[name]
+              assert asset['state'] == 'uploaded' and entry['url'] == base + name == asset['browser_download_url']
+              assert entry['bytes'] == asset['size'] > 0 and asset['digest'] == 'sha256:' + entry['sha256']
+          assert re.fullmatch(r'[a-f0-9]{40}', meta['launcherBlobSha'])
+          assert files['launcher-preview.png']['digest'] == 'sha256:' + meta['launcherSha256']
+          pathlib.Path('data/desktop-release.json').write_bytes(manifest)
+          PY
+      - name: Save download metadata and deploy Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(jq -er .version data/desktop-release.json)
+          if ! git diff --quiet -- data/desktop-release.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data/desktop-release.json
+            git commit -m "Connect verified $version Windows downloads"
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main
+      - name: Verify the live site and installer feed
+        run: |
+          set -eu
+          sha=$(git rev-parse HEAD)
+          site="https://limmin3-sudo.github.io/stam-freight-control"
+          for attempt in {1..45}; do
+            stamp=$(date +%s)
+            if curl -fsSL "$site/data/desktop-release.json?t=$stamp" -o "$RUNNER_TEMP/live.json" &&
+              cmp -s data/desktop-release.json "$RUNNER_TEMP/live.json" &&
+              curl -fsSL "$site/version.json?t=$stamp" | jq -er .version | grep -Fq "${sha:0:7}"; then
+              echo "Public Windows download verified for $(jq -r .version data/desktop-release.json)"
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1

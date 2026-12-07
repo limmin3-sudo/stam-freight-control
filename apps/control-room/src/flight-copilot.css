@@ -1,3 +1,7 @@
 .copilot-open,.copilot-dialog button{font:inherit;color:#e6f6f6;background:#172f39;border:1px solid #496875;border-radius:5px;padding:.45em .8em;cursor:pointer}
 .copilot-dialog{color-scheme:dark;background:linear-gradient(135deg,#172c37,#101d27);color:#e3f2f4;border:1px solid #5b8896;border-radius:12px;padding:clamp(14px,3vw,26px);width:min(94vw,38rem);max-height:85dvh;overflow:auto;font:inherit}
+.copilot-connection-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 .65rem}
+.copilot-dialog .copilot-download{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.45em .85em;border:1px solid #ddc08d;border-radius:3px;background:#e5c48a;color:#211b12;font:inherit;font-weight:650;text-decoration:none}
+.copilot-download:hover{background:#f2d6a5}
+.copilot-download:active{transform:translateY(1px)}
 .copilot-dialog::backdrop{background:#071118ac}.copilot-dialog header,.copilot-dialog form div,.copilot-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}.copilot-dialog header{justify-content:space-between}.copilot-dialog h2{margin:0;color:#e9ce94}.copilot-position{color:#9bdce0}.copilot-dialog form{margin:1rem 0}.copilot-dialog label{display:block;margin-bottom:.35rem}.copilot-dialog input{min-width:9rem;flex:1;padding:.65em;font:inherit;color:#eefafa;background:#0b1c24;border:1px solid #57717f}.copilot-answer{line-height:1.55;overflow-wrap:anywhere}.copilot-actions button:first-child{border-color:#ae9564}

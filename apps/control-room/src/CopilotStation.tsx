@@ -42,8 +42,8 @@ const confirmReadback=(s:string)=>/^(?:맞아|맞아요|맞습니다|정확해|c
 const reviseReadback=/^(?:아니요|아니야|아니|정정|no\b|correction\b)[\s,，.!:]*/i;
 type Proposal={routeList?:boolean;receipt?:ReceiptEntry;id:string;label:string;stamp:string;expires:number;apply:()=>void|Promise<unknown>;undo?:()=>void|Promise<unknown>};
 type Choice={label:string;choose:()=>string|Promise<string>};
-type Props={flight:ReturnType<typeof useFlight>;locale:Locale;dock:ReturnType<typeof createCompanionDock>};
-export function CopilotStation({flight,locale,dock}:Props){
+type Props={downloadUrl:string;flight:ReturnType<typeof useFlight>;locale:Locale;dock:ReturnType<typeof createCompanionDock>};
+export function CopilotStation({flight,locale,dock,downloadUrl}:Props){
  const en=locale==='en',t=(ko:string,eng:string)=>en?eng:ko,name=(id:string)=>placeName(id,en?1:0);
  const [enabled,setEnabled]=useTradeView('companion-enabled',true,true),store=useTradeSuite();
  const [social,setSocial]=useTradeView('navigation-chatter',true,true);
@@ -798,7 +798,14 @@ export function CopilotStation({flight,locale,dock}:Props){
  const linkLabel:Record<string,string>={connected:t('앱 연결됨','App connected'),older:t('음성 편집은 앱 업데이트 필요','Update app for voice editing'),offline:t('네비게이션 연결 대기','Waiting for companion'),busy:t('다른 탭 연결 중','Connected in another tab'),upgrade:t('앱 업데이트 필요','App update required'),connecting:t('연결 중','Connecting')};
  return <><button type="button" className="space-group-button" aria-haspopup="dialog" onClick={()=>show(true)}><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="m32 13-5 15-12 7 5-16Z"/></svg><span><small>STAM / NAVIGATION</small><strong>{t('네비게이션','NAVIGATION')}</strong></span><span className="space-group-chevron" aria-hidden="true">›</span></button>{opened&&createPortal(<dialog className="copilot-dialog" ref={dialog} onClose={()=>show(false)} aria-labelledby="copilot-heading"><header><h2 id="copilot-heading">{t('운항 네비게이션','Navigation')}</h2><button onClick={()=>dialog.current?.close()}>{t('닫기','Close')}</button></header>
  <p className="copilot-position">{task||sale||recommendation}</p>{task&&sale&&<p>{sale}</p>}
- <p>{t('수신 계약','Received contracts')} {flight.receipts.cards.length} · {enabled?linkLabel[status]:t('웹에서 사용 중','Web only')}</p><button aria-pressed={enabled} onClick={()=>{if(enabled)clear();setEnabled(!enabled);}}>{enabled?t('네비게이션 연결 해제','Disconnect STAM Navigation'):t('네비게이션 연결','Connect STAM Navigation')}</button>
+ <p>{t('수신 계약','Received contracts')} {flight.receipts.cards.length} · {enabled?linkLabel[status]:t('웹에서 사용 중','Web only')}</p>
+ <div className="copilot-connection-actions">
+  <a className="copilot-download" href={downloadUrl} target="_blank" rel="noopener noreferrer">
+   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+   {t('네비게이션 다운로드','Download navigation')}
+  </a>
+  <button aria-pressed={enabled} onClick={()=>{if(enabled)clear();setEnabled(!enabled);}}>{enabled?t('네비게이션 연결 해제','Disconnect STAM Navigation'):t('네비게이션 연결','Connect STAM Navigation')}</button>
+ </div>
  <details><summary>{t('네비게이션 함선 목록','Navigation fleet')}</summary><label>{t('기종 찾기','Find a model')} <input value={shipQuery} onChange={e=>setShipQuery(e.target.value)} placeholder="M80, Gladius, Carrack"/></label><small>{findShip?fleetHits.length:navigationFleet.ships.length} {t('개 기종·파생형','models and variants')}</small>{findShip&&<ul style={{maxHeight:210,overflowY:'auto'}}>{fleetHits.map(ship=><li key={ship.id}>{en?ship.name:ship.ko+' · '+ship.name}</li>)}</ul>}</details>
  <label><input type="checkbox" checked={social} onChange={e=>setSocial(e.target.checked)}/>{t("아재개그","Dad jokes")}</label>
  <form onSubmit={e=>{e.preventDefault();if(input.trim())void execute('copilot-say:'+input.trim());setInput('');}}><label htmlFor="copilot-request">{t('네비게이션에 요청','Ask navigation')}</label><div><input id="copilot-request" maxLength={160} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('로어빌 다음에 에어리어18 들러','Stop at Lorville')}/><button>{t('전달','Send')}</button></div></form>
