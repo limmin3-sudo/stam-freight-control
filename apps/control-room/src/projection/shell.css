@@ -33,15 +33,29 @@
 }
 #root .space-topbar .shell-control-bank {
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);
+  grid-template-columns:auto auto auto auto auto;
   align-items:stretch;gap:3px;
-  flex:0 1 min(72%,900px);
+  flex:0 1 auto;
+  margin-left:auto;
   min-width:0;
   padding:4px 8px;
   border:0;background:transparent;box-shadow:none;
 }
 #root .space-topbar .shell-control-bank :is(button,.space-download,.space-language) {
   min-height:39px;height:clamp(39px,3.1vw,47px);
+}
+@media(min-width:761px) {
+  #root .space-experience > .space-topbar {--plate-edge:31%}
+  #root .space-experience > .space-topbar::before {width:calc(var(--plate-edge) + 100px)}
+  #root .space-topbar .shell-control-bank {max-width:calc(100% - var(--plate-edge) - 82px)}
+  #root .space-topbar .shell-control-bank :is(.pilot-connections button,.space-download,.space-language) {width:auto;min-width:0;padding-inline:clamp(8px,1vw,15px);gap:5px}
+  #root .space-topbar .pilot-connection-arrow {display:none}
+}
+@media(min-width:761px) and (max-width:950px) {
+  #root .space-experience > .space-topbar {--plate-edge:27%}
+}
+@media(max-width:760px) {
+  #root .space-experience > .space-topbar::before {height:39px;bottom:auto;width:calc(min(43%,200px) + 100px)}
 }
 #root .space-experience .space-sidebar {
   background:var(--shell-casting);
