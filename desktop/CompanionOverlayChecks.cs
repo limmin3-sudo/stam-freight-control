@@ -59,6 +59,10 @@ internal sealed partial class CompanionOverlay {
             string id=Guid.NewGuid().ToString();
             var display=new Dictionary<string,object>{{"mode","flight"},{"title","경로"},{"lines",new string[0]},{"copilot",true}};
             overlay.UpdateDisplay(display);
+            string answer=null,searched=null;overlay.AnswerDisplayed=value=>answer=value;overlay.SearchCockpit=value=>searched=value;
+            overlay.SubmitCockpitQuestion("가스라이트 검색해 줘");Require(searched=="가스라이트","overlay search stays separate from routing");
+            overlay.SubmitCockpitQuestion("화물 적재 요령 알려줘");Require(answer!=null&&answer.Contains("출입구")&&sent.Count==0,"freight advice does not mutate the route");
+            overlay.SubmitCockpitQuestion("경로에 가스라이트 추가해 줘");Require(sent.Count==1&&sent[0].StartsWith("copilot-say:"),"typed request proposes route change");sent.Clear();
             Require(overlay.CopilotRequest("가스라이트 루인 터미너스",1,null)&&sent.Count==1&&sent[0].StartsWith("copilot-say:"),"list never applies a route");
             sent.Clear();overlay.DispatchSpeech("네",1,null,null,false,false);Require(sent.Count==0,"skip ambient yes");
             display["routeReadback"]=true;display["proposal"]=id;display["proposalText"]="가스라이트, 루인, 터미너스";

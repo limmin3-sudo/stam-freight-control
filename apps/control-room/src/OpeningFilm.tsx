@@ -14,7 +14,7 @@ import {fleetIntroduction} from './film-screenings';
 import type {Locale} from './navigation';
 import {OpeningCrew} from './OpeningCrew';
 import {useOpeningMotion} from './opening-motion';
-import {isOpeningReplay, openingEligible, openingHiddenKey, openingSeenKey} from './opening-policy';
+import {isOpeningReplay, openingEligible, openingHiddenKey} from './opening-policy';
 import {parseSpaceRoute, spaceHash} from './space-navigation';
 import './opening-film.css';
 import './opening-looks.css';
@@ -64,7 +64,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   const [hidden, setHidden] = useState(() => readPreference('localStorage', openingHiddenKey) === '1');
   const [mode, setMode] = useState<OpeningMode>(() => {
     if (isOpeningReplay(location.hash)) return 'replay';
-    return openingEligible(location.hash, readPreference('sessionStorage', openingSeenKey), hidden ? '1' : null)
+    return openingEligible(location.hash, hidden ? '1' : null)
       ? 'welcome' : null;
   });
   const [workspaceStarted, setWorkspaceStarted] = useState(mode === null);
@@ -81,7 +81,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   const english = locale === 'en';
   const lang = english ? 1 : 0;
 
-  useOpeningMotion(root, visible);
+  useOpeningMotion(root, visible, locale);
 
   useEffect(() => {
     const setPageLanguage = () => {
@@ -113,7 +113,6 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   }, [mode]);
 
   function enter() {
-    savePreference('sessionStorage', openingSeenKey, true);
     const destination = spaceHash({screen: 'division', locale});
     if (mode === 'replay') {
       location.replace(destination);
@@ -129,10 +128,10 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   const opening = visible && <main className="opening-film" data-look="mixed" ref={root} lang={english ? 'en' : 'ko'} aria-labelledby="departure-title">
     <header className="departure-bar">
       <div className="departure-bar-inner">
-        <div className="departure-brand">
+        <button type="button" className="departure-brand" aria-label={english?'STAM home':'STAM 첫 화면'} onClick={()=>window.scrollTo({top:0,behavior:'instant'})}>
           <img src={logo} alt="" width="42" height="42" />
           <span>STAM <small>FREIGHT DIVISION</small></span>
-        </div>
+        </button>
         <nav className="departure-chapters" aria-label={english ? 'Introduction chapters' : '첫 화면 메뉴'}>
           {sections.map(([id, ko, en]) => <button key={id} type="button" onClick={() => scrollToSection(id)}>
             {english ? en : ko}

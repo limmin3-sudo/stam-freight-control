@@ -137,11 +137,11 @@ async function poll(){
 if(embedded&&window.chrome?.webview){
   const host=window.chrome.webview;
   let palette;
-  function cockpitSearch(){
+  function cockpitSearch(term){
     const en=(last?.lang??initial)==='en';
     if(!palette){
       palette=document.createElement('dialog');palette.className='cockpit-search';
-      palette.innerHTML='<form method="dialog"><label for="cockpit-query"></label><button value="close">×</button></form><input id="cockpit-query" type="search" autocomplete="off"><div class="cockpit-results"></div>';
+      palette.innerHTML='<form method="dialog"><label for="cockpit-query"></label><button value="close">×</button></form><input id="cockpit-query" type="search" autocomplete="off"><div class="cockpit-results"></div><button type="button" class="cockpit-ask"></button>';
       document.body.append(palette);
       const input=palette.querySelector('input'),hits=palette.querySelector('.cockpit-results');
       input.oninput=()=>{
@@ -154,16 +154,23 @@ if(embedded&&window.chrome?.webview){
         }
         if(!hits.childElementCount)hits.textContent=english?'No matching place':'일치하는 장소가 없습니다.';
       };
-      input.onkeydown=e=>{if(e.key==='Enter'&&hits.firstElementChild){e.preventDefault();hits.firstElementChild.click();}};
+      input.onkeydown=e=>{if(e.key==='Enter'&&hits.firstElementChild){e.preventDefault();hits.firstElementChild.click();}else if(e.key==='Enter'&&displayMode==='cockpit'){e.preventDefault();palette.querySelector('.cockpit-ask').click();}};
     }
     palette.querySelector('label').textContent=en?'Find a place':'장소 검색';
     palette.querySelector('button').setAttribute('aria-label',en?'Close':'닫기');
+    const input=palette.querySelector('input'),ask=palette.querySelector('.cockpit-ask');
+    input.maxLength=160;
+    input.placeholder=en?'Place, question or route request':'장소, 질문 또는 경로 변경 요청';
+    ask.textContent=en?'Ask Navigation / request a route change':'네비게이션에 질문 · 경로 변경 요청';
+    ask.hidden=displayMode!=='cockpit';
+    ask.onclick=()=>{const text=input.value.trim();if(text){palette.close();host.postMessage('ask:'+text);}};
     if(!palette.open)palette.showModal();
-    const input=palette.querySelector('input');input.focus();input.select();
+    if(typeof term==='string'){input.value=term;input.dispatchEvent(new Event('input'));}
+    input.focus();input.select();
   }
   host.addEventListener('message',event=>{
     const state=event.data;
-    if(state.kind==='search'&&displayMode==='cockpit'){cockpitSearch();return;}
+    if(state.kind==='search'&&displayMode==='cockpit'){cockpitSearch(state.query);return;}
     if(state.kind==='camera'){el(state.value==='overview'?'overview':'follow').click();return;}
     if(state.kind==='state'){
       if(state.manual&&state.ship?.raw){

@@ -15,7 +15,13 @@ internal sealed class FlightChart : Panel {
     readonly Label status;
     WebView2 view;
     bool starting,ready,pendingSearch;
-    internal void SearchPlaces(){if(!ready){pendingSearch=true;return;}pendingSearch=false;view.CoreWebView2.PostWebMessageAsJson("{\"kind\":\"search\"}");}
+    string pendingTerm;
+    internal Action<string> AskNavigation;
+    internal void SearchPlaces(string term=null){
+        pendingTerm=term;
+        if(!ready){pendingSearch=true;return;}
+        pendingSearch=false;view.CoreWebView2.PostWebMessageAsJson(json.Serialize(new{kind="search",query=term}));
+    }
     internal bool Overview;
     internal bool Ready {get{return ready;}}
     internal Action<string> DeckCommand;
@@ -53,8 +59,9 @@ internal sealed class FlightChart : Panel {
                 string message=e.TryGetWebMessageAsString();
                 if(message=="map-unavailable"&&LoadFailed!=null){LoadFailed();return;}
                 if(!compact&&message.StartsWith("deck:")&&DeckCommand!=null){DeckCommand(message.Substring(5));return;}
+                if(compact&&message.StartsWith("ask:")&&message.Length<=164&&AskNavigation!=null){AskNavigation(message.Substring(4));return;}
                 if(message=="escape"){var window=FindForm() as FreeFlightWindow;if(compact&&window!=null)window.FoldOrHide();return;}
-                if(message=="ready"){ready=true;UpdatePosition();if(pendingSearch)SearchPlaces();return;}
+                if(message=="ready"){ready=true;UpdatePosition();if(pendingSearch)SearchPlaces(pendingTerm);return;}
                 long at;
                 if(message.StartsWith("paint:")&&Int64.TryParse(message.Substring(6),out at)&&at>0&&at<253402300800000L&&run.PositionPainted!=null)
                     run.PositionPainted(compact,epoch.AddMilliseconds(at));

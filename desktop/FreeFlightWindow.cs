@@ -77,7 +77,7 @@ internal sealed class FreeFlightWindow : Form {
         b.BackColor=Color.FromArgb(34,37,39);b.ForeColor=Color.FromArgb(231,229,221);b.FlatAppearance.MouseOverBackColor=Color.FromArgb(58,58,54);
         b.FlatAppearance.MouseDownBackColor=Color.FromArgb(100,80,49);b.Font=HoloFonts.At(10);b.Margin=new Padding(2,3,2,3);b.Cursor=Cursors.Hand;
     }
-    internal void OpenCockpitSearch(){if(!expanded)SetExpanded(true);Chart.SearchPlaces();Chart.Focus();}
+    internal void OpenCockpitSearch(string term=null){if(!expanded)SetExpanded(true);Chart.SearchPlaces(term);Chart.Focus();}
     void OpenLayoutMenu(){
         var menu=new ContextMenuStrip{Font=HoloFonts.At(10)};
         foreach(string mode in new[]{"bar","mini","summary"}){
@@ -175,7 +175,7 @@ internal sealed class FreeFlightWindow : Form {
         }else{B(center);head.Controls.Add(center);center.Click+=(s,e)=>Chart.Recenter();B(voice);head.Controls.Add(voice);voice.Click+=(s,e)=>OpenVoiceMenu();}
         main.Dock=DockStyle.Fill;main.Margin=Padding.Empty;main.ColumnCount=small?1:2;main.RowCount=1;
         main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));if(!small)main.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,300));
-        shell.Controls.Add(main);Chart=new FlightChart(run,small);main.Controls.Add(Chart,0,0);
+        shell.Controls.Add(main);Chart=new FlightChart(run,small);if(small)Chart.AskNavigation=phrase=>{if(VoiceControls!=null)VoiceControls().SubmitCockpitQuestion(phrase);};main.Controls.Add(Chart,0,0);
         if(!small){
             var side=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(17,12,16,10),Margin=Padding.Empty,ColumnCount=1,RowCount=15};
             foreach(int size in new[]{24,32,21,37,22,42,34,36,36,30})side.RowStyles.Add(new RowStyle(SizeType.Absolute,size));

@@ -33,6 +33,7 @@
   margin: auto;
 }
 .departure-brand {
+  padding:0;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;
   display: flex;
   align-items: center;
   gap: 11px;

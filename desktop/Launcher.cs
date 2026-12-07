@@ -190,6 +190,7 @@ internal sealed partial class BridgeWindow : Form {
         overlay=new CompanionOverlay(SendCommand,english,Path.GetDirectoryName(settings)){MixedNames=mixedNames,AllFlightAnnouncements=()=>freeRun.AllFlightCues,MissionApproach=freeRun.MissionApproach};
         overlay.RetryHangar=freeRun.RetryHangar;
         overlay.AnswerDisplayed=ShowNavigationAnswer;
+        overlay.SearchCockpit=term=>{if(cockpitChart==null||!cockpitChart.Visible)ToggleFreeMap();cockpitChart.OpenCockpitSearch(term);};
         overlay.LiveDestination=()=>freeRun.Place(freeRun.AnswerDestination(),english);overlay.PlaceRecording=freeRun.AnswerPlaceClip;
         overlay.LiveShip=()=>freeRun.Watching&&!String.IsNullOrEmpty(freeRun.CockpitChannel)?freeRun.CockpitName:null;
         overlay.LiveShipLabel=()=>english?freeRun.CockpitName:freeRun.CockpitKo;
@@ -445,6 +446,7 @@ internal sealed partial class BridgeWindow : Form {
                     RenderNavigation();
                 }return;
             }
+            if(type=="mission-accepted"){SwitchWorkspace(freeRun.ContractNavigating?"operations":"mission");return;}
             if(type=="ready"){
                 pairedAddress=Launcher.ReadUrl(line);previousPairedOrigin=ConsoleOrigin();LoadConsole();failures=0;phase="starting";
             }else if(type=="status")phase=Convert.ToString(data["phase"]);

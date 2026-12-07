@@ -70,7 +70,7 @@ export function ControlRoom({flight,contractsOpen,onContractsOpen}:{flight:Retur
       event.preventDefault(); document.getElementById('nav-mission')?.focus();
     }}>{copy.skip}</a>
     <header className="room-topbar">
-      <a className="room-brand" href={routeHash({ ...route, screen: 'bridge' })} aria-label={`STAM FREIGHT DIVISION · ${copy.home}`}>
+      <a className="room-brand" href={openingReplayHash(route.locale)} aria-label={route.locale==='en'?'STAM home':'STAM 첫 화면'}>
         <img className="brand-emblem" src={stamLogo} alt="" width="64" height="64" /><span className="brand-wordmark">STAM<small>FREIGHT DIVISION</small></span>
       </a>
       <a className="console-lounge-link" href={`#/lounge?lang=${route.locale}`}>{route.locale === 'en' ? 'STAM Lounge' : 'STAM 라운지'}</a><div className="header-location"><span>COMMAND BRIDGE</span><i aria-hidden="true" /></div>
@@ -140,3 +140,4 @@ export function ControlRoom({flight,contractsOpen,onContractsOpen}:{flight:Retur
     {!isHome&&<footer className="console-empty-footer"/>}
   </div>;
 }
+import {openingReplayHash} from './opening-policy';

@@ -27,6 +27,7 @@ import {PilotConnections} from './PilotConnections';
 import {PilotDesk,type PilotAction} from './PilotDesk';
 import { spaceConfig } from './space-config';
 import type { SceneTarget } from './space-config';
+import {openingReplayHash} from './opening-policy';
 import { isStation, parentSpace, parseSpaceRoute, spaceHash } from './space-navigation';
 import type { SpaceScreen,ArchiveView,DivisionFacility,LobbyRoom,TradeScope } from './space-navigation';
 import {ArchiveBoundary} from './ArchiveBoundary';
@@ -380,7 +381,7 @@ export function SpaceExperience() {
         aria-label={sidebarCollapsed?(en?'Expand facilities menu':'시설 메뉴 펼치기'):(en?'Collapse facilities menu':'시설 메뉴 접기')}
         title={sidebarCollapsed?(en?'Expand facilities menu':'시설 메뉴 펼치기'):(en?'Collapse facilities menu':'시설 메뉴 접기')}
         onClick={()=>setSidebarOverride(!sidebarCollapsed)}><span aria-hidden="true">☰</span></button>
-      <a className="room-brand" href={href('division')} onClick={event=>enter(event,'division')} aria-label={`STAM FREIGHT DIVISION · ${word(names.division)}`} >
+      <a className="room-brand" href={openingReplayHash(route.locale)} aria-label={en?'STAM home':'STAM 첫 화면'} >
         <img className="brand-emblem" src={logo} alt="" width="54" height="54" />
         <span className="brand-wordmark">STAM<small>FREIGHT DIVISION</small></span>
       </a>

@@ -134,9 +134,12 @@ process.on('SIGINT',()=>void stop());process.on('SIGTERM',()=>void stop());
 const selfTest=process.argv.includes('--self-test');
 let file=process.argv[2];if(file==='--auto')file=null;
 // Let adjacent log notifications settle and discard an older lookup result.
-let reviewTimer,latestRevision=0;
+let reviewTimer,latestRevision=0,previousAccepted;
 function onSnapshot(snapshot,revision){
  latestRevision=revision;clearTimeout(reviewTimer);
+ const accepted=new Set(snapshot.contracts.filter(c=>c.status==='acceptance-observed'&&c.acceptanceObservations.some(e=>e.actor==='local-hud')).map(c=>c.missionId));
+ if(previousAccepted&&!snapshot.identity.mixedPlayers&&[...accepted].some(id=>!previousAccepted.has(id)))send({type:'mission-accepted'});
+ previousAccepted=accepted;
  reviewTimer=setTimeout(async()=>{
   try{
    const result=await projectReceipts(snapshot);

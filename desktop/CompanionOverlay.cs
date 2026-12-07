@@ -699,6 +699,12 @@ internal sealed partial class CompanionOverlay : Form {
         string view=commands?VoiceCommand(phrase,confidence):null;
         if(view=="toggle-overlay"){Toggle();return;}
         if(view!=null){send(view);return;}
+        if(confidence>=.76f){
+            string advice=FreightAdvice(request);
+            if(advice!=null){Answer(advice,true);return;}
+            string search=SearchTerm(request);
+            if(search!=null&&SearchCockpit!=null){SearchCockpit(search);return;}
+        }
         if(CopilotRequest(request,confidence,proposal,capturedReceipt)||Query(request,confidence))return;
         string command=commands&&captured!=lastSentStep&&(DateTime.UtcNow-received).TotalSeconds<=10
             ?FlightCommand(request,confidence,captured,stepId,stepKind):null;

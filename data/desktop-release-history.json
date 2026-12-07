@@ -1,5 +1,11 @@
 [
   {
+    "id": "app.1.6.31", "channel":"Windows", "version":"1.6.31", "date":"2026-12-08",
+    "title":"오버레이 장소 검색과 운송 질답",
+    "changes":["오버레이에서 장소를 말해 검색하거나 질문·경로 변경 요청을 입력할 수 있습니다. 변경안은 확인 후 적용됩니다.","적재 순서, 픽업·배송과 판매처 선택 요령을 한국어와 영어로 안내합니다. 새로 수신한 운송 계약은 앱의 미션·관제 화면에 표시합니다."],
+    "en":{"title":"Cockpit search and freight advice","changes":["Search for a place by voice or type a question or route request in the overlay. Route proposals wait for confirmation.","Ask about loading order, pickups, deliveries or choosing a buyer in English or Korean. New freight receipts open the corresponding app workspace."]}
+  },
+  {
     "id": "app.1.6.30",
     "channel": "Windows",
     "version": "1.6.30",
