@@ -571,7 +571,7 @@ internal static class HoloFonts {
         public int height,ascent,descent,internalLeading,externalLeading,aveWidth,maxWidth,weight,overhang,aspectX,aspectY;
         public char first,last,def,brk;public byte italic,underline,strike,pitch,charset;
     }
-    internal static bool ReviewPretendard;
+    internal static bool ReviewPretendard=true;
     static bool loaded;
     // Keep private GDI+ fonts in memory. File-backed GDI registration can leave
     // Windows holding the installed TTF after exit and block packaging/updates.
@@ -646,13 +646,20 @@ internal sealed class DeckButton : Button {
     public DeckButton(){transition.Tick+=Step;SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.SupportsTransparentBackColor,true);FlatStyle=FlatStyle.Flat;BackColor=Color.Transparent;UseVisualStyleBackColor=false;FlatAppearance.BorderSize=0;Font=HoloFonts.At(11);Cursor=Cursors.Hand;AccessibleRole=AccessibleRole.PushButton;}
     protected override void OnMouseEnter(EventArgs e){hover=true;Animate();base.OnMouseEnter(e);}protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Animate();base.OnMouseLeave(e);}protected override void OnMouseDown(MouseEventArgs e){pressed=e.Button==MouseButtons.Left;Invalidate();base.OnMouseDown(e);}protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
     internal static GraphicsPath Shape(Rectangle r){var shape=new GraphicsPath();int cut=3;shape.AddPolygon(new[]{new Point(r.Left+cut,r.Top),new Point(r.Right-cut,r.Top),new Point(r.Right,r.Top+cut),new Point(r.Right,r.Bottom-cut),new Point(r.Right-cut,r.Bottom),new Point(r.Left+cut,r.Bottom),new Point(r.Left,r.Bottom-cut),new Point(r.Left,r.Top+cut)});return shape;}
+    protected override void OnSizeChanged(EventArgs e){
+        base.OnSizeChanged(e);
+        if(Width<2||Height<2)return;
+        using(var outline=NavigationButtonSkin.Outline(ClientSize)){
+            var old=Region;Region=new Region(outline);if(old!=null)old.Dispose();
+        }
+    }
     protected override void OnPaint(PaintEventArgs e){
         if(Width<10||Height<10)return;var g=e.Graphics;
-        var r=new Rectangle(1,1,Width-2,Height-2);if(pressed)r.Offset(0,1);
+        var r=ClientRectangle;
         bool bright=Primary&&Enabled;
         if(surface==null||surface.Size!=ClientSize||surfaceSelected!=bright){surfaceSelected=bright;if(surface!=null)surface.Dispose();surface=NavigationButtonSkin.Frame(ClientSize,bright);}
         NavigationButtonSkin.Paint(g,surface,r,Enabled?illumination:0,pressed,bright);
-        HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:bright?DeckTheme.Platinum:DeckTheme.Ink,r,true);
+        var label=r;if(pressed)label.Offset(0,1);HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:bright?DeckTheme.Platinum:DeckTheme.Ink,label,true);
         if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(r,-7,-4));
     }
 }

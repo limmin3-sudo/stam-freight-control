@@ -23,7 +23,7 @@ internal sealed partial class BridgeWindow {
         var panel=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty,Padding=new Padding(14,2,8,2),BackColor=DeckTheme.Housing};
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        answerLabel.Font=HoloFonts.At(11,true);answerLabel.ForeColor=FlightChart.Gold;
+        answerLabel.Font=HoloFonts.At(11);answerLabel.ForeColor=FlightChart.Gold;
         answerText.Font=HoloFonts.At(13);answerText.ForeColor=Ink;answerText.BackColor=panel.BackColor;
         panel.Controls.Add(answerLabel,0,0);panel.Controls.Add(answerText,1,0);
         frame.Controls.Add(panel,0,3);
@@ -49,7 +49,7 @@ internal sealed partial class BridgeWindow {
         frame.Controls.Add(workspaceTabs,0,1);
         for(int i=0;i<workspaces.Length;i++){
             string key=workspaces[i];
-            var b=new DeckButton{Width=122,Height=35,Margin=new Padding(1,1,1,1),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Ink,Font=HoloFonts.At(12,true)};
+            var b=new DeckButton{Width=122,Height=35,Margin=new Padding(1,1,1,1),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Ink,Font=HoloFonts.At(11)};
             b.FlatAppearance.BorderSize=0;b.Cursor=Cursors.Hand;
             b.Click+=(s,e)=>SwitchWorkspace(key);
             workspaceTabs.Controls.Add(b);workspaceButtons[i]=b;

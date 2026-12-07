@@ -19,7 +19,7 @@ internal sealed class GameAnswerToast : Form {
         AutoScaleMode=AutoScaleMode.None;
         FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
         ShowInTaskbar=false;Opacity=.97;BackColor=DeckTheme.Housing;
-        title.Font=HoloFonts.At(11,true);title.ForeColor=FlightChart.Gold;
+        title.Font=HoloFonts.At(11);title.ForeColor=FlightChart.Gold;
         answer.Font=HoloFonts.At(14);answer.ForeColor=DeckTheme.Ink;
         answer.UseMnemonic=false;title.UseMnemonic=false;answer.AutoEllipsis=true;
         Controls.Add(title);Controls.Add(answer);

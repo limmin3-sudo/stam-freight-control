@@ -9,18 +9,18 @@ internal sealed class FreeFlightWindow : Form {
     readonly TextBox search=new TextBox();
     readonly CheckBox autoLanding=new CheckBox();
     readonly Label brand=new Label(),heading=new Label(),destination=new Label(),range=new Label(),fix=new Label(),action=new Label(),area=new Label(),caption=new Label();
-    readonly Button change=new Button(),center=new Button(),voice=new Button(),start=new Button(),demo=new Button(),share=new Button(),hud=new Button(),atlas=new Button(),controlMap=new Button();
+    readonly Button change=new DeckButton(),center=new DeckButton(),voice=new DeckButton(),start=new DeckButton(),demo=new DeckButton(),share=new DeckButton(),hud=new DeckButton(),atlas=new DeckButton(),controlMap=new DeckButton();
     readonly TableLayoutPanel main=new TableLayoutPanel();
     readonly Action arm;
     readonly Timer slide=new Timer{Interval=15};
-    readonly Button showMap=new Button();
+    readonly Button showMap=new DeckButton();
     RowStyle compactHeader;
     bool expanded;
     string layoutMode="bar";
     internal string LayoutMode {get{return layoutMode;}}
     internal Func<string,Size,Point> PositionForLayout;
     internal Action<string> SaveLayoutMode;
-    readonly Button layoutButton=new Button{Text="⋮"};
+    readonly Button layoutButton=new DeckButton{Text="⋮"};
     TableLayoutPanel compactBar;
     Button hideOverlay;
     Point foldedPosition;
@@ -49,7 +49,7 @@ internal sealed class FreeFlightWindow : Form {
     }
     internal Action OpenPlaces;
     void OpenLayoutMenu(){
-        var menu=new ContextMenuStrip();
+        var menu=new ContextMenuStrip{Font=HoloFonts.At(10)};
         foreach(string mode in new[]{"bar","mini","summary"}){
             string selected=mode;
             string label=mode=="bar"?run.T("하단바","Bar"):mode=="mini"?run.T("미니맵","Minimap"):run.T("요약 표시","Compact status");
@@ -94,16 +94,17 @@ internal sealed class FreeFlightWindow : Form {
     bool lang,mixed,first=true;
     static Label L(Label l,float size,Color c,bool bold){
         l.Dock=DockStyle.Fill;l.TextAlign=ContentAlignment.MiddleLeft;l.ForeColor=c;l.AutoEllipsis=true;
-        l.Font=new Font("Malgun Gothic",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel);return l;
+        l.Font=HoloFonts.At(size*.75f);return l;
     }
     static void B(Button b,bool important=false){
+        var key=b as DeckButton;if(key!=null)key.Primary=important;
         b.Dock=DockStyle.Fill;b.Margin=new Padding(3);b.FlatStyle=FlatStyle.Flat;b.UseVisualStyleBackColor=false;
         b.FlatAppearance.BorderColor=important?FlightChart.Mint:Color.FromArgb(73,68,58);
         b.BackColor=important?FlightChart.Mint:Color.FromArgb(36,35,33);b.ForeColor=important?Color.FromArgb(34,33,25):FlightChart.Ink;
-        b.Font=new Font("Malgun Gothic",13,FontStyle.Bold,GraphicsUnit.Pixel);b.Cursor=Cursors.Hand;
+        b.Font=HoloFonts.At(10);b.Cursor=Cursors.Hand;
     }
     void OpenVoiceMenu(){
-        var menu=new ContextMenuStrip();
+        var menu=new ContextMenuStrip{Font=HoloFonts.At(10)};
         var modes=new[]{run.T("게임 음성과 함께","Alongside ship voice"),run.T("모든 운항 안내","All flight announcements"),run.T("운항 음성 끄기","Mute flight announcements")};
         for(int i=0;i<modes.Length;i++){
             int choice=i;
@@ -125,6 +126,7 @@ internal sealed class FreeFlightWindow : Form {
         menu.Show(voice,new Point(0,voice.Height));
     }
     internal FreeFlightWindow(FreeFlightRun state,bool small,Action openReader,Action armHud){
+        Font=HoloFonts.At(10);
         run=state;compact=small;arm=armHud;Text="STAM  ·  Flight Navigation";
         BackColor=FlightChart.Panel;ForeColor=FlightChart.Ink;KeyPreview=true;DoubleBuffered=true;
         AutoScaleMode=AutoScaleMode.Dpi;MinimumSize=small?new Size(160,40):new Size(870,560);
@@ -139,7 +141,7 @@ internal sealed class FreeFlightWindow : Form {
         L(brand,small?14:18,FlightChart.Ink,true);head.Controls.Add(brand);
         B(change);head.Controls.Add(change);change.Click+=(s,e)=>{Chart.ChangeView();RefreshRun();};
         if(small){
-            var close=new Button{Text="Esc    ×"};B(close);head.Controls.Add(close);close.Click+=(s,e)=>CloseOverlay();
+            var close=new DeckButton{Text="Esc    ×"};B(close);head.Controls.Add(close);close.Click+=(s,e)=>CloseOverlay();
         }else{B(center);head.Controls.Add(center);center.Click+=(s,e)=>Chart.Recenter();B(voice);head.Controls.Add(voice);voice.Click+=(s,e)=>OpenVoiceMenu();}
         main.Dock=DockStyle.Fill;main.Margin=Padding.Empty;main.ColumnCount=small?1:2;main.RowCount=1;
         main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));if(!small)main.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,300));
@@ -152,7 +154,7 @@ internal sealed class FreeFlightWindow : Form {
             side.RowStyles.Add(new RowStyle(SizeType.Absolute,38));
             side.BackColor=Color.FromArgb(25,25,26);side.AutoScroll=true;main.Controls.Add(side,1,0);
             side.Controls.Add(L(heading,13,FlightChart.Mint,true));search.Dock=DockStyle.Fill;search.Margin=new Padding(3,4,3,3);
-            search.BorderStyle=BorderStyle.FixedSingle;search.BackColor=Color.FromArgb(37,36,34);search.ForeColor=FlightChart.Ink;search.Font=new Font("Malgun Gothic",16,FontStyle.Regular,GraphicsUnit.Pixel);
+            search.BorderStyle=BorderStyle.FixedSingle;search.BackColor=Color.FromArgb(37,36,34);search.ForeColor=FlightChart.Ink;search.Font=HoloFonts.At(12);
             side.Controls.Add(search);side.Controls.Add(L(area,11,FlightChart.Muted,true));side.Controls.Add(L(destination,30,FlightChart.Ink,true));
             side.Controls.Add(L(caption,12,FlightChart.Muted,false));side.Controls.Add(L(range,30,FlightChart.Mint,true));side.Controls.Add(L(fix,12,FlightChart.Muted,false));
             B(start,true);side.Controls.Add(start);B(demo);side.Controls.Add(demo);side.Controls.Add(L(action,13,FlightChart.Ink,false));
@@ -178,7 +180,7 @@ internal sealed class FreeFlightWindow : Form {
             B(showMap);showMap.BackColor=Color.FromArgb(50,45,36);showMap.ForeColor=FlightChart.Gold;showMap.FlatAppearance.BorderColor=Color.FromArgb(128,107,70);
             bar.Controls.Add(showMap);showMap.Click+=(s,e)=>SetExpanded(!expanded);
             B(layoutButton);layoutButton.AccessibleName=run.T("표시 형태","Overlay layout");layoutButton.Click+=(s,e)=>OpenLayoutMenu();bar.Controls.Add(layoutButton);
-            var hide=hideOverlay=new Button{Text="×",AccessibleName=run.T("오버레이 숨기기","Hide overlay")};B(hide);hide.BackColor=bar.BackColor;bar.Controls.Add(hide);hide.Click+=(s,e)=>CloseOverlay();
+            var hide=hideOverlay=new DeckButton{Text="×",AccessibleName=run.T("오버레이 숨기기","Hide overlay")};B(hide);hide.BackColor=bar.BackColor;bar.Controls.Add(hide);hide.Click+=(s,e)=>CloseOverlay();
             shell.Controls.Add(bar,0,2);main.Visible=false;EnableWindowDrag(mark);EnableWindowDrag(bar);
             slide.Tick+=(s,e)=>SlideStep();Disposed+=(s,e)=>slide.Dispose();
             Shown+=(s,e)=>{if(closedHeight==0)SelectLayout("bar");};

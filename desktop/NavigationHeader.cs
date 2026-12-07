@@ -27,6 +27,11 @@ internal static class NavigationButtonSkin {
     static Bitmap Read(string name){
         using(var source=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","theme","web-key-"+name+".png")))return new Bitmap(source);
     }
+    internal static GraphicsPath Outline(Size size){
+        int w=size.Width,h=size.Height,cut=Math.Min(9,Math.Min(w,h)/3);
+        var shape=new GraphicsPath();shape.AddPolygon(new[]{new Point(0,0),new Point(w-cut,0),new Point(w,cut),new Point(w,h),new Point(cut,h),new Point(0,h-cut)});
+        return shape;
+    }
     internal static Bitmap Frame(Size size,bool selected){
         var src=selected?gold:graphite;
         var image=new Bitmap(size.Width,size.Height);
@@ -35,9 +40,7 @@ internal static class NavigationButtonSkin {
         int[] sx={0,10,src.Width-10,src.Width},sy={0,10,src.Height-10,src.Height};
         int[] dx={0,x,size.Width-x,size.Width},dy={0,y,size.Height-y,size.Height};
         using(var g=Graphics.FromImage(image)){
-            int w=size.Width,h=size.Height,cut=Math.Min(9,Math.Min(w,h)/3);
-            using(var outline=new GraphicsPath()){
-                outline.AddPolygon(new[]{new Point(0,0),new Point(w-cut,0),new Point(w,cut),new Point(w,h),new Point(cut,h),new Point(0,h-cut)});
+            using(var outline=Outline(size)){
                 g.SetClip(outline);
             }
             g.InterpolationMode=InterpolationMode.NearestNeighbor;g.PixelOffsetMode=PixelOffsetMode.Half;
