@@ -17,6 +17,8 @@ if (!(Test-Path 'apps/control-room/node_modules/vite')) {
     npm ci --prefix apps/control-room
     if ($LASTEXITCODE) { throw 'Cannot install reader build dependencies' }
 }
+# The onboard cinema plays the same film in HD. The public site also carries the 4K master.
+$env:STAM_DESKTOP_PACKAGE='1'
 npm run build --prefix apps/control-room
 if ($LASTEXITCODE) { throw 'Navigation console build failed' }
 Copy-Item -LiteralPath 'apps/control-room/dist' -Destination (Join-Path $out 'preview-console') -Recurse

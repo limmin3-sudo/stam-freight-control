@@ -187,7 +187,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
           <FilmScreen screening={fleetIntroduction} english={english} active={playingFilm === fleetIntroduction.video}
             onPlay={() => setPlayingFilm(fleetIntroduction.video)} />
           <div className="departure-meta">
-            <span>{fleetIntroduction.length[lang]} · {english ? 'Up to 4K UHD' : '최대 4K UHD'}</span>
+            <span>{fleetIntroduction.length[lang]} · {fleetIntroduction.video===fleetIntroduction.mobileVideo?'HD':english ? 'Up to 4K UHD' : '최대 4K UHD'}</span>
             <a href={spaceHash({screen: 'cinema', locale})}>{english ? 'Watch in the cinema' : '시네마에서 보기'} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -225,6 +225,8 @@ export function OpeningFilm({children}: {children: ReactNode}) {
         </button>
       </div>
     </section>
+    <footer className="flight-image-credits"><p>{english?'STAM is an unofficial Star Citizen fan site, independent of Cloud Imperium. Third-party works belong to their respective owners.':'STAM은 Cloud Imperium과 독립적으로 운영하는 스타시티즌 비공식 팬 사이트입니다. 외부 저작물의 권리는 각 권리자에게 있습니다.'} <a href="https://robertsspaceindustries.com/">{english?'Official Star Citizen site':'스타시티즌 공식 사이트'}</a></p>
+      <p><a href="https://robertsspaceindustries.com/pledge/ships/galaxy/Galaxy">RSI Galaxy</a> © Cloud Imperium. <a href="https://starcitizen.tools/File:Ruin_Station,_Terminus,_Pyro.webp">Ruin Station, Terminus, Pyro</a> © T00dled00. <a href="https://starcitizen.tools/File:IAE2951-day7-ARGO-RAFT-cockpit.jpg">ARGO RAFT</a> © Jonrellim. <a href="https://starcitizen.tools/File:Seraphim_Station.png">Seraphim Station</a> © Hasgaha · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. {english?'Station and cockpit screenshots are displayed with responsive crops and web compression.':'정거장·조종석 스크린샷은 웹용 압축 및 화면 비율에 따른 크롭을 적용합니다.'}</p></footer>
   </main>;
 
   return <>

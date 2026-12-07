@@ -113,6 +113,8 @@
 .navigation-quickstart h3,.dispatch-workflow h3{margin:0;font-size:clamp(19px,1.6vw,28px);color:#f8eed8}
 .navigation-quickstart p,.dispatch-workflow p{color:#c8cdcf;line-height:1.65;max-width:62ch}
 .flight-farewell{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(14px,4vw,64px);padding-top:20px;border-top:1px solid #625a4a}.flight-farewell audio{max-width:100%}
+.opening-film>.flight-image-credits{background:#090f15;border-top:1px solid #4b493f;padding:24px var(--departure-gutter);color:#bac2c4;font:400 14px/1.6 SUIT,sans-serif}
+.flight-image-credits p{margin:4px 0}.flight-image-credits a{color:#e3c791}
 @media(prefers-reduced-motion:reduce){.flight-poster-scroll .nav-premiere-art,.flight-poster-scroll .poster-chart,.flight-poster-scroll .transit-sky{transition:none;transform:none}}
 .dispatch-workflow{background:linear-gradient(124deg,#11191f 0%,#222c32 70%,#312c24);position:relative}.dispatch-workflow blockquote{color:#efd19a;padding-left:13px;border-left:2px solid #b49760;margin:16px 0}
 @media(min-width:900px) and (min-height:650px) and (prefers-reduced-motion:no-preference){.flight-poster-scroll{min-height:375svh}.flight-poster-scroll .nav-premiere{position:sticky;top:var(--departure-bar-height);min-height:calc(100svh - var(--departure-bar-height))}.nav-premiere-inner{max-width:65%}}

@@ -18,7 +18,9 @@ export default defineConfig({
       this.emitFile({ type: 'asset', fileName: 'font-licenses.txt', source: source + '\n\nMichroma\n\n' + readFileSync(new URL('../../desktop/theme/optics/Michroma-OFL.txt',import.meta.url),'utf8') });
     },
   }],
-  resolve: { dedupe: ['three'] },
+  resolve: { dedupe: ['three'], alias: process.env.STAM_DESKTOP_PACKAGE === '1'
+    ? [{find:'./assets/freight-intro-4k.mp4', replacement:fileURLToPath(new URL('./src/assets/freight-intro-hd.mp4',import.meta.url))}]
+    : [] },
   base: './',
   // Browser text tracks must remain real VTT files rather than data URIs.
   build: { outDir: 'dist', sourcemap: false, assetsInlineLimit: filePath => filePath.endsWith('.vtt') ? false : undefined },
