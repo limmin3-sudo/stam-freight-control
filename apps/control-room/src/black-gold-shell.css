@@ -340,3 +340,5 @@
   .space-sidebar .pilot-summary .pilot-ship-image,.space-sidebar .pilot-summary-line {display:none}
   .space-sidebar .pilot-reveal {position:absolute;top:100%;left:0;width:245px;background:#10161b}
 }
+.space-experience .space-topbar .brand-wordmark {display:inline-flex;flex-direction:row;align-items:baseline;white-space:nowrap}
+.space-experience .space-topbar .brand-emblem {box-sizing:border-box;border:1px solid #a68951}

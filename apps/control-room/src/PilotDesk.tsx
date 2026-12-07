@@ -14,7 +14,7 @@ export function PilotDesk({flight,locale,onAction}:{flight:ReturnType<typeof use
  const {draft,plan,run}=flight.session;
  const title=plan?shipLabel(plan.ship.id,plan.ship.name,locale):draft.customShip?.id===draft.ship?draft.customShip.name:shipLabel(draft.ship,shipName(draft.ship),locale);
  const selected=!!(draft.partnerSelected||plan||run);
- const partner=selected?(plan?.mode==='simple'||draft.partner==='operator'?t('브리지 오퍼레이터','Bridge operator'):t('수석 항해사','Senior navigator')):t('파트너 선택 전','Choose a partner');
+ const partner=t('STAM 네비게이션','STAM Navigation');
  const open=hover||pinned||focused;
  const visit=plan?.visits[run?.index??0];
  const phase=flight.busy?t('항로 계산 중','Planning route'):run?.finished?t('운송 완료','Haul complete'):flight.active?t('운항 중','In flight'):plan?t('출발 준비','Ready to depart'):t('운송 준비','Preparing');
@@ -22,7 +22,7 @@ export function PilotDesk({flight,locale,onAction}:{flight:ReturnType<typeof use
  const enter=()=>{if(closeTimer.current!==null)clearTimeout(closeTimer.current);setHover(true);};
  const leave=()=>{closeTimer.current=setTimeout(()=>setHover(false),180);};
  const reset=()=>{
-  if(window.confirm(t('현재 운항과 계산된 계획을 초기화할까요? 선택한 계약·함선·파트너는 유지됩니다.','Reset this run and its plan? Selected contracts, ship and partner will be kept.')))flight.stop();
+  if(window.confirm(t('현재 운항과 계산된 계획을 초기화할까요? 선택한 계약·함선·계산 방식는 유지됩니다.','Reset this run and its plan? Selected contracts, ship and planning mode will be kept.')))flight.stop();
  };
  return <section className="pilot-desk" data-open={open} aria-label="FLIGHT CONSOLE"
   onMouseEnter={enter} onMouseLeave={leave} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}}
@@ -43,7 +43,7 @@ export function PilotDesk({flight,locale,onAction}:{flight:ReturnType<typeof use
    </dl>
    <div className="pilot-actions">
     <button type="button" onClick={e=>onAction('ship',e)}>{t('함선 변경','Change ship')}</button>
-    <button type="button" onClick={e=>onAction('partner',e)}>{t('파트너 변경','Change partner')}</button>
+    <button type="button" onClick={e=>onAction('partner',e)}>{t('경로 계산 설정','Route planning')}</button>
     <button type="button" className="pilot-wide" onClick={e=>onAction('missions',e)}>{t('미션 변경 · 취소','Manage missions')}</button>
     <button type="button" className="pilot-wide pilot-reset" disabled={flight.busy||flight.blocked||!plan&&!run} onClick={reset}>{t('운항·계획 초기화','Reset run & plan')}</button>
    </div>

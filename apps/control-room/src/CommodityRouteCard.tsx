@@ -29,7 +29,7 @@ export default function CommodityRouteCard({route,options,data,place,goods,repor
     try{
       await onHandoff(route,{...options,originId:origin,destinationId:route.splitSale?0:first.destinationId,
         scope:legs.some(l=>new Set(l.systems).size>1)?'interstellar':'intrasystem'},start);
-      setMessage(t('연결된 네비게이터의 무역 모드에서 ‘무역 시작’을 누르세요.','Press Start trade in the connected Navigator’s trade mode.'));
+      setMessage(t('연결된 네비게이션의 무역 모드에서 ‘무역 시작’을 누르세요.','Press Start trade in the connected Navigator’s trade mode.'));
     }catch(e){
       const active=e instanceof Error&&['active','legacyActive'].includes(e.message);
       setMessage(active?t('진행 중인 무역을 마감한 뒤 다시 선택하세요.','Finish the active trade before selecting another.'):t('경로를 인계하지 못했습니다. 장부 상태를 확인하고 다시 시도하세요.','Could not hand over this route. Check the ledger and retry.'));
@@ -44,7 +44,7 @@ export default function CommodityRouteCard({route,options,data,place,goods,repor
         {' · '}{t('단위 차익','Unit margin')} +{fmt(leg.lines[0]!.sell-item.buy)} aUEC/SCU{evidence(leg.destinationId,'sell')}</li>)}</ol>
     {item.quantityLimit&&<small>{t('수량 제한','Quantity limited by')} · {limit[item.quantityLimit]}</small>}
     {scenario&&<small>{t('함대 제보를 적용한 예상 물량','Volumes estimated from pilot fills')}</small>}
-    {onHandoff&&<div className="suite-actions"><button disabled={busy} onClick={()=>handoff(false)}>{t('네비게이터로 보내기','Send to Navigator')}</button>
+    {onHandoff&&<div className="suite-actions"><button disabled={busy} onClick={()=>handoff(false)}>{t('네비게이션로 보내기','Send to Navigator')}</button>
       <button disabled={busy} onClick={()=>handoff(true)}>{t('웹에서 무역 시작','Start trade on web')}</button></div>}
     {message&&<p role="status">{message}</p>}
   </article>;

@@ -1,5 +1,7 @@
 import {initializeOwner,readOwner,accountBoundary,archivedFlight,FLIGHT_KEYS} from '../../../flight-ownership.mjs';
 import {activateLocations,readPersonalLocations,locationDataFor} from './personal-locations.mjs';
+import {parseRoute} from './navigation';
+import {travelCrossing} from './travel-crossing.mjs';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {validateFlight,exportFlight,importFlight,persistRestoredFlight,previousFlightKey} from './flight-backup';
 import {observeReceipts,pendingReceiptChanges,prepareReceiptUpdate,receiptBaseline} from './flight-receipts';
@@ -11,7 +13,7 @@ import {useDismissedReceipts} from './use-dismissed-receipts';
 import {useLogReceipts} from './use-log-receipts';
 import {updateFlightHistory} from './flight-history.mjs';
 import {readCargoPreferences} from './cargo-plan.mjs';
-import {readDraft,routeReady,shipIdFor} from './mission-trial';
+import {readDraft,routeReady,shipIdFor,ships,shipName} from './mission-trial';
 import {missionFor} from './flight-engine.mjs';
 import {quantityPlan} from './mission-quantities.mjs';
 import type {Draft,Job} from './mission-trial';
@@ -76,6 +78,16 @@ export function useFlight(){
  }
 
  const active=!!session.run?.started&&!session.run.finished;
+ const appliedBoarding=useRef('');
+ useEffect(()=>{
+  const ship=receipts.boarded;
+  if(!ship||active||busy||blocked||session.run||appliedBoarding.current===ship.key)return;
+  const id=Object.keys(ships).find(id=>shipName(id)===ship.name);
+  if(!id||!ownerReady())return;
+  appliedBoarding.current=ship.key;
+  const draft=current.current.draft;
+  if(shipIdFor(draft.ship)!==shipIdFor(id)&&!(id==='rsi-galaxy'&&['rsi-galaxy-medical','rsi-galaxy-cargo'].includes(shipIdFor(draft.ship))))change({...draft,ship:id,reviewed:false});
+ },[receipts.boarded?.key,active,busy,blocked,session.run]);
  const receiptSource=useRef(receipts);receiptSource.current=receipts;
  const receiptChanges=useMemo(()=>pendingReceiptChanges(session),[session]);
  useEffect(()=>{
@@ -132,33 +144,40 @@ export function useFlight(){
   if(additions.jobs.length)commit({version:1,draft:{...s.draft,reviewed:false,jobs:[...s.draft.jobs,...additions.jobs]},plan:null,run:null});
   return additions;
  }
- function calculate(onReady?:()=>void,replan=false,source?:'saved'|'defer',manualStops?:string[],from?:string){
-  if(worker.current||!writable()||active&&!replan)return;
+ function calculate(onReady?:()=>void,replan=false,source?:'saved'|'defer',manualStops?:string[],from?:string,optimizeStops?:string[],onError?:(reason:string)=>void,distanceOrder?:{end?:string}){
+  const fail=(message:string)=>{setError(message);onError?.(message);};
+  if(worker.current||!writable()||active&&!replan){onError?.('지금은 경로를 변경할 수 없습니다.');return;}
   const prior=current.current,stamp=fingerprint(prior.draft),revision=JSON.stringify(prior);
+  const origin=receipts.routeOrigin,age=origin?Date.now()-origin.at:Infinity;
+  const draft=replan?prior.draft:{...prior.draft,routeOrigin:!prior.draft.manualDeparture&&!from&&age>=0&&age<=4000?origin??undefined:undefined};
+  if(!replan&&source!=='saved'&&!from&&!prior.draft.manualDeparture&&!draft.routeOrigin&&
+     (prior.draft.manualDeparture===false||receipts.connection==='watching')){
+   fail(parseRoute(location.hash).locale==='en'?'Waiting for your position. To plan now, choose a departure manually.':'현재 위치 수신을 기다리고 있습니다. 바로 계산하려면 출발지를 직접 선택하세요.');return;
+  }
   const receiptVersion=()=>JSON.stringify(receiptSource.current.rawCards.filter(r=>prior.draft.jobs.some(j=>j.id===r.id)).map(r=>[r.id,receiptEvidence(r)]));
   const sourceRevision=receiptVersion();
-  if(replan&&pendingReceiptChanges(prior).length){setError('계약 변경 내용을 먼저 확인하세요. 기존 경로는 유지됩니다.');return;}
+  if(replan&&pendingReceiptChanges(prior).length){fail('계약 변경 내용을 먼저 확인하세요. 기존 경로는 유지됩니다.');return;}
   if(!replan && source!=='saved' && prior.draft.jobs.some(j=>j.signature && receipts.cards.some(c=>c.id===j.id && ((c.state!=='ready' && !(prior.draft.partner==='operator' && routeReady(c)) && !(c.state==='incomplete' && (j.reviewedReceipt || quantityPlan(missionFor(j),prior.draft.allowUpperBounds!==false).ready)))||c.signature!==j.signature)))){
-    setError('수신한 계약의 내용이 바뀌었습니다. 해당 카드를 빼고 수신함에서 다시 확인하세요.');return;
+    fail('수신한 계약의 내용이 바뀌었습니다. 해당 카드를 빼고 수신함에서 다시 확인하세요.');return;
   }
   setBusy(true);setError('');
   try{
    const next=new Worker(new URL('./flight.worker.mjs',import.meta.url),{type:'module'});worker.current=next;
    const finish=()=>{next.terminate();if(worker.current===next)worker.current=null;setBusy(false);};
    next.onmessage=({data}:{data:{plan?:FlightPlan;session?:Session;error?:string}})=>{
-    if(worker.current!==next)return;finish();if(!writable())return;if(fingerprint(current.current.draft)!==stamp||JSON.stringify(current.current)!==revision||receiptVersion()!==sourceRevision){setError('계산 중 운항이나 수신 내용이 바뀌었습니다. 기존 운항을 유지합니다. 다시 확인하세요.');return;}
+    if(worker.current!==next)return;finish();if(!writable()){onError?.('현재 운항을 수정할 수 없습니다.');return;}if(fingerprint(current.current.draft)!==stamp||JSON.stringify(current.current)!==revision||receiptVersion()!==sourceRevision){fail('계산 중 운항이나 수신 내용이 바뀌었습니다. 기존 운항을 유지합니다. 다시 확인하세요.');return;}
     if(data.session){commit(data.session);onReady?.();return;}
-    if(data.error||!data.plan){setError(data.error||'계산 결과를 읽지 못했습니다.');return;}
-    commit({...prior,...(!replan?{receiptReview:receiptBaseline(prior.draft,receiptSource.current.rawCards)}:{}),draft:{...prior.draft,reviewed:true},plan:data.plan,run:replan&&prior.run?adoptReplan({...prior.run,positionId:data.plan.startId},data.plan):blankRun(data.plan)});onReady?.();
+    if(data.error||!data.plan){fail(data.error||'계산 결과를 읽지 못했습니다.');return;}
+    commit({...prior,...(!replan?{receiptReview:receiptBaseline(prior.draft,receiptSource.current.rawCards)}:{}),draft:{...draft,reviewed:true},plan:data.plan,run:replan&&prior.run?adoptReplan({...prior.run,positionId:data.plan.startId},data.plan):blankRun(data.plan)});onReady?.();
    };
-   next.onerror=()=>{finish();setError('계산을 완료하지 못했습니다. 기존 운항은 유지됩니다.');};
+   next.onerror=()=>{finish();fail('계산을 완료하지 못했습니다. 기존 운항은 유지됩니다.');};
    const disabledGrids=replan?prior.plan?.ship.grids.filter(g=>g.disabled).map(g=>g.id):readCargoPreferences()?.disabled?.[shipIdFor(prior.draft.ship)];
    const context=replan&&prior.run?{...contextOf(prior.run),ship:prior.plan?.ship,excludedMissionIds:prior.receiptReview?.excluded,mode:prior.plan?.mode||'detail',disabledGrids,avoidFirst:source==='defer'?prior.plan?.visits[prior.run.index]?.locationId:undefined,showDeparture:prior.plan?.visits[prior.run.index]?.events.some(e=>e.type==='departure')}:{disabledGrids};
-   next.postMessage(source==='saved'?{saved:savedFlight()}:{draft:prior.draft,context:{...context,...(from?{startId:from}:{}),manualStops}});
-  }catch{worker.current?.terminate();worker.current=null;setBusy(false);setError('항로 계산기를 시작하지 못했습니다.');}
+   next.postMessage(source==='saved'?{saved:savedFlight()}:{draft,context:{...context,...(from?{startId:from}:{}),manualStops,optimizeStops,distanceOrder}});
+  }catch{worker.current?.terminate();worker.current=null;setBusy(false);fail('항로 계산기를 시작하지 못했습니다.');}
  }
  // Preview on the planner worker. Nothing is written until the pilot accepts this exact result.
- async function previewCopilotEdit(edit:{stops?:string[];add?:Job;manualJob?:Job;exclude?:string;deferUntil?:number}){
+ async function previewCopilotEdit(edit:{stops?:string[];distanceOrder?:{end?:string};optimizeStops?:string[];add?:Job;manualJob?:Job;exclude?:string;deferUntil?:number}){
   const prior=current.current,run=prior.run,oldPlan=prior.plan;
   if(!run?.started||run.finished||!oldPlan||worker.current||pendingReceiptChanges(prior).length||!writable())throw Error('운항 상태와 수신 계약 변경을 먼저 확인하세요.');
   const review=structuredClone(prior.receiptReview??receiptBaseline(prior.draft,receiptSource.current.rawCards));
@@ -184,7 +203,7 @@ export function useFlight(){
    const timer=setTimeout(()=>{finish();reject(Error('항로 계산 시간이 초과되었습니다.'));},30000);
    planner.onmessage=({data})=>{finish();if(data.plan)resolve(data.plan);else reject(Error(data.error||'항로 계산에 실패했습니다.'));};
    planner.onerror=()=>{finish();reject(Error('항로 계산에 실패했습니다.'));};
-   planner.postMessage({draft,context:{...contextOf(run),ship:oldPlan.ship,mode:oldPlan.mode,excludedMissionIds:review.excluded,manualStops:edit.stops,deferPickup:addition&&edit.deferUntil?{missionId:addition.id,until:edit.deferUntil}:undefined,showDeparture:oldPlan.visits[run.index]?.events.some(e=>e.type==='departure')}});
+   planner.postMessage({draft,context:{...contextOf(run),ship:oldPlan.ship,mode:oldPlan.mode,excludedMissionIds:review.excluded,manualStops:edit.stops,optimizeStops:edit.optimizeStops,distanceOrder:edit.distanceOrder,deferPickup:addition&&edit.deferUntil?{missionId:addition.id,until:edit.deferUntil}:undefined,showDeparture:oldPlan.visits[run.index]?.events.some(e=>e.type==='departure')}});
   });
   const next={...prior,draft,receiptReview:review,plan,run:adoptReplan(run,plan)};
   const save=(from:Session,to:Session)=>{
@@ -203,6 +222,29 @@ export function useFlight(){
   try{if(ownerReady())updateFlightHistory(next,s.run);}catch{setStorageError('운항 기록을 저장하지 못했습니다. 운항 백업을 내려받으세요.');}
   return true;
  }
+ // Keep each observation attached to the exact run revision that received it.
+ const crossing=useRef<{run:Session['run'];sample:typeof receipts.routeOrigin;entry:typeof receipts.routeOrigin}|null>(null);
+ useEffect(()=>{
+  const {run,plan}=session,fix=receipts.routeOrigin;
+  if(blocked||busy||!run?.started||run.finished||run.since===null||!plan||
+     receipts.connection!=='watching'||pendingReceiptChanges(session).length){
+   crossing.current=null;return;
+  }
+  if(!fix)return;
+  const previous=crossing.current?.run===run?crossing.current:null;
+  if(previous?.sample?.at===fix.at)return;
+  const jump=plan.visits[run.index]?.jumps[run.jump];
+  let entry=previous?.entry??null;
+  const point=jump&&plan.points.find(p=>p.id===jump.entryId);
+  if(point&&point.system===fix.system){
+   entry=fix.session&&Math.hypot(...fix.xyz.map((v,i)=>v-point.position[i]!))<=50000?fix:null;
+  }
+  crossing.current={run,sample:fix,entry};
+  if(previous&&travelCrossing(plan,run,jump?entry:previous.sample,fix,Date.now())){
+   crossing.current=null;
+   progress('complete',session);
+  }
+ },[session,receipts.routeOrigin,receipts.connection,blocked,busy]);
  function confirmReceiptChanges(actions:Record<string,ReceiptAction>,token:string,expected:string){
   if(worker.current||!writable())return;
   const prior=current.current;

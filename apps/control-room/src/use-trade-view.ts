@@ -13,9 +13,9 @@ function compatible(value:unknown,seed:unknown,key=''):boolean{
  return typeof value===typeof seed&&(typeof value!=='number'||Number.isFinite(value));
 }
 // View/draft storage is scoped to the account and current tab, never a ledger.
-export function useTradeView<T>(name:string,initial:T){
+export function useTradeView<T>(name:string,initial:T,persist=false){
  const seed=useRef(initial),[view,setView]=useState<{owner:string;value:T}>({owner:'',value:initial});
- useEffect(()=>{const restore=()=>{try{const owner=readyTradeOwner();let value=seed.current;try{const raw=sessionStorage.getItem(tradeViewKey(owner,name));if(raw){const parsed=JSON.parse(raw);if(compatible(parsed,seed.current)&&(!choices[name]||choices[name].includes(parsed)))value=parsed;}}catch{}setView({owner,value});}catch{setView({owner:'',value:seed.current});}};restore();window.addEventListener('stam-account-boundary',restore);return()=>window.removeEventListener('stam-account-boundary',restore);},[name]);
- const update=useCallback((next:T|((old:T)=>T))=>setView(old=>{try{if(!old.owner||readyTradeOwner()!==old.owner)return old;}catch{return old;}const value=typeof next==='function'?(next as (old:T)=>T)(old.value):next;try{sessionStorage.setItem(tradeViewKey(old.owner,name),JSON.stringify(value));}catch{}return {...old,value};}),[name]);
+ useEffect(()=>{const restore=()=>{try{const owner=readyTradeOwner();let value=seed.current;try{const key=tradeViewKey(owner,name);const raw=(persist?localStorage.getItem(key):null)??sessionStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(compatible(parsed,seed.current)&&(!choices[name]||choices[name].includes(parsed))){value=parsed;if(persist&&localStorage.getItem(key)===null)localStorage.setItem(key,raw);}}}catch{}setView({owner,value});}catch{setView({owner:'',value:seed.current});}};restore();window.addEventListener('stam-account-boundary',restore);return()=>window.removeEventListener('stam-account-boundary',restore);},[name,persist]);
+ const update=useCallback((next:T|((old:T)=>T))=>setView(old=>{try{if(!old.owner||readyTradeOwner()!==old.owner)return old;}catch{return old;}const value=typeof next==='function'?(next as (old:T)=>T)(old.value):next;try{(persist?localStorage:sessionStorage).setItem(tradeViewKey(old.owner,name),JSON.stringify(value));}catch{}return {...old,value};}),[name,persist]);
  return [view.value,update] as const;
 }

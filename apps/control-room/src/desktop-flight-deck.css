@@ -1,0 +1,94 @@
+@font-face{font-family:DeckSuit;src:url('./assets/fonts/SUIT-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:DeckBarlow;src:url('./assets/fonts/Barlow-SemiBold.ttf');font-weight:600;font-display:swap}
+.flight-deck{font-family:DeckSuit,'Malgun Gothic',sans-serif;--gold:#ebce96;--rim:#76664e;--soft:#adafae;--silver:#eeede7;background:#101317;color:var(--silver)}
+.flight-deck header,.flight-deck aside,.flight-deck .views,.flight-deck .local{display:none}
+.flight-deck main{display:grid;grid-template-rows:clamp(126px,22vh,188px) minmax(0,1fr) 34px;min-height:0;background:linear-gradient(112deg,#252829 0%,#101317 40%,#171a1d 87%,#252629)}
+.deck-horizon{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 clamp(24px,3vw,52px) 24px;border-bottom:1px solid #9c8460;box-shadow:0 3px 12px #000b;background:#101619}
+.deck-horizon::before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#11171bef 0%,#11171bc2 24%,#17202516 53%,#0a0d0f22 77%,#080c1096 100%),linear-gradient(0deg,#070b0ed1,transparent 48%),url('./assets/control-room-clean-plate.png') 58% 47% / cover}
+.deck-horizon::after{content:'';position:absolute;inset:0;z-index:-1;border-top:1px solid #a4acb53b;box-shadow:inset 0 -5px 0 #12171988}
+.deck-identity{position:relative;padding:3px 0 3px 19px;min-width:0}
+.deck-identity::before{content:'';position:absolute;inset:2px auto 1px 0;width:3px;background:linear-gradient(#f2deab,#ad8952 55%,#514736);box-shadow:1px 0 #080b0d}
+.deck-identity h1{display:flex;align-items:baseline;gap:.32em;color:#f1ede3;font-size:clamp(28px,3.2vw,47px);font-weight:620;line-height:1.12;letter-spacing:-.045em;margin:0 0 9px;text-shadow:0 2px 12px #0a0c10}
+.deck-marque{font:600 .91em/1 DeckBarlow, sans-serif;letter-spacing:.035em;color:#eed29a}
+.deck-horizon{align-items:center;padding-block:12px}
+.deck-identity #deck-context{font-size:13px;color:#d4ccbb}
+.deck-identity #deck-context::before{display:none}
+@media(max-width:560px){.deck-horizon{gap:9px;padding-inline:13px}.deck-identity{padding-left:10px}.deck-identity h1{gap:.22em;font-size:24px}}
+#deck-context{display:flex;gap:9px;align-items:center;font-weight:550;color:#eee2c9;font-size:14px}
+#deck-context::before{content:'';width:17px;height:2px;background:#e3c58c}
+.flight-deck button,.flight-deck select,.deck-tools summary{font:550 14px DeckSuit,'Malgun Gothic',sans-serif;cursor:pointer}
+.flight-deck button:disabled{cursor:default;color:#9d9b94}
+.flight-deck :is(button,select,summary,input):focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+button.overlay-switch{display:flex;align-items:center;gap:9px;padding:11px 18px;color:#f5e8ce;border:1px solid #ae9973;border-radius:4px;background:linear-gradient(160deg,#51483bde,#202322ed 58%,#302d25);box-shadow:inset 0 1px #e5cfa63b,0 4px 12px #0007}
+.overlay-switch i{width:16px;height:11px;border:1px solid currentColor;border-radius:2px;box-shadow:inset 0 -3px #e5c592}
+.deck-actions{display:flex;align-items:center;gap:8px}.deck-actions>button,#deck-palette button{border:1px solid #796d57;background:#22282b;color:#f1ddba;border-radius:3px;padding:8px 12px}#deck-palette{width:min(490px,80vw);max-height:70vh;overflow:auto;padding:18px;background:#181e21;color:#e5dfd3;border:1px solid #a8936d;box-shadow:0 18px 50px #0009}#deck-palette::backdrop{background:#070a0d9c}#deck-palette form{display:flex;align-items:center;justify-content:space-between}#deck-query{width:100%;margin:12px 0;padding:9px;background:#101518;color:#f2e9d6;border:1px solid #706451}#deck-hits{display:grid;gap:3px;max-height:27vh;overflow:auto}#deck-hits button{text-align:left}#deck-history{padding-left:24px;font-size:12px}#deck-advice{line-height:1.5}
+.deck-work{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(236px,24vw,340px);gap:14px;padding:17px clamp(14px,1.65vw,29px) 14px;background:repeating-linear-gradient(177deg,transparent 0 3px,#ffffff02 3px 4px)}
+.chart-module,.plan-module{min-height:0;position:relative}
+.chart-module{display:grid;grid-template-rows:44px minmax(0,1fr) 39px;padding:0 8px;border:1px solid #625f54;border-radius:8px;background:linear-gradient(110deg,#363a3c,#20262a 42%,#212628 77%,#363735);box-shadow:0 5px 15px #0009,inset 0 1px #d7d1bd36,0 1px #c5b9a329}
+.chart-head,.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 6px;min-width:0}
+.chart-head>div,.chart-foot>div{display:flex;align-items:center;gap:8px}
+.chart-head b{font-size:15px;color:#eee8dc;letter-spacing:-.02em}
+.crosshair{color:var(--gold);font:24px sans-serif}
+#deck-system{width:auto;padding:3px 6px;font:600 13px DeckBarlow,DeckSuit,sans-serif;color:#e9d9ba;background:#232729;border:1px solid #736857}
+.chart-surface{position:relative;min-height:0;overflow:hidden;background:#070e14;border:1px solid #71716a77;box-shadow:0 0 0 2px #0e1011,0 1px 0 3px #68604e49}
+.chart-surface::after{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 24px #0006}
+.chart-surface{border:9px solid #484945;border-image:url('./assets/navigation/flight-console-a-frame.png') 16% 6% 12% / 9px stretch;border-radius:2px}
+.deck-explore{padding:16px 18px 18px;border-top:1px solid #6f675844;background:linear-gradient(120deg,#252a2d,#1c2124)}
+.deck-explore h2{margin:0 0 11px;font-size:13px;color:#e6dfd2;font-weight:600}
+#deck-worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#deck-worlds button{text-align:left;min-width:0;white-space:normal;color:#d9d9d4;font-size:13px;background:#191e21;border:1px solid #4c504c;border-radius:3px;padding:7px 5px}
+#deck-worlds button::before{content:'';display:inline-block;width:6px;height:6px;margin:0 6px 1px 2px;border:1px solid #a49980;border-radius:50%}#deck-worlds button:hover{background:#373833;color:#f0dbb0}
+.chart-surface article{border-radius:0}.chart-foot{font-size:11px;color:#b5b4ad}
+.chart-foot button{padding:3px 7px;font-size:12px;border-radius:2px;color:#e2d5be;background:#17191be8;border:1px solid #59554a}
+.chart-foot button:hover:not(:disabled){background:#454033;color:#fff0cb}
+#deck-feed::before,.deck-status i{content:'';display:inline-block;width:6px;height:6px;margin-right:7px;border:1px solid #a88c61;border-radius:50%}
+#deck-feed.online::before{background:#e7c78a;box-shadow:0 0 5px #c09755}
+.plan-module{display:flex;flex-direction:column;align-self:start;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#655c4c #1b1e20;border:1px solid #6a6355;border-radius:7px;background:linear-gradient(116deg,#2e3234 0%,#222629 23%,#191d20 66%,#1d2022);box-shadow:inset 0 1px #f1e5c32b,0 5px 13px #0006}
+.plan-head{display:flex;align-items:center;gap:10px;padding:17px 18px 15px;border-bottom:1px solid #6562566b;background:linear-gradient(100deg,#303639,#23272a 72%,#30302b)}
+.plan-icon{font:28px/20px DeckBarlow,sans-serif;color:#dabd8b}
+.plan-head h2{font-size:18px;line-height:1.2;font-weight:660;margin:0}
+.plan-body{padding:18px}
+.plan-body>label,#deck-current>span{display:block;margin:0 0 8px;color:#c9c8c2;font-size:12px}
+.flight-deck select{box-sizing:border-box;width:100%;min-width:0;border:1px solid #6c6a5b;border-radius:3px;color:#ede9dd;background:#161b1f;padding:10px 9px}
+#deck-dest{display:block;font-size:clamp(21px,2vw,33px);font-weight:600}
+#deck-region{display:block;color:#b6b2a7;margin-top:6px;font-size:12px}
+#deck-current,#deck-route{margin:15px 0 0;padding-top:12px;border-top:1px solid #514e45}
+#deck-current b,#deck-route li{font-size:14px;line-height:1.55}#deck-route{padding-left:20px}
+.flight-deck .deck-primary{display:block;width:100%;margin-top:15px;border:1px solid #e0c697;color:#28231b;background:linear-gradient(115deg,#edd5a7,#d2b784 55%,#e2c898);box-shadow:inset 0 1px #fff0cf90,0 2px 4px #0006;border-radius:3px}
+.flight-deck .deck-primary:disabled{color:#c3bcb0;background:linear-gradient(135deg,#45433c,#33332f);border-color:#635e51;box-shadow:inset 0 1px #ffffff0b}
+.deck-primary:not(:disabled):hover{filter:brightness(1.1)}
+.flight-deck .deck-link{display:block;margin:7px auto -6px;font-size:12px;color:#d2c5a9;background:transparent}
+.deck-links{display:flex;gap:8px;padding:12px 16px;border-block:1px solid #55534880}
+.flight-deck .deck-links button{flex:1;min-width:0;padding:8px 4px;background:linear-gradient(#363a3c,#24282b);border:1px solid #676456;color:#e1ded5;border-radius:3px;font-size:13px}
+.deck-tools{padding:0 18px}.deck-tools summary{padding:13px 0;color:#c8c4b9;font-size:13px}.deck-tools>div{display:grid;gap:10px;padding:0 0 15px}.deck-tools label{display:flex;align-items:center;gap:8px;font-size:13px}.deck-tools input{accent-color:#dec18a}
+.deck-status{display:flex;align-items:center;gap:27px;padding:0 23px;border-top:1px solid #504b41;background:linear-gradient(#212528,#181c1f);font-size:12px;color:#cbc9c0}
+.deck-status span{display:flex;gap:8px;align-items:center}.deck-status b{font-weight:500;color:#aaa99f}.deck-status em{font-style:normal}.deck-status i{margin:0}
+.deck-work{background:linear-gradient(105deg,#14171b5c,#0a0c0ed9),url('./assets/navigation/finish-graphite.webp') center/650px auto}
+.plan-head{position:relative;background:linear-gradient(115deg,#454541,#292e30 48%,#202528);box-shadow:inset 0 1px #dfceab55}
+.plan-head::after{content:'';position:absolute;bottom:-1px;left:17px;width:38px;height:2px;background:linear-gradient(90deg,#e6c88c,#a48b60)}
+#deck-port{border-color:#a98d61;color:#f1dfbb;background:linear-gradient(116deg,#454137,#24282a 64%,#39382f);box-shadow:inset 0 1px #f7e5be23}
+.deck-explore{padding-bottom:17px;background:linear-gradient(100deg,#262b2e,#1a1e22)}
+#deck-worlds button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:8px;padding:8px 6px;border-color:#4c5150;background:linear-gradient(125deg,#32383b,#1b1f22 75%);box-shadow:inset 0 1px #d5dacd10}
+#deck-worlds button::before{content:'';width:25px;height:25px;flex:none;margin:0;border:0;border-radius:50%;background:radial-gradient(circle at 27% 23%,#ffffff28 4%,transparent 33%,#05090b95 70%,#07090af8 90%),var(--globe,url('./assets/celestial/rock.png')) 45% center/cover;box-shadow:inset 1px 0 2px #e6dbb549,1px 2px 3px #080a0a}
+#deck-worlds [data-world="arccorp"]{--globe:url('./assets/celestial/arccorp.png')}#deck-worlds [data-world="crusader"]{--globe:url('./assets/celestial/crusader.png')}#deck-worlds [data-world="hurston"]{--globe:url('./assets/celestial/hurston.png')}#deck-worlds [data-world="microtech"]{--globe:url('./assets/celestial/microtech.png')}
+.chart-head{border-bottom:1px solid #b2a38635}
+@media(max-aspect-ratio:1/1) and (min-height:650px){
+  .flight-deck main{grid-template-rows:clamp(78px,10vh,110px) minmax(0,1fr) 34px}
+  .deck-work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(230px,1.3fr) minmax(200px,1fr)}
+  .plan-module{align-self:stretch;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,1fr);grid-auto-rows:min-content;align-content:start}
+  .plan-head{grid-column:1/-1}.plan-body{grid-column:1;grid-row:2/span 5;border-right:1px solid #62563f}
+  .deck-links,.deck-tools,.deck-explore{grid-column:2}
+  .deck-horizon{gap:8px}.deck-horizon .deck-actions{flex-shrink:0}
+}
+@media(max-width:720px){.deck-actions>button{font-size:11px;padding:6px}.deck-horizon{padding-inline:12px;gap:4px}.deck-identity{padding-left:9px}}
+.deck-horizon::after{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#614c2d 0%,#bf9e64 12%,#e3d3ab 24%,#776744 31%,#413c31 53%,#b29a69 90%,#3a342a) 1}
+@media(max-height:590px){.flight-deck main{grid-template-rows:98px minmax(0,1fr) 28px}.deck-horizon{padding-bottom:13px}.deck-identity h1{font-size:32px}.deck-work{padding-top:10px;padding-bottom:8px}.plan-body{padding:12px 16px}.plan-head{padding:12px 16px}}
+@media(max-width:720px){.deck-work{grid-template-columns:minmax(0,1fr) minmax(188px,32%);gap:8px;padding-inline:8px}.chart-module{padding-inline:7px}.chart-foot{gap:2px}.chart-foot button{font-size:11px;padding:3px}.plan-body{padding:11px}.deck-links{padding-inline:8px}}
+
+
+
+.flight-deck :is(.deck-actions,.chart-foot,.deck-links) button,.flight-deck button.deck-primary {position:relative;isolation:isolate;border:0;border-radius:5px;background:transparent;box-shadow:none;color:#f2eee7;text-shadow:0 1px 2px #080808}
+.flight-deck :is(.deck-actions,.chart-foot,.deck-links) button::after,.flight-deck button.deck-primary::after {position:absolute;inset:0;content:'';z-index:-1;pointer-events:none;border:0;border-image:none;border-radius:inherit;background:var(--shell-dark-face,linear-gradient(164deg,#434b50e8,#282e32ed 38%,#171d21ee 78%,#272e32ef)),url('./projection/graphite-face.webp') center/cover;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));box-shadow:inset 0 1px #a0a9ae80,inset 0 -1px #080d10;}
+.flight-deck :is(.deck-actions,.chart-foot,.deck-links) button:enabled:hover::after,.flight-deck button.deck-primary:enabled:hover::after {filter:brightness(1.16)}
+.flight-deck :is(.deck-actions,.chart-foot,.deck-links) button:enabled:active::after,.flight-deck button.deck-primary:enabled:active::after {filter:brightness(.96);transform:translateY(1px)}
+.flight-deck button.deck-primary:disabled {opacity:.5}

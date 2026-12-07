@@ -19,11 +19,12 @@ export function ScreenOriginals({frames,en}:{frames:Frame[];en:boolean}){
  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>{en?'Captured contract':'게임 계약 원본'} · {frames.length}</summary>
   {open&&frames.map(f=><OriginalFrame key={f.key} frame={f}/>)}</details>;
 }
-type Props={jobs:Job[];liveJobs?:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>};
+type Props={jobs:Job[];liveJobs?:Job[];frames:Record<string,Frame[]>;en:boolean;locked:boolean;attach:(id:string,frame:Frame)=>Promise<void>;onVideo?:(video:HTMLVideoElement|null)=>void};
 export function ContractScreenReader(props:Props){
  const {en,locked,jobs}=props,latest=useRef(props);latest.current=props;
  const controller=useRef<AbortController|null>(null),alive=useRef(false),trigger=useRef<ReadOnce|null>(null);
- const [autoRead,setAutoRead]=useState(true);
+ const [autoRead,setAutoRead]=useState(()=>{try{return localStorage.getItem('stam.contract-auto-read')!=='off';}catch{return true;}});
+ useEffect(()=>{try{localStorage.setItem('stam.contract-auto-read',autoRead?'on':'off');}catch{}},[autoRead]);
  const [language,setLanguage]=useState<'eng'|'kor'>(en?'eng':'kor');
  const [running,setRunning]=useState(false),[armed,setArmed]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const offers=useRef<ReturnType<typeof offerSession>|null>(null);
@@ -107,7 +108,7 @@ export function ContractScreenReader(props:Props){
     ctl.signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
    }
    void waitForReadButton(ctl.signal,once);
-  },session.sample,autoRead);}
+  },session.sample,autoRead,props.onVideo);}
   catch(e){if(alive.current&&!ctl.signal.aborted)setNotice(e instanceof Error?e.message:String(e));}
   finally{ctl.abort();offers.current=null;controller.current=null;trigger.current=null;if(alive.current){setRunning(false);setArmed(false);}}
  }

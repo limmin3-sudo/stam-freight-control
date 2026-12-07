@@ -1,0 +1,174 @@
+{
+  "source": "https://github.com/dydrmr/VerseTime/blob/main/data/bodies.csv",
+  "epoch": "2020-01-01T00:00:00Z",
+  "bodies": {
+    "ArcCorp": {
+      "radiusKm": 800,
+      "hours": 3.11,
+      "sunLongitude": -50.51625,
+      "sunLatitude": 5.59599
+    },
+    "Crusader": {
+      "radiusKm": 7450.01,
+      "hours": 5.1,
+      "sunLongitude": -230.59853,
+      "sunLatitude": 8.52414
+    },
+    "Hurston": {
+      "radiusKm": 1000,
+      "hours": 2.48,
+      "sunLongitude": 56.70586,
+      "sunLatitude": 12.88426
+    },
+    "microTech": {
+      "radiusKm": 1000,
+      "hours": 4.12,
+      "sunLongitude": -343.5045,
+      "sunLatitude": 3.95634
+    },
+    "Aberdeen": {
+      "radiusKm": 274,
+      "hours": 2.6,
+      "sunLongitude": -114.58718,
+      "sunLatitude": 12.83479
+    },
+    "Arial": {
+      "radiusKm": 344.5,
+      "hours": 5.51,
+      "sunLongitude": -209.67193,
+      "sunLatitude": 12.84034
+    },
+    "Calliope": {
+      "radiusKm": 240,
+      "hours": 4.59,
+      "sunLongitude": -326.15719,
+      "sunLatitude": 3.96082
+    },
+    "Cellin": {
+      "radiusKm": 260,
+      "hours": 4.45,
+      "sunLongitude": -378.70719,
+      "sunLatitude": 8.50958
+    },
+    "Clio": {
+      "radiusKm": 337.17,
+      "hours": 3.25,
+      "sunLongitude": -497.38832,
+      "sunLatitude": 3.96313
+    },
+    "Daymar": {
+      "radiusKm": 295,
+      "hours": 2.48,
+      "sunLongitude": -105.9086,
+      "sunLatitude": 8.54229
+    },
+    "Euterpe": {
+      "radiusKm": 213,
+      "hours": 4.28,
+      "sunLongitude": -284.54254,
+      "sunLatitude": 3.96335
+    },
+    "Ita": {
+      "radiusKm": 325,
+      "hours": 4.85,
+      "sunLongitude": -59.12656,
+      "sunLatitude": 12.91484
+    },
+    "Lyria": {
+      "radiusKm": 223,
+      "hours": 6.43,
+      "sunLongitude": -46.97067,
+      "sunLatitude": 5.58703
+    },
+    "Magda": {
+      "radiusKm": 340.83,
+      "hours": 1.94,
+      "sunLongitude": -33.38989,
+      "sunLatitude": 12.93285
+    },
+    "Wala": {
+      "radiusKm": 283,
+      "hours": 6.32,
+      "sunLongitude": -256.77442,
+      "sunLatitude": 5.64251
+    },
+    "Yela": {
+      "radiusKm": 313,
+      "hours": 1.82,
+      "sunLongitude": -350.30189,
+      "sunLatitude": 8.503
+    },
+    "Pyro I": {
+      "radiusKm": 411.7,
+      "hours": 2.42,
+      "sunLongitude": -330.02384,
+      "sunLatitude": 0
+    },
+    "Monox": {
+      "radiusKm": 529.5,
+      "hours": 3.11,
+      "sunLongitude": -413.95082,
+      "sunLatitude": 0
+    },
+    "Bloom": {
+      "radiusKm": 413.9,
+      "hours": 5.03,
+      "sunLongitude": -224.82125,
+      "sunLatitude": 0
+    },
+    "Pyro V": {
+      "radiusKm": 7812.3,
+      "hours": 5.1,
+      "sunLongitude": -175.3921,
+      "sunLatitude": 0
+    },
+    "Pyro IV": {
+      "radiusKm": 321.4,
+      "hours": 4.09,
+      "sunLongitude": -118.23361,
+      "sunLatitude": 0
+    },
+    "Terminus": {
+      "radiusKm": 285,
+      "hours": 2.87,
+      "sunLongitude": -171.40828,
+      "sunLatitude": 0
+    },
+    "Ignis": {
+      "radiusKm": 393.17,
+      "hours": 3.44,
+      "sunLongitude": -255.86042,
+      "sunLatitude": 0
+    },
+    "Vatra": {
+      "radiusKm": 365.81,
+      "hours": 3.42,
+      "sunLongitude": -235.84164,
+      "sunLatitude": 0
+    },
+    "Adir": {
+      "radiusKm": 431,
+      "hours": 2.37,
+      "sunLongitude": -232.39819,
+      "sunLatitude": 0
+    },
+    "Fairo": {
+      "radiusKm": 392.24,
+      "hours": 5.08,
+      "sunLongitude": -269.75069,
+      "sunLatitude": 0
+    },
+    "Fuego": {
+      "radiusKm": 465.67,
+      "hours": 0,
+      "sunLongitude": 80.18559,
+      "sunLatitude": 0
+    },
+    "Vuur": {
+      "radiusKm": 452.83,
+      "hours": 5.16,
+      "sunLongitude": -45.97691,
+      "sunLatitude": 0
+    }
+  }
+}

@@ -60,7 +60,8 @@ const server=http.createServer(async(req,res)=>{
     const target=path.resolve(dist,'.'+(pathname==='/'?'/index.html':pathname));
     if(req.method!=='GET'||!target.startsWith(dist+path.sep))throw Error();
     if(!cache.has(target))cache.set(target,await fs.readFile(target));
-    res.writeHead(200,{'Content-Type':mime(target),'Cache-Control':'public,max-age=86400','Content-Security-Policy':"connect-src 'self' blob: data:; object-src 'none'"}).end(cache.get(target));
+    const type=mime(target)||(target.endsWith('.ttf')?'font/ttf':'application/octet-stream');
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'public,max-age=86400','Content-Security-Policy':"connect-src 'self' blob: data:; object-src 'none'"}).end(cache.get(target));
   }catch{res.writeHead(404).end();}
 });
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
@@ -68,7 +69,7 @@ const base='http://127.0.0.1:'+server.address().port;
 let browser;
 const results=[];
 try{
-  browser=await chromium.launch({executablePath:process.env.STAM_CHROME,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
+  browser=await chromium.launch({executablePath:process.env.STAM_CHROME,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1',...(process.env.STAM_QA_CAPTURE==='1'?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[])]});
   console.log(trials.length,'distinct target/file-prefix pairs,',receipts.length*2,'checkpoints');
   const selection=process.env.STAM_QA_SAMPLE;
   const queue=trials.filter(t=>!selection||t.sample===selection);
@@ -77,6 +78,10 @@ try{
     const log=path.join(folder,'Game.log'),ctx=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
     await ctx.addInitScript(()=>{localStorage.clear();sessionStorage.clear();});
     const page=await ctx.newPage();page.setDefaultTimeout(15000);
+    if(process.env.STAM_QA_CAPTURE==='1')page.on('console',message=>{
+      if(message.type()==='error')console.log(message.text().slice(0,300));
+    });
+    if(process.env.STAM_QA_CAPTURE==='1')page.on('response',r=>{if(r.status()>=400)console.log(r.status(),new URL(r.url()).pathname.slice(0,160));});
     for(let t=queue.shift();t;t=queue.shift()){
       const result={id:t.id,sample:t.sample,status:t.expect.status,ok:false};
       try{
@@ -100,6 +105,24 @@ try{
           assert.deepEqual(visits.map(v=>placeName(v.locationId,1)),t.expect.visits);
           const jobs=visits.flatMap(v=>v.events.filter(e=>e.type==='pickup'||e.type==='delivery').map(e=>e.missionId));
           assert(jobs.length>=2&&jobs.every(id=>id===t.id));
+          if(selection&&process.env.STAM_QA_CAPTURE==='1'&&t.phases.includes('lastActive')){
+            const plan=await page.evaluate(()=>JSON.parse(localStorage.getItem('stam.control-room.flight.v1')).plan);
+            const index=visits.findIndex(v=>v.events.some(e=>e.type==='delivery'));
+            for(const [locale,n] of [['ko',0],['en',1]]){
+              const cargo=visits[index].events.filter(e=>['pickup','delivery'].includes(e.type)).map(e=>{
+                const row=card.shipments.find(s=>s.id===e.shipmentId)||card.shipments.find(s=>s.cargo[1]===e.commodity);
+                return {item:row?.cargo[n]??e.commodity,action:e.type,scu:e.pickupQuantityUnknown?null:e.scu};
+              });
+              const route=visits.slice(index,index+3).map(v=>placeName(v.locationId,n));
+              const display={mode:'flight',language:locale,lines:route,step:'delivery',stepId:'00000000-0000-4000-8000-000000000001',
+                navigation:{destination:route[0],route,cargo,ship:plan.ship.name,shipArt:'',extra:0,finished:false,visitNumber:index+1,visitCount:visits.length}};
+              await fs.writeFile(path.join(privateOut,selection+'-'+locale+'.json'),JSON.stringify({type:'display',display}));
+            }
+            await page.setViewportSize({width:1440,height:900});
+            await page.evaluate(()=>{location.hash='#/map?lang=ko';});
+            await page.locator('.navigation-chart[data-ready="true"] canvas[data-settled="true"]').waitFor({timeout:45000});await page.evaluate(()=>document.fonts.ready);
+            await page.screenshot({path:path.join(privateOut,selection+'-route.png')});
+          }
         }else{assert.equal(result.status,'needsStops');assert(await box.isDisabled());assert(await launch.isDisabled());}
         result.ok=true;
       }catch(error){result.error=String(error.message).slice(0,450);console.log('FAIL',t.sample,t.phases,result.error);}

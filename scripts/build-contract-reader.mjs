@@ -6,8 +6,8 @@ import path from 'node:path';
 const root=fileURLToPath(new URL('../apps/control-room/',import.meta.url));
 const require=createRequire(path.join(root,'package.json'));
 const {build}=await import(pathToFileURL(require.resolve('vite')).href);
-await build({root,configFile:false,base:'/contract-reader/',publicDir:false,build:{
- outDir:path.resolve(process.argv[2]),emptyOutDir:false,rollupOptions:{input:path.join(root,'contract-reader.html')}
+await build({root,configFile:false,base:'./',resolve:{dedupe:['three']},publicDir:false,build:{
+ outDir:path.resolve(process.argv[2]),emptyOutDir:false,rollupOptions:{input:['contract-reader.html','flight-map.html'].map(file=>path.join(root,file))}
 }});
 
 import {readFile,writeFile,mkdir} from 'node:fs/promises';

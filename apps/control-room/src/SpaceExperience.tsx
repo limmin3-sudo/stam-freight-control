@@ -12,10 +12,9 @@ import type {PartnerId} from './partner-dialogue';
 import {MapConsole} from './MapConsole';
 import {SpaceNavigation} from './SpaceNavigation';
 import {FleetCinema} from './FleetCinema';
+import {HeaderLanguage} from './HeaderLanguage';
 import {InterfaceGlyph} from './InterfaceGlyph';
-import {PartnerChoice} from './PartnerChoice';
-import {needsPartnerChoice} from './partner-policy';
-import { bridgePatches, bridgePartners, loungeGuide } from './hologram-layout';
+import { bridgePatches, loungeGuide } from './hologram-layout';
 import cleanPlate from './assets/control-room-clean-plate.png';
 import { ControlRoom } from './ControlRoom';
 import {ServiceCenter} from './ServiceCenter';
@@ -32,12 +31,9 @@ import { isStation, parentSpace, parseSpaceRoute, spaceHash } from './space-navi
 import type { SpaceScreen,ArchiveView,DivisionFacility,LobbyRoom,TradeScope } from './space-navigation';
 import {ArchiveBoundary} from './ArchiveBoundary';
 import archivePlasma from './assets/arrival/ignition-plasma.png';
-import type { Locale } from './navigation';
 import logo from '../../../assets/stam-logo-transparent.png';
 import receptionPlate from '../../../docs/cinematics/desk-cinema-25d-20261113/assets/desk-clean.png';
 import standingDirector from './assets/lounge-guide-welcome.webp';
-import bridgeOperator from './assets/operator-identity-v2.png';
-import bridgeNavigator from './assets/navigator-standing.png';
 import './space-experience.css';
 import './left-space-navigation.css';
 import './lounge-labels.css';
@@ -250,7 +246,7 @@ export function SpaceExperience() {
 
   useEffect(()=>{
     if(!pilotAction||route.screen!=='mission')return;
-    const selectors:Record<PilotAction,string>={ship:'.mission-preflight select[aria-label="함선"],.mission-preflight select[aria-label="Ship"]',partner:'.mission-preflight select[aria-label="운항 파트너"],.mission-preflight select[aria-label="Flight partner"]',missions:'.mission-intake',log:'.receipt-import button'};
+    const selectors:Record<PilotAction,string>={ship:'.mission-preflight select[aria-label="함선"],.mission-preflight select[aria-label="Ship"]',partner:'.mission-preflight select[aria-label="경로 계산 방식"],.mission-preflight select[aria-label="Route planning"]',missions:'.mission-intake',log:'.receipt-import button'};
     const focus=()=>{const node=document.querySelector<HTMLElement>(selectors[pilotAction]);if(!node)return;const disclosure=node.closest('details');if(disclosure)disclosure.open=true;node.tabIndex=node.tabIndex<0?-1:node.tabIndex;node.scrollIntoView({block:'center'});node.focus({preventScroll:true});setPilotAction(null);};
     focus();const observer=new MutationObserver(focus);observer.observe(document.querySelector('.space-main')!,{childList:true,subtree:true});return()=>observer.disconnect();
   },[pilotAction,route.screen,route.locale]);
@@ -370,16 +366,16 @@ export function SpaceExperience() {
   const [sidebarOverride,setSidebarOverride]=useState<boolean|null>(null);
   useLayoutEffect(()=>{setSidebarOverride(null);},[sidebarView]);
   const sidebarCollapsed=sidebarOverride??detailView;
-  const choosePartner=route.screen!=='mission'&&!flight.blocked&&(consoleOpen||route.screen==='bridge')&&needsPartnerChoice(flight.session);
 
+  const embedded=location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).get('host')==='navigation';
   const captureFrame = import.meta.env.DEV && route.screen === scene && new URLSearchParams(location.search).get('capture') === 'frame';
   const approaching = pending?.kind === 'short';
-  return <CompanionDock.Provider value={dock}><div data-sidebar-collapsed={sidebarCollapsed} data-console-shell={consoleOpen||undefined} className={`space-experience space-${scene}`} data-screen={route.screen} data-moving={approaching} data-entry={pending?.kind} data-facility-travel={pending?.facilityTravel||arrivalView?.facilityTravel||undefined} data-travel-direction={pending?.returning?'out':'in'} data-returning={powerOn&&arrivalView?.returning||undefined} style={{'--facility-focus-x':`${pending?.focus?.[0]??50}%`,'--facility-focus-y':`${pending?.focus?.[1]??50}%`,'--return-focus-x':`${arrivalView?.focus[0]??50}%`,'--return-focus-y':`${arrivalView?.focus[1]??50}%`} as CSSProperties} data-motion={motion} data-capture-frame={captureFrame || undefined}>
+  return <CompanionDock.Provider value={dock}><div data-embedded={embedded||undefined} data-sidebar-collapsed={sidebarCollapsed} data-console-shell={consoleOpen||undefined} className={`space-experience space-${scene}`} data-screen={route.screen} data-moving={approaching} data-entry={pending?.kind} data-facility-travel={pending?.facilityTravel||arrivalView?.facilityTravel||undefined} data-travel-direction={pending?.returning?'out':'in'} data-returning={powerOn&&arrivalView?.returning||undefined} style={{'--facility-focus-x':`${pending?.focus?.[0]??50}%`,'--facility-focus-y':`${pending?.focus?.[1]??50}%`,'--return-focus-x':`${arrivalView?.focus[0]??50}%`,'--return-focus-y':`${arrivalView?.focus[1]??50}%`} as CSSProperties} data-motion={motion} data-capture-frame={captureFrame || undefined}>
     <a className="skip-link" href="#space-navigation" onClick={event => {
       event.preventDefault(); Array.from(document.querySelectorAll<HTMLElement>('.shell-menu-control,.space-menu-toggle,.space-group-button')).find(element=>element.getClientRects().length)?.focus();
     }}>{en ? 'Skip to navigation' : '주요 메뉴로 건너뛰기'}</a>
-    <ShellMaterial/>
-    <header className="space-topbar">
+    {!embedded&&<ShellMaterial/>}
+    <header className="space-topbar" hidden={embedded}>
       <div className="shell-brand-tools"><button type="button" className="shell-menu-control" aria-controls="facility-navigation" aria-expanded={!sidebarCollapsed}
         aria-label={sidebarCollapsed?(en?'Expand facilities menu':'시설 메뉴 펼치기'):(en?'Collapse facilities menu':'시설 메뉴 접기')}
         title={sidebarCollapsed?(en?'Expand facilities menu':'시설 메뉴 펼치기'):(en?'Collapse facilities menu':'시설 메뉴 접기')}
@@ -393,18 +389,19 @@ export function SpaceExperience() {
       <div className="shell-control-bank">
         <PilotConnections receipts={flight.receipts} en={en} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/>
         <a className="space-download" href={appDownload} target="_blank" rel="noopener noreferrer">{en ? 'Download app' : '앱 다운로드'}</a>
-        <label className="space-language"><span className="sr-only">{en ? 'Display language' : '표시 언어'}</span><select aria-label={en ? 'Display language' : '표시 언어'} value={route.locale} onChange={event => {
+        <HeaderLanguage locale={route.locale} onChange={locale => {
           cancel();
-          const next = { ...route, locale: event.target.value as Locale };
+          const next = { ...route, locale };
           const query=new URLSearchParams(location.hash.split('?')[1]);query.set('lang',next.locale);
           history.replaceState(null, '', `#/${next.screen}?${query}`);setRoute(next);window.dispatchEvent(new HashChangeEvent('hashchange'));
-        }}><option value="ko">{en?'Korean':'한국어'}</option><option value="mix">{en?'Korean / English':'한/영'}</option><option value="en">English</option></select></label>
+        }}/>
       </div>
     </header>
 
+    {embedded&&<details className="embedded-connections"><summary>{en?'Connections':'연결'}</summary><PilotConnections receipts={flight.receipts} en={en} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/></details>}
     <FlightReceiptReview flight={flight} locale={route.locale}/>
     <main className="space-main">
-      {route.guidedVisit?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading tour…':'둘러보기를 여는 중…'}</p>}><GuidedVisit fromDesk={!!route.fromDesk} en={en} motion={motion} sound={sound} volume={volume} onSound={changeSound} onComplete={finishVisit}/></Suspense>:route.screen==='division'?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading freight division…':'운송사업부를 불러오고 있습니다…'}</p>}><>{route.facility?<FacilityLobby guideLesson={route.fromDesk?route.lesson:undefined} onIgnitionChange={setRoomIgniting} sound={sound} volume={volume} key={route.facility} motion={motion} navigationKey={facilityNavigationKey} facility={route.facility} locale={route.locale} room={route.lobbyRoom} tradeScope={route.tradeScope} initialShip={flight.session.draft.ship} onRoom={(room,scope)=>openDivisionFacility(route.facility,room,scope)} onExit={()=>enterDivisionFacility()}/>:<DivisionHub locale={route.locale} onFacility={enterDivisionFacility} onNavigate={(event,screen)=>enter(event,screen)}/>}</></Suspense>:choosePartner?<PartnerChoice locale={route.locale} onChoose={partner=>flight.change({...flight.session.draft,partner,partnerSelected:true,allowUpperBounds:false})}/>:consoleOpen ? <section className="persistent-console-content" aria-label={word(names[route.screen])}>
+      {route.guidedVisit?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading tour…':'둘러보기를 여는 중…'}</p>}><GuidedVisit fromDesk={!!route.fromDesk} en={en} motion={motion} sound={sound} volume={volume} onSound={changeSound} onComplete={finishVisit}/></Suspense>:route.screen==='division'?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading freight division…':'운송사업부를 불러오고 있습니다…'}</p>}><>{route.facility?<FacilityLobby guideLesson={route.fromDesk?route.lesson:undefined} onIgnitionChange={setRoomIgniting} sound={sound} volume={volume} key={route.facility} motion={motion} navigationKey={facilityNavigationKey} facility={route.facility} locale={route.locale} room={route.lobbyRoom} tradeScope={route.tradeScope} initialShip={flight.session.draft.ship} onRoom={(room,scope)=>openDivisionFacility(route.facility,room,scope)} onExit={()=>enterDivisionFacility()}/>:<DivisionHub locale={route.locale} onFacility={enterDivisionFacility} onNavigate={(event,screen)=>enter(event,screen)}/>}</></Suspense>:consoleOpen ? <section className="persistent-console-content" aria-label={word(names[route.screen])}>
         {route.screen==='map'?<MapConsole flight={flight} locale={route.locale}/>:<ControlRoom flight={flight} contractsOpen={contractsOpen||flight.active} onContractsOpen={setContractsOpen}/>}
       </section> : isOverview ? <section className="space-overview" aria-labelledby="space-title" inert={!!conversation||undefined}>
         <div className="space-artwork" data-selected={!!active && !pending} onMouseLeave={leaveTarget} style={{ '--approach-ms': `${departureMs}ms`, '--zoom': spaceConfig.approachScale, '--focus-x': `${pending?.target?.focus[0] ?? 50}%`, '--focus-y': `${pending?.target?.focus[1] ?? 50}%` } as CSSProperties}>
@@ -439,15 +436,9 @@ export function SpaceExperience() {
             <h1 id="space-title" ref={heading} tabIndex={-1}>{word(names[scene])}</h1>
             <span>{scene==='lounge'?(en?'Welcome · Resources · Boarding':'안내 · 자료 탐색 · 탑승 준비'):(en?'Missions · Routes · Flight operations':'미션 준비 · 항로 탐색 · 운항 관리')}</span>
           </header>
-          {scene === 'bridge' && <div className="bridge-partners">
-              <div className="space-person space-bridge-operator" style={{left:`${bridgePartners.operator.x}%`,top:`${bridgePartners.operator.y}%`,height:`${bridgePartners.operator.height}%`}} aria-hidden="true"><img src={bridgeOperator} alt="" width="887" height="1774" /></div>
-              <div className="space-person space-bridge-navigator" style={{left:`${bridgePartners.navigator.x}%`,top:`${bridgePartners.navigator.y}%`,height:`${bridgePartners.navigator.height}%`}} aria-hidden="true"><img src={bridgeNavigator} alt="" width="887" height="1774" /></div>
-              <span className="bridge-partner-name operator-name">{en ? 'Bridge operator' : '브리지 오퍼레이터'}</span>
-              <span className="bridge-partner-name navigator-name">{en ? 'Senior navigator' : '수석 항해사'}</span>
-          </div>}
           {scene === 'lounge' && <span className="director-partner-name" style={{left:guidePlacement.left,top:`calc(${loungeGuide.y+loungeGuide.height}% + 2px)`}}>{word(partnerDialogue.director.name)}</span>}
-          {(scene==='lounge'?['director'] as const:['operator','navigator'] as const).map(id=>{
-            const at=id==='director'?loungeGuide:bridgePartners[id];
+          {scene==='lounge'&&(['director'] as const).map(id=>{
+            const at=loungeGuide;
             return <button key={id} type="button" className="partner-hit" data-partner={id}
               style={{left:`${at.x}%`,top:`${at.y}%`,height:`${at.height}%`}}
               aria-label={en?`Talk to ${partnerDialogue[id].name[1]}`:`${partnerDialogue[id].name[0]}와 대화`}

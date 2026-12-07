@@ -1,0 +1,10 @@
+.stam-header-language { position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; flex:none; min-width:86px; min-height:34px; padding:4px 13px; color:#f1eee7; font:600 14px/1.2 var(--shell-type,sans-serif); cursor:pointer; }
+.stam-header-language::before {position:absolute;inset:0;content:'';z-index:-1;pointer-events:none;border:0;border-image:none;border-radius:inherit;background:var(--shell-dark-face,linear-gradient(164deg,#434b50e8,#282e32ed 38%,#171d21ee 78%,#272e32ef)),url('./projection/graphite-face.webp') center/cover;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));box-shadow:inset 0 1px #a0a9ae80,inset 0 -1px #080d10;}
+.stam-header-language:is(:hover,:focus-within)::before {filter:brightness(1.16)}
+.stam-header-language:active::before {transform:translateY(1px);filter:brightness(.96)}
+.stam-header-language:active > span {transform:translateY(1px)}
+.stam-header-language:has(select:focus-visible) {outline:1px solid #e3c284;outline-offset:2px}
+.stam-header-language select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.language-chevron {font-size:.8em;color:#e2c28a}
+@media(prefers-reduced-motion:reduce){.stam-header-language::before{transition:none}}
+

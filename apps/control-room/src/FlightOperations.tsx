@@ -10,8 +10,7 @@ const CargoViewport=lazy(()=>import('./CargoWorkspace').then(m=>({default:m.Carg
 import {cargoShip} from './cargo-plan.mjs';
 const OperationsMap=lazy(()=>import('./OperationsMap').then(module=>({default:module.OperationsMap})));
 import {flightVoice} from '../../../voice.mjs';
-import operatorPortrait from './assets/partner-close/operator.png';
-import navigatorPortrait from './assets/partner-close/navigator.png';
+import navigationLogo from '../../../assets/stam-logo-transparent.png';
 import korean from '../../../data/stam-korean.json';
 import {InterfaceGlyph} from './InterfaceGlyph';
 import './operations-desk.css';
@@ -115,7 +114,7 @@ export function FlightOperations({flight, locale, controlMode}:{
     {controlMode&&flight.error&&<p className="ops-notice" role="alert">{translateError(flight.error,en,'Could not complete the flight action.')}</p>}
     {controlMode&&flight.storageError&&<p className="ops-notice" role="alert">{flight.storageError} <button onClick={flight.backup}>JSON</button></p>}
     {controlMode&&flight.busy&&<p className="ops-notice" role="status">{t('항로 계산 중…','Calculating route…')}</p>}
-    {(!plan||!run)?<div className="trial-brief ops-empty"><h2>{t('계약을 선택해 주세요','Choose a contract')}</h2><a href={'#/mission?lang='+locale}>{t('미션 콘솔에서 계약 선택','Select contracts in the mission console')} →</a></div>:
+    {(!plan||!run)?<div className="trial-brief ops-empty"><h2>{t('계약을 선택해 주세요','Choose a contract')}</h2><a className="console-key" href={'#/mission?lang='+locale}>{t('미션 콘솔에서 계약 선택','Select contracts in the mission console')} →</a></div>:
     <div className="trial-brief"><small>{simple?t('오퍼레이터 · 경로 안내','Operator · Route guidance'):<>{t('상세 적재','Cargo planning')} · {used} SCU{boxes.some(b=>b._reservation) && t(' 예약 포함',' incl. reservations')}</>}</small>
       <p className="ops-position">{t('현재 위치','Current position')} · <span data-value="place">{where(run.positionId)}</span></p>
       <h2>{held.length&&!visit?t('남은 배송 없음 · 보류 화물 있음','No remaining deliveries · Cargo on hold'):run.finished?(flight.session.receiptReview?.excluded.length?t('운항 경로 종료','Flight route ended'):t('운송 완료','Haul complete')):jump?jump.entryName+' → '+jump.exitName:visit?where(visit.locationId):''}</h2>
@@ -153,7 +152,7 @@ export function FlightOperations({flight, locale, controlMode}:{
     {plan && plan.visits.length>0 && <FlightRouteEditor key={plan.startId+String(run?.index)} flight={flight} locale={locale}/>}
     <FlightBackup flight={flight} locale={locale}/>
     </div>
-    {controlMode && <aside className="ops-partner"><div className="ops-portrait"><img src={simple?operatorPortrait:navigatorPortrait} alt=""/></div><div className="ops-transmission"><small>{t('파트너 통신','Partner comms')}</small><h2>{voice.role}</h2><p aria-live="polite">{instruction}</p>{!simple&&cargoLines}</div></aside>}
+    {controlMode && <aside className="ops-partner"><div className="ops-portrait"><img src={navigationLogo} alt=""/></div><div className="ops-transmission"><small>STAM</small><h2>{t('네비게이션','Navigation')}</h2><p aria-live="polite">{instruction}</p>{!simple&&cargoLines}</div></aside>}
     {controlMode&&!simple&&<section ref={holdPanel} className="ops-hold ops-live-cargo" tabIndex={0} onPointerDownCapture={event=>{
       if(event.target instanceof Element&&!event.target.closest('button,a,input,select,textarea'))event.currentTarget.focus({preventScroll:true});
     }} aria-label={t('화물 적재','Cargo hold')}>

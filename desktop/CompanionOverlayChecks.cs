@@ -12,6 +12,32 @@ using System.Web.Script.Serialization;
 
 // Explicit test mode only: isolated settings, synthetic display, no game process.
 internal sealed partial class CompanionOverlay {
+    internal static void CheckDestinationAnswer(string phrase,float confidence,string directory){
+        using(var run=new FreeFlightRun())
+        using(var overlay=new CompanionOverlay(c=>{throw new InvalidOperationException("read-only question sent a command");},false,directory)){
+            overlay.rideAlong=true;
+            overlay.LiveDestination=()=>"가스라이트";
+            overlay.PlaceRecording=run.AnswerPlaceClip;
+            string played=null;
+            overlay.ReviewAnswerClip=path=>{WaveMilliseconds(File.ReadAllBytes(path));played=path;};
+            overlay.DispatchSpeech(phrase,confidence,null,null,true,false);
+            Require(overlay.NavigationText=="가스라이트"&&played!=null&&Path.GetFileNameWithoutExtension(played)==Path.GetFileName(run.AnswerPlaceClip("Gaslight")),"destination question: "+phrase+" ("+confidence+") => "+overlay.NavigationText+"; clip="+played+"; expected="+run.AnswerPlaceClip("Gaslight"));
+            overlay.LiveShip=()=>"RSI Galaxy";
+            overlay.LiveShipLabel=()=>"갤럭시";
+            overlay.CatalogRecording=run.CatalogRecording;
+            overlay.DispatchSpeech("내 함선 이름 뭐야",1,null,null,true,false);
+            Require(overlay.NavigationText=="갤럭시"&&Path.GetFileNameWithoutExtension(played)==Path.GetFileName(run.CatalogRecording("ship","RSI Galaxy")),"ship question uses the boarded English model ID for the Korean recording");
+            overlay.LiveDestination=()=>null;
+            overlay.DispatchSpeech("다음 목적지 알려줘",1,null,null,true,false);
+            Require(Path.GetFileName(played)=="reply-no-destination.wav","missing destination has its own recording");
+            overlay.Query("다음 작업 알려줘",1,"task");
+            Require(Path.GetFileNameWithoutExtension(played)==Path.GetFileName(RecordedAnswer("연결된 화면의 최신 정보가 없습니다.")),"disconnected question reads the actual answer");
+            overlay.Answer("dynamic reply without a recording",true);
+            Require(played==NumericVoice.TextSlot("dynamic reply without a recording"),"unvoiced reply uses local synthesis");
+            overlay.DispatchSpeech("스탐 미션 왜 그래",1,null,null,true,false);
+            Require(Path.GetFileName(played)=="reply-repeat.wav","unmatched navigation question requests a repeat");
+        }
+    }
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h,int index);
     [DllImport("user32.dll")] static extern void keybd_event(byte key,byte scan,uint flags,UIntPtr extra);
     [DllImport("user32.dll")] static extern void mouse_event(uint flags,uint dx,uint dy,uint data,UIntPtr extra);
@@ -25,12 +51,26 @@ internal sealed partial class CompanionOverlay {
         public MemoryStream Finish(){finished++;Dispose();return new MemoryStream();}
         public void Dispose(){disposed=true;}
     }
-    sealed class TestLocalVoice : HttpMessageHandler {
-        internal byte[] wave;
-        internal string payload;
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage message,CancellationToken token){
-            payload=await message.Content.ReadAsStringAsync();
-            return new HttpResponseMessage(System.Net.HttpStatusCode.OK){Content=new ByteArrayContent(wave)};
+    internal static void CheckRouteDecisions(){
+        var sent=new List<string>();
+        using(var overlay=new CompanionOverlay(s=>sent.Add(s),false,Path.GetTempPath())){
+            overlay.Narrator="off";
+            string id=Guid.NewGuid().ToString();
+            var display=new Dictionary<string,object>{{"mode","flight"},{"title","경로"},{"lines",new string[0]},{"copilot",true}};
+            overlay.UpdateDisplay(display);
+            Require(overlay.CopilotRequest("가스라이트 루인 터미너스",1,null)&&sent.Count==1&&sent[0].StartsWith("copilot-say:"),"list never applies a route");
+            sent.Clear();overlay.DispatchSpeech("네",1,null,null,false,false);Require(sent.Count==0,"skip ambient yes");
+            display["routeReadback"]=true;display["proposal"]=id;display["proposalText"]="가스라이트, 루인, 터미너스";
+            overlay.UpdateDisplay(display);
+            foreach(var reply in new[]{"네","오케이","엉","네, 그렇게 해 주세요"}){
+                sent.Clear();overlay.DispatchSpeech(reply,1,null,id,false,false);
+                Require(sent.Count==1&&sent[0]=="copilot-apply:"+id,"bound confirmation "+reply);
+            }
+            sent.Clear();overlay.DispatchSpeech("네",.65f,null,id,false,false);
+            overlay.DispatchSpeech("네",1,null,Guid.NewGuid().ToString(),false,false);
+            overlay.DispatchSpeech("어디야",1,null,id,false,false);Require(sent.Count==0,"uncertain, stale and unrelated replies leave route untouched");
+            overlay.DispatchSpeech("네 근데 루인은 빼고",1,null,id,false,false);
+            Require(sent.Count==1&&sent[0]=="copilot-cancel:"+id,"qualified assent cancels old proposal");
         }
     }
     internal static int CheckNative(string evidence){
@@ -40,8 +80,17 @@ internal sealed partial class CompanionOverlay {
             var commands=new List<string>();Size savedSize=Size.Empty;
             int starts=0;EmptyHoldCapture recorder=null;
             using(var overlay=new CompanionOverlay(c=>commands.Add(c),false,directory,()=>{starts++;return recorder=new EmptyHoldCapture();})){
-                Require(overlay.Narrator=="partner","spoken-replies-default");
+                Require(overlay.Narrator=="navigation","spoken-replies-default");
                 overlay.SetNarrator("off");
+                int retries=0;
+                overlay.RetryHangar=()=>{retries++;return LandingResult.Sent;};
+                overlay.DispatchSpeech("다시 요청해",.95f,null,null,true,false);
+                overlay.DispatchSpeech("격납고 다시 요청해",.95f,null,null,true,true);
+                overlay.DispatchSpeech("request landing again",.95f,null,null,true,false);
+                overlay.DispatchSpeech("다시 요청해",.4f,null,null,true,false);
+                overlay.DispatchSpeech("다시 요청하지 마",.97f,null,null,true,false);
+                Require(retries==3,"explicit hangar retry in open mic and push to talk");
+                overlay.RetryHangar=null;
                 string fixtures=Environment.GetEnvironmentVariable("STAM_VOICE_QA_FIXTURES");
                 if(!String.IsNullOrEmpty(fixtures)){
                     foreach(var file in new[]{"operator.pcm","navigator.pcm"}){
@@ -124,21 +173,13 @@ internal sealed partial class CompanionOverlay {
                 overlay.DispatchSpeech("적재 완료",1,"a",null,true,false);
                 Require(commands.Count==0,"wake-mode-ignores-unaddressed-flight-command");
                 overlay.rideAlong=true;
-                overlay.DispatchSpeech("저 사람 주차 진짜 뭐같게 했네",1,null,null,true,false);
-                Require(overlay.body.Text.Contains("어떻게")&&commands.Count==0,"ride-along-parking-banter-only");
-                overlay.ShowPartner("navigator");
-                overlay.lastBanter=DateTime.MinValue;
-                overlay.DispatchSpeech("주차를 왜 저렇게 했냐",1,null,null,true,false);
-                Require(overlay.body.Text.Contains("만족")&&commands.Count==0,"navigator-banter-persona");
-                overlay.lastBanter=DateTime.MinValue;
-                overlay.DispatchSpeech("착륙 진짜 깔끔, 착륙 성공!",1,null,null,true,false);
-                Require(overlay.body.Text.Contains("승객")&&commands.Count==0,"landing-comment-does-not-advance");
-                overlay.DispatchSpeech("잡담, 오늘 뭐 했어",1,null,null,true,false);
-                Require(overlay.body.Text.Contains("온라인 자유 대화")&&commands.Count==0,"offline-ride-chat-stays-local");
-                overlay.rideChat=true;
-                overlay.DispatchSpeech("이어서, 그건 어땠어",1,null,null,true,false);
-                Require(commands.Count==1&&commands[0]=="copilot-say:이어서, 그건 어땠어","online-chat-explicit-prefix");
-                commands.Clear();overlay.rideChat=false;
+                overlay.ManualChatter=kind=>"joke:"+kind;
+                overlay.DispatchSpeech("잡담, 고양이가 춤을 출까",1,null,null,true,true);
+                Require(overlay.NavigationText.Contains("아재개그"),"unknown offers a joke");
+                overlay.DispatchSpeech("응",1,null,null,true,true);
+                Require(overlay.NavigationText=="joke:dad","accept plays one joke");
+                overlay.DispatchSpeech("하나 더",1,null,null,true,true);
+                Require(overlay.NavigationText=="joke:dad","one more plays next");
                 overlay.DispatchSpeech("저거 버리고 싶네",1,null,null,true,false);
                 Require(commands.Count==0,"venting-does-not-change-flight");
                 overlay.DetectPhrase(TimeSpan.Zero);overlay.HandlePhrase("배송 완료",1);
@@ -155,43 +196,11 @@ internal sealed partial class CompanionOverlay {
                 checks.Add("Continuous listening accepts a fresh utterance per step and rejects stale, repeated or mismatched speech");
                 overlay.UpdateDisplay(new Dictionary<string,object>{{"mode","flight"},{"title","운송"},{"lines",new[]{"8 SCU"}},{"guidance",new Dictionary<string,object>{{"load","금 8 SCU 적재해 주십시오."}}}});
                 Require(overlay.Query("얼마나 실어야 해",1)&&overlay.body.Text.Contains("8 SCU")&&commands.Count==2,"read-only-cargo-query");
-                Require(Friendly("다음 목적지는 로어빌입니다. 금 8 SCU 적재해 주십시오.",true)=="앗, 찾았다! 다음은 로어빌이에요. 금 8 SCU, 싣고 가요!","korean-character-opening");
-                Require(Friendly("다음 목적지는 로어빌입니다.")=="다음은 로어빌이에요."&&Friendly("금 8 SCU 배송해 주십시오.")=="금 8 SCU, 여기서 내려요.","korean-short-replies");
-                overlay.SetNarrator("partner");overlay.ShowPartner("navigator");
-                var malePickup=overlay.PartnerRecording("pickup");
-                overlay.ShowPartner("operator");var femalePickup=overlay.PartnerRecording("pickup");
-                Require(malePickup!=null&&femalePickup!=null&&malePickup!=femalePickup,"linked-partner-recordings");
-                Require(WaveMilliseconds(File.ReadAllBytes(malePickup))>300&&WaveMilliseconds(File.ReadAllBytes(femalePickup))>300,"partner-audio-packaged");
-                Require(overlay.PartnerRecording("운송이 끝났습니다.")!=null&&overlay.PartnerRecording("로어빌, 티타늄 17 SCU")==null,"static-vs-live-detail");
-                overlay.Say("운송이 끝났습니다.");
-                Require(overlay.localSpeech!=null&&overlay.narrating,"fixed-line-plays-without-local-service");
-                overlay.SetStep("new","departure");Pump(100);
-                Require(overlay.localSpeech==null&&overlay.player==null&&!overlay.narrating,"new-step-cancels-partner-line");
-                // Drive the real sequence with a local TTS response fixture, without needing a model or game.
-                var detail=new TestLocalVoice{wave=File.ReadAllBytes(femalePickup)};
-                using(var fake=new HttpClient(detail){BaseAddress=new Uri("http://127.0.0.1/")}){
-                    overlay.localTts=fake;
-                    overlay.ShowPartner("navigator");
-                    overlay.Say("다음 목적지는 로어빌입니다. 티타늄 8 SCU 적재해 주십시오.",false,"pickup");
-                    var introPlayer=overlay.player;
-                    Require(introPlayer!=null&&detail.payload.Contains("티타늄 8 에스씨유")&&detail.payload.Contains("M1"),"live-cargo-in-local-request");
-                    var deadline=DateTime.UtcNow.AddMilliseconds(WaveMilliseconds(File.ReadAllBytes(malePickup))+2000);
-                    while(overlay.player==introPlayer&&DateTime.UtcNow<deadline)Pump(25);
-                    Require(overlay.player!=null&&overlay.player!=introPlayer&&overlay.narrating,"detail-follows-partner-recording");
-                    overlay.StopNarration();Pump(100);overlay.localTts=defaultLocalTts;
-                }
-                overlay.SetNarrator("off");overlay.ShowPartner(null);
-                checks.Add("Both selected Korean partner recordings are packaged, static replies play offline, and new steps cancel stale audio");
-                byte[] demo=File.ReadAllBytes(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","voices","partner-female-ko.wav"));
-                Require(demo.Length>44,"female-preview-packaged");
-                // A standard mono PCM header, with an empty optional chunk preceding fmt.
-                byte[] header=new byte[44];
-                System.Text.Encoding.ASCII.GetBytes("JUNK").CopyTo(header,12);
-                System.Text.Encoding.ASCII.GetBytes("fmt ").CopyTo(header,20);
-                BitConverter.GetBytes(16).CopyTo(header,24);header[28]=1;
-                BitConverter.GetBytes(44100).CopyTo(header,32);header[40]=2;
-                RaiseKoreanVoice(header);
-                Require(BitConverter.ToInt32(header,32)==46722&&BitConverter.ToInt32(header,36)==93444,"female-character-pcm-rate");
+                overlay.SetNarrator("supertonic-male");
+                Require(overlay.Narrator=="navigation","legacy-voice-migrates-to-navigation");
+                overlay.Say("다음 목적지는 로어빌입니다.");
+                Require(overlay.localSpeech==null,"unrecorded-detail-stays-in-display");
+                overlay.SetNarrator("off");
                 Require(overlay.Query("함장인데 계약을 열 개나 받았거든요 이거 한꺼번에 담을 수 있어요",.85f)&&overlay.body.Text.Contains("카드"),"paraphrased-guide");
                 Require(overlay.Query("항로 어케 짜",.9f)&&overlay.body.Text.Contains("항로 지도"),"short-guide");
                 Require(overlay.Query("적재 완료는 어떻게 해",1)&&commands.Count==2,"guide-never-advances");
@@ -247,11 +256,8 @@ internal sealed partial class CompanionOverlay {
             foreach(string locale in new[]{"ko","mix","en"}){
                 bool en=locale=="en", mixed=locale=="mix";
                 using(var localized=new CompanionOverlay(c=>{},en,Path.Combine(directory,"voice-"+locale)){MixedNames=mixed}){
-                    string clip=localized.PartnerRecording(en?"Haul complete.":"운송이 끝났습니다.");
-                    Require(clip!=null&&WaveMilliseconds(File.ReadAllBytes(clip))>0,"packaged-recording-"+locale);
-                    string original=en||mixed?"오리슨에서 티타늄 8 SCU":"Orison에서 Titanium 8 SCU";
-                    string expected=en||mixed?"Orison에서 Titanium 8 SCU":"오리슨에서 티타늄 8 SCU";
-                    Require(localized.SpokenGameNames(original)==expected,"spoken-place-and-item-"+locale);
+                    string clip=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","voices","free-flight",en?"en":"ko","quantum-start.wav");
+                    Require(WaveMilliseconds(File.ReadAllBytes(clip))>0,"packaged-navigation-"+locale);
                 }
             }
             Require(VoiceCommand("STAM prices",.9f)=="show-prices"&&VoiceCommand("스탐 내 작업",.9f)=="show-my-work","voice-route");Require(VoiceCommand("STAM prices",.7f)==null&&VoiceCommand("confirm trade",1f)==null&&VoiceCommand("send game key",1f)==null,"voice-whitelist");

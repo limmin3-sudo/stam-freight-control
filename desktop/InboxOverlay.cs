@@ -73,6 +73,6 @@ internal sealed partial class CompanionOverlay {
                 else if(inbox!=null&&Object.Equals(inbox["id"],stamp))send("inbox:"+stamp+":add:"+index);
             });
         }
-        menu.Closed+=(s,e)=>menu.Dispose();menu.Show(intakeButton,new Point(0,intakeButton.Height));
+        menu.Closed+=(s,e)=>{if(IsHandleCreated&&!Disposing)BeginInvoke((Action)(()=>menu.Dispose()));};menu.Show(intakeButton,new Point(0,intakeButton.Height));
     }
 }

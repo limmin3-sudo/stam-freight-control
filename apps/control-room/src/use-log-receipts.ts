@@ -1,5 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {connectLive,type LiveConnection} from '../../../integration/log/live-client.mjs';
+import type {PlayerFix,RouteOrigin,BoardedShip} from '../../../integration/log/live-client.mjs';
+import {appendFix} from './position-track';
 import type {Job} from './mission-trial';
 import {correctReceipt,decodeReceiptCache,effectiveReceipts,receiptCacheKey,receiveReceipts} from './receipt-cache';
 import type {ReceiptCache,ReceiptResult} from './receipt-cache';
@@ -22,6 +24,9 @@ export function useLogReceipts(){
  const companion=useRef<LiveConnection|null>(null);
  const [source,setSource]=useState<'companion'|'browser'|'file'|null>(null);
  const [connection,setConnection]=useState('off');
+ const [boarded,setBoarded]=useState<BoardedShip|null>(null);
+ const [routeOrigin,setRouteOrigin]=useState<RouteOrigin|null>(null);
+ const [positionTrack,setPositionTrack]=useState<PlayerFix[]>([]);
  useEffect(()=>{connectCompanion();return()=>{generation.current++;companion.current?.disconnect();companion.current=null;};},[]);
  useEffect(()=>()=>{generation.current++;clearInterval(watch.current);worker.current?.terminate();worker.current=null;},[]);
  function persist(next:ReceiptCache){
@@ -49,7 +54,7 @@ export function useLogReceipts(){
   };
  }
  function stopWatching(){
-  generation.current++;companion.current?.disconnect();companion.current=null;setConnection('off');setSource(null);clearInterval(watch.current);watch.current=undefined;
+  generation.current++;companion.current?.disconnect();companion.current=null;setBoarded(null);setRouteOrigin(null);setConnection('off');setSource(null);clearInterval(watch.current);watch.current=undefined;
   worker.current?.terminate();worker.current=null;readingLive.current=false;setWatching(false);
   setPhase(prior=>prior==='reading'?(current.current?.phase||'idle'):prior);
  }
@@ -71,8 +76,12 @@ export function useLogReceipts(){
      queued={snapshot,revision:snapshotRevision};flush();
     }catch{busy=false;failed();}
    },
-   onStatus(status){if(!active())return;servicePhase=status.phase;revision=status.revision||0;flush();setConnection(status.phase);setWatching(status.phase==='watching'||status.phase==='catching-up');if(status.phase==='offline'||status.phase==='waiting-file')setCached(!!current.current);else if(status.phase==='watching'&&revision>0&&hasReceived)setCached(false);},
-   onError(){if(active()){setConnection('error');setWatching(false);setCached(!!current.current);}},
+   onStatus(status){if(!active())return;
+    setBoarded(status.phase==='watching'?status.boarded??null:null);
+    setRouteOrigin(status.phase==='watching'?status.routeOrigin??null:null);
+    if(status.phase==='watching')setPositionTrack(track=>appendFix(track,status.playerPosition??null));
+    servicePhase=status.phase;revision=status.revision||0;flush();setConnection(status.phase);setWatching(status.phase==='watching'||status.phase==='catching-up');if(status.phase==='offline'||status.phase==='waiting-file')setCached(!!current.current);else if(status.phase==='watching'&&revision>0&&hasReceived)setCached(false);},
+   onError(){if(active()){setBoarded(null);setRouteOrigin(null);setConnection('error');setWatching(false);setCached(!!current.current);}},
    onDisconnect(){},
   });
   if(companion.current){setSource('companion');setConnection('offline');}
@@ -119,5 +128,5 @@ export function useLogReceipts(){
  }
  const cards=useMemo(()=>effectiveReceipts(cache),[cache]);
  const liveCards=phase==='loaded'&&!cached&&watching&&(source==='browser'||source==='companion'&&connection==='watching')?cache?.cards:undefined;
- return {phase,fileUnavailable,rawCards:cache?.cards||[],liveCards,cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion};
+ return {phase,fileUnavailable,rawCards:cache?.cards||[],liveCards,cards,cached,storageError,saveCorrection,saveReversibleCorrection,read,follow,watching,stopWatching,canWatch:!!picker,source,connection,connectCompanion,positionTrack,routeOrigin,boarded};
 }

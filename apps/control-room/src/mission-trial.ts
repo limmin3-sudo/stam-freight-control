@@ -100,7 +100,7 @@ export {shipIdFor} from './ship-profile.mjs';
 const shipOptions=fleet.map(s=>({id:Object.keys(shipAliases).find(key=>shipAliases[key]===s.id)||s.id,name:s.name,scu:s.grids.reduce((sum,g)=>sum+g.w*g.h*g.l,0)}));
 export const ships:Record<string,number>=Object.fromEntries(shipOptions.map(s=>[s.id,s.scu]));
 export const shipName=(id:string)=>shipOptions.find(s=>s.id===id)?.name||id;
-export type Draft = { locationEdits?:import('./personal-locations.mjs').PersonalLocation[]; received:boolean; jobs:Job[]; start:Place; ship:keyof typeof ships; partner:'operator'|'navigator'; partnerSelected?:boolean; reviewed:boolean; allowUpperBounds?:boolean; customShip?:import('./cargo-plan.mjs').CargoShip };
+export type Draft = { manualDeparture?:boolean; routeOrigin?:import('../../../integration/log/live-client.mjs').RouteOrigin; locationEdits?:import('./personal-locations.mjs').PersonalLocation[]; received:boolean; jobs:Job[]; start:Place; ship:keyof typeof ships; partner:'operator'|'navigator'; partnerSelected?:boolean; reviewed:boolean; allowUpperBounds?:boolean; customShip?:import('./cargo-plan.mjs').CargoShip };
 export const emptyDraft = ():Draft => ({received:false,jobs:[],start:'hurston',ship:'Cutlass Black',partner:'operator',reviewed:false});
 export const trialKey = 'stam.mission-console.trial.v1';
 export function readDraft():Draft {

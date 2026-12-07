@@ -52,32 +52,20 @@ internal sealed class DeckSurface : TableLayoutPanel {
 }
 
 internal sealed class PartnerPortrait : PictureBox {
-    readonly bool compact;
-    bool? current;
     internal PartnerPortrait(bool compact){
-        this.compact=compact;
         SizeMode=PictureBoxSizeMode.Zoom;
         BackColor=Color.Transparent;
         Dock=DockStyle.Fill;
     }
     internal static string Title(bool navigator,bool english){
-        if(navigator)return english?"Senior Navigator":"수석항해사";
-        return english?"Bridge Operator":"브리지 오퍼레이터";
+        return english?"STAM Navigation":"STAM 네비게이션";
     }
     internal void SelectPartner(bool navigator,bool english){
         AccessibleName=Title(navigator,english);
-        if(current==navigator)return;
-        current=navigator;
-        var old=Image;Image=null;if(old!=null)old.Dispose();
-        var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","portraits",navigator?"male.png":"female.png");
+        if(Image!=null)return;
+        var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","assets","stam-logo-transparent.png");
         try{
-            using(var source=new Bitmap(path)){
-                if(compact){
-                    // Keep the face legible in the overlay's short identification row.
-                    int side=Math.Min(source.Width,source.Height)*3/4;
-                    Image=source.Clone(new Rectangle((source.Width-side)/2,0,side,side),PixelFormat.Format32bppArgb);
-                }else Image=new Bitmap(source);
-            }
+            using(var source=new Bitmap(path))Image=new Bitmap(source);
         }catch(IOException){}catch(ArgumentException){}
         Visible=Image!=null;
     }

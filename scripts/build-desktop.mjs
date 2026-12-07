@@ -1,25 +1,30 @@
-import {readFile,writeFile,mkdir,copyFile,stat} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,copyFile,stat,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {root,webFiles} from './web-files.mjs';
 export async function desktopFiles(){
- const files=new Set(['assets/stam-logo-transparent.png','data/log-location-index.json','data/companion-help.json','data/stam-korean.json','data/log-vehicle-index.mjs','THIRD-PARTY-NOTICES.md'].map(n=>path.join(root,n)));
- for(const n of ['desktop/portraits/female.png','desktop/portraits/male.png','desktop/voices/partner-female-ko.wav','desktop/voices/partner-male-ko.wav','desktop/fonts/README.md','desktop/fonts/Barlow-Medium.ttf','desktop/fonts/SUIT-Medium.ttf','desktop/fonts/BARLOW-LICENSE.txt','desktop/fonts/SUIT-LICENSE.txt','desktop/version.json','desktop/overlay-material.png','desktop/theme/black-gold-d-frame.png','desktop/theme/flight-console-a-frame.png','desktop/theme/hologram-button.png','desktop/theme/division-overview.png','desktop/bridge.mjs','scripts/log-link-server.mjs','integration/log/live-server.mjs','LICENSE'])files.add(path.join(root,n));
+ const files=new Set(['assets/stam-logo-transparent.png','data/log-location-index.json','data/navigation-names.json','data/navigation-route-replies.json','data/navigation-questions.json','data/companion-help.json','data/stam-korean.json','data/log-vehicle-index.mjs','THIRD-PARTY-NOTICES.md'].map(n=>path.join(root,n)));
+ for(const n of ['desktop/voices/navigation-chatter-ko.json','desktop/voices/navigation-chatter-en.json','desktop/voices/navigation-chatter-LICENSE.txt','desktop/voices/free-flight/ruin-route.json','desktop/fonts/README.md','desktop/fonts/Barlow-Medium.ttf','desktop/fonts/SUIT-Medium.ttf','desktop/fonts/Pretendard-Medium.ttf','desktop/fonts/Pretendard-LICENSE.txt','desktop/fonts/BARLOW-LICENSE.txt','desktop/fonts/SUIT-LICENSE.txt','desktop/version.json','desktop/overlay-material.png','desktop/theme/black-gold-d-frame.png','desktop/theme/flight-console-a-frame.png','desktop/theme/web-key-graphite.png','desktop/theme/web-key-selected.png','desktop/theme/web-mast-620.png','desktop/theme/web-mast-960.png','desktop/theme/web-mast-1920.png','desktop/theme/division-overview.png','desktop/bridge.mjs','desktop/hud-ocr.mjs','scripts/log-link-server.mjs','integration/log/live-server.mjs','LICENSE'])files.add(path.join(root,n));
  for(const file of ['glass-edge.png','glass-face.jpg','Michroma-Regular.ttf','Michroma-OFL.txt'])files.add(path.join(root,'desktop/theme/optics',file));
- const catalog=JSON.parse(await readFile(path.join(root,'apps/control-room/src/ship-image-catalog.json'),'utf8'));
- for(const ship of catalog.ships)if(ship.status==='available')files.add(path.join(root,'apps/control-room/src/assets/ships',ship.file));
- const recordingDir=path.join(root,'desktop/voices/flight-ko');
- for(const index of ['index.json','index-en.json','index-mix.json']){
-  const recordingIndex=path.join(recordingDir,index);
-  files.add(recordingIndex);
-  for(const roles of Object.values(JSON.parse(await readFile(recordingIndex,'utf8')))){
-   for(const name of Object.values(roles)){
-    if(typeof name!=='string'||!/^[a-f0-9]{16}\.wav$/.test(name))throw Error('invalid-overlay-recording');
-    files.add(path.join(recordingDir,name));
-   }
+ files.add(path.join(root,'apps/control-room/src/assets/celestial/sky-pyro.png'));
+ for(const lang of ['ko','en'])for(const cue of ['start','quantum','quantum-start','hangar-request','approach','start-any','station-near','approach-20','welcome','farewell','welcome-prefix','atc-departure','atc-landing','atc-unknown','liftoff','landed','depart-tressler','depart-gaslight','route-confirm','terminus-depart','terminus-arrive','ruin-depart','ruin-arrive'])files.add(path.join(root,'desktop/voices/free-flight',lang,cue+'.wav'));
+ files.add(path.join(root,'desktop/voices/free-flight/ko/welcome-suffix.wav'));
+ for(const lang of ['ko','en']){
+  const dir=path.join(root,'desktop/voices/free-flight',lang,'names');
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   if(entry.isFile()&&/^[a-f0-9]{16}\.wav$/.test(entry.name))files.add(path.join(dir,entry.name));
   }
  }
+ files.add(path.join(root,"desktop/voices/free-flight/en/quantum-arrival.wav"));
+ const catalog=JSON.parse(await readFile(path.join(root,'apps/control-room/src/ship-image-catalog.json'),'utf8'));
+ for(const ship of catalog.ships)if(ship.status==='available')files.add(path.join(root,'apps/control-room/src/assets/ships',ship.file));
+ for(const lang of ['ko','en'])for(const cue of ['quantum','approach','quantum-approach']){
+  const clip=path.join(root,'desktop/voices/navigation',lang,cue+'.wav');
+  try{if((await stat(clip)).isFile())files.add(clip);}catch(error){if(error.code!=='ENOENT')throw error;}
+ }
+ async function addAudio(dir){for(const item of await readdir(dir,{withFileTypes:true})){const file=path.join(dir,item.name);if(item.isDirectory())await addAudio(file);else if(item.name.endsWith('.wav'))files.add(file);}}
+ await addAudio(path.join(root,'desktop/voices/free-flight'));
  const queue=[...files];for(let i=0;i<queue.length;i++){const full=queue[i];if(!full.endsWith('.mjs'))continue;const s=await readFile(full,'utf8');for(const m of s.matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.{1,2}\/[^'"?#]+)['"]/g)){const file=path.resolve(path.dirname(full),m[1]);if(!file.startsWith(root))throw Error('dependency-outside-project');if(!files.has(file)){files.add(file);queue.push(file);}}}
  return [...files].sort();
 }
@@ -33,15 +38,12 @@ export async function buildDesktop(out){const directory=path.resolve(out);if(dir
  manifest.push({path:voiceFile,bytes:vocabulary.length,sha256:createHash('sha256').update(vocabulary).digest('hex')});
  await writeFile(path.join(directory,'APP-FILES.json'),JSON.stringify({version,files:manifest},null,2)+'\n');
  const voiceGuide=[
-  'STAM 네비게이터 · 계약 화면 읽기',
+  'STAM 네비게이션 · 계약 화면 읽기',
   'Game.log 연결 후 게임 계약 읽기를 누르고 브라우저에서 Star Citizen 창을 공유하세요. 진행 중인 계약의 상세 목표에서 마우스 4를 짧게 누르면 그 화면만 읽습니다. 목표가 더 있으면 스크롤하고 다시 누르세요. 길게 누르면 말하기입니다.',
   '구분이 어려운 계약 화면은 보관 후 새 로그와 다시 대조합니다. 원본과 인식 문구는 게임 계약 원본에서 다시 볼 수 있습니다.',
-  'STAM 네비게이터 · 음성 시작하기',
-  '한국어·영어 실시간 음성 엔진과 모델은 앱에 포함됩니다. 앱이 실행되는 동안 사용할 수 있습니다. Voice model terms: voice/model/LICENSE.',
-  '기존 네비게이터는 작업 표시줄 트레이 메뉴에서 앱 종료를 선택하세요. 새 ZIP 전체를 한 폴더에 풀고 STAM.exe를 실행하세요.',
-  '연속 듣기 켜기를 누른 뒤 듣는 중 표시가 뜨면 “항해사”라고 부르세요. 호출 답변이 끝난 뒤 질문하세요.',
-  '한 번만 말하려면 클릭해 말하기 → 질문 → 녹음 끝내기를 누르세요. 게임에서는 마우스 4(옆면 뒤로 버튼)를 누른 채 바로 질문하고 떼세요. 마우스 5는 단축키 설정에서 선택할 수 있습니다.',
-  '음성 답변 꺼짐이 보이면 눌러 파트너 음성을 선택하세요. 운항 중 목적지와 수량을 물으려면 웹 상단 부조종사 메뉴에서 네비게이터를 연결하세요.',
+  'STAM 네비게이션 · 기본 입력은 열린 마이크입니다. 클릭해 말하기도 선택할 수 있습니다.',
+  '로그가 자동 연결되지 않으면 파일 직접 선택에서 Game.log를 지정하세요.',
+  '운항 안내는 STAM 네비게이션 녹음으로 재생됩니다.',
   ''
  ].join('\r\n');
  await writeFile(path.join(directory,'START-HERE.txt'),'\ufeff'+voiceGuide+'\r\nSTAM / FREIGHT DIVISION\r\nExtract the whole ZIP and run STAM.exe, or use the installer. The app finds a unique LIVE installation automatically, or reconnects your last selected Game.log. Use Choose Game.log for a custom installation or PTU/EPTU. Closing the window keeps receiving in the system tray; use Quit app to exit. Click Open mission console. Contracts, login and all website updates stay on the original public website. Connecting does not automatically open a browser.\r\n');return {version,files:manifest.length};}

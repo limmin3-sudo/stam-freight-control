@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "destination",
+    "koPrompts": [
+      "다음 목적지 알려줘",
+      "다음 목적지가 어디야",
+      "다음 행선지가 어디지",
+      "다음에 어디로 가",
+      "다음엔 어디로 가야 돼",
+      "이제 어디로 가면 돼",
+      "다음 거점 어디야"
+    ],
+    "enPrompts": [
+      "what is the next stop",
+      "where are we headed next",
+      "where do we go next"
+    ]
+  },
+  {
+    "kind": "finalStop",
+    "koPrompts": [
+      "최종 목적지 어디야",
+      "마지막에는 어디로 가",
+      "마지막 목적지가 어디지",
+      "최종 행선지 알려줘"
+    ],
+    "enPrompts": [
+      "what is our final destination",
+      "where does this route end"
+    ]
+  },
+  {
+    "kind": "remainingRoute",
+    "koPrompts": [
+      "남은 경로 보여 줘",
+      "남은 항로 알려줘",
+      "앞으로 어디 어디 들러",
+      "경유지 순서 알려줘",
+      "지금부터 어디 어디 가"
+    ],
+    "enPrompts": [
+      "show the remaining route",
+      "which stops are left",
+      "what stops do we have left"
+    ]
+  },
+  {
+    "kind": "task",
+    "koPrompts": [
+      "여기서 뭐 해",
+      "여기서 뭘 해야 돼",
+      "다음에 뭐 해",
+      "다음 작업 알려줘",
+      "여기서 할 일이 뭐야"
+    ],
+    "enPrompts": [
+      "what do i do here",
+      "what is my next task",
+      "what do i do next"
+    ]
+  }
+]

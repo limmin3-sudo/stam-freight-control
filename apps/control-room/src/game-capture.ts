@@ -1,6 +1,8 @@
 // A window picker is shown only in response to a click. A single running OCR
 // pass owns each frame; stopping the picker also stops the tracks and reader.
 import {createOCRReader} from './contract-intake.mjs';
+import koreanManifest from '../../../data/stam-korean.json' with {type:'json'};
+import {pickupInstructions,screenObjectives} from '../../../screen-objectives.mjs';
 import {parseMissionText} from '../../../ocr.mjs';
 import {objectiveScore,readFrame,readOfferFrame,type Frame} from './contract-screen';
 import {offerGlyphs,sameOfferGlyphs} from './offer-view';
@@ -35,6 +37,54 @@ function brightText(source:HTMLCanvasElement){
  const pixels=ctx.getImageData(0,0,out.width,out.height),a=pixels.data;
  for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=Math.min(a[i]!,a[i+1]!,a[i+2]!)>140?0:255;
  ctx.putImageData(pixels,0,0);return out;
+}
+// Read individual objective rows when the translucent panel confuses the full-page pass.
+// The coloured diamonds supply row geometry, not quantities or place names.
+function objectiveRows(goals:HTMLCanvasElement){
+ const {width:w,height:h}=goals;
+ const data=goals.getContext('2d')!.getImageData(0,0,w,h).data;
+ const rows:{top:number;bottom:number;left:number;primary:boolean}[]=[];
+ let first=-1,last=-1,left=w;
+ function finish(){
+  if(first>=0&&last-first>=Math.max(3,h*.008)&&last-first<h*.048){
+   rows.push({top:first,bottom:last,left,primary:left<w*.093});
+  }
+  first=-1;left=w;
+ }
+ for(let y=0;y<h;y++){
+  let count=0,min=w;
+  for(let x=Math.floor(w*.045);x<w*.137;x++){
+   const i=(y*w+x)*4,r=data[i]!,g=data[i+1]!,b=data[i+2]!;
+   if(g>130&&g-b>25&&r-b>25||g>150&&g-r>38&&b>95){count++;min=Math.min(min,x);}
+  }
+  if(count>=2){if(first<0)first=y;last=y;left=Math.min(left,min);}
+  else if(first>=0&&y-last>2)finish();
+ }
+ finish();return rows.length<=20?rows:[];
+}
+const knownCargo=new Set(Object.values(koreanManifest.goods));
+function verifiedKoreanRows(lines:string[], prior:string){
+ const confirmed=screenObjectives(prior);
+ return lines.map((line,index)=>{
+  const broken=line.match(/^납품:\s*(\d+)\s*\/\s*(\d+)\s+[^\s·ㆍ•]+\s*[·ㆍ•]\s*화물:\s*([^·ㆍ•]+?)\s*[·ㆍ•]\s*목적지:\s*(.+?)(?:[.,。](?:\s.*)?$|$)/);
+  if(broken&&confirmed.some((g:{done:number;total:number;item:string;destination:string})=>g.done===Number(broken[1])&&g.total===Number(broken[2])&&g.item===broken[3]!.trim()&&g.destination===broken[4]!.trim())){
+   line='납품: '+broken[1]+'/'+broken[2]+' SCU · 화물: '+broken[3]+' · 목적지: '+broken[4];
+  }
+  const head=line.match(/^납품:\s*(\d[\d,]*\/\d[\d,]*) SCU\s*[-·ㆍ•.]?\s*[^:：;·ㆍ•]{1,6}[:：;]\s*([^·ㆍ•]+?)\s*[·ㆍ•]\s*목적지[:：;]\s*(.+?)(?:[.,。](?:\s.*)?$|$)/);
+  if(!head)return line;
+  const item=head[2]!.trim();
+  let name=item;
+  if(!knownCargo.has(item)){
+   const following=[];
+   for(let i=index+1;i<lines.length&&!/^납품:/.test(lines[i]!);i++)following.push(lines[i]!);
+   const near=pickupInstructions(following.join('\n')).map((p:{item:string})=>p.item).filter((s:string)=>{
+    const a=s.replace(/\s/g,''),b=item.replace(/\s/g,'');
+    return knownCargo.has(s)&&a.length>=3&&a.length===b.length&&[...a].filter((c,i)=>c!==b[i]).length===1;
+   });
+   const unique=[...new Set<string>(near)];if(unique.length!==1)return line;name=unique[0]!;
+  }
+  return '납품: '+head[1]+' SCU · 화물: '+name+' · 목적지: '+head[3]!.trim();
+ }).join('\n');
 }
 export type CaptureSample={view:number;at:number;tab:'offer'|'accepted'|'unknown'};
 function contractTab(source:CanvasImageSource,left:number,core:number,h:number):CaptureSample['tab']{
@@ -81,7 +131,7 @@ export type ReadOnce=(changedOnly?:boolean)=>Promise<ReadOutcome>;
 
 export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
  onFrame:(frame:Frame,sample:CaptureSample)=>Promise<ReadOutcome>,onReady:(read:ReadOnce)=>void,
- onSample?:(sample:CaptureSample)=>void,autoOffers=true){
+ onSample?:(sample:CaptureSample)=>void,autoOffers=true,onVideo?:(video:HTMLVideoElement|null)=>void){
  const stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'window'},audio:false});
  const video=document.createElement('video'),track=stream.getVideoTracks()[0]!;
  const reader=createOCRReader(language);
@@ -94,7 +144,7 @@ export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
  function stop(){
   if(stopped)return;
   stopped=true;signal.removeEventListener('abort',stop);track.removeEventListener('ended',stop);
-  clearInterval(watcher);pending.length=0;
+  clearInterval(watcher);pending.length=0;onVideo?.(null);
   stream.getTracks().forEach(t=>t.stop());video.pause();video.srcObject=null;void reader.close();finish();
  }
  let view=0,lastTab:CaptureSample['tab']|undefined,lastOfferPrint:Print|undefined;
@@ -146,6 +196,36 @@ export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
    if(language==='kor'){
     const alt=await decode(brightText(goals),'light-text.png','block');
     if(score(alt)>score(body))body=alt;
+   }
+   if(language==='kor'){
+    const rows=objectiveRows(goals);
+    const expected=rows.filter(row=>row.primary).length;
+    if(expected>0 && screenObjectives(parseBody(body)).length<expected){
+     const lines:string[]=[];
+     for(const row of rows){
+      const pad=Math.max(5,Math.round(goals.height*.012));
+      const left=Math.round(row.left+goals.width*.029);
+      const top=Math.max(0,row.top-pad),height=Math.min(goals.height-top,row.bottom-row.top+2*pad);
+      const line=crop(goals,left,top,goals.width*.76-left,height,1.45);
+      let words=(await decode(brightText(line),'objective-row.png','line')).trim();
+      if(row.primary){
+       const counter=crop(line,0,0,line.width*.27,line.height,1);
+       const reading=await reader.read(new File([await encode(counter,'image/png')],'counter.png'),undefined,'counter');
+       const count=reading.text.match(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)\s*(?:SCU|5CU|S0U)(?!\w)/i);
+       const full=words.match(/(?:납품|배송)\s*[:：;]\s*(\d[\d,]*)\s*\/\s*(\d[\d,]*)\s+[^\s·ㆍ•-]+\s*[-·ㆍ•.]/);
+       if(count&&full&&count[1]===full[1]&&count[2]===full[2]){
+        words='납품: '+count[1]+'/'+count[2]+' SCU · '+words.slice(full.index!+full[0].length).trim();
+       }
+       words=words.replace(/[화회]물\s*[:;：]/,'화물:').replace(/목적지\s*[:;：]/,'목적지:');
+      }
+      lines.push(words);
+     }
+     const alternate=verifiedKoreanRows(lines,parseBody(body));
+     const candidates=screenObjectives(parseBody(alternate));
+     const preserves=screenObjectives(parseBody(body)).every((old:{item:string;total:number;done:number;destination:string})=>
+      candidates.some((g:typeof old)=>g.item===old.item&&g.total===old.total&&g.done===old.done&&g.destination===old.destination));
+     if(preserves&&score(alternate)>score(body))body=alternate;
+    }
    }
    const retryContrast=language==='eng'?/objective|deliver|collect|SCU/i.test(body):score(body)===0;
    if(retryContrast){
@@ -234,7 +314,7 @@ export async function captureContracts(language:'eng'|'kor',signal:AbortSignal,
   if(track.getSettings().displaySurface!=='window')throw Error(language==='kor'?'공유 목록에서 Star Citizen 창을 선택하세요.':'Choose the Star Citizen application window.');
   video.muted=true;video.srcObject=stream;await video.play();
   if(!stopped){
-   onReady(read);
+   onReady(read);onVideo?.(video);
    if(autoOffers){observe();watcher=setInterval(observe,200);}
   }
   await ended;

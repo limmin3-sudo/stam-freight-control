@@ -1,6 +1,7 @@
 // Read-only observations; exact public class-to-profile references, never live XYZ.
 import {SHIP_REFERENCES} from '../../data/log-vehicle-index.mjs';
 import {identityScope} from './participation.mjs';
+import atcCatalog from '../../data/atc-stations.json' with {type:'json'};
 export {SHIP_REFERENCES} from '../../data/log-vehicle-index.mjs';
 // Explicit community reference only; no code/name guessing or geometric proximity.
 // Four factual station correspondences, not copied parser implementation.
@@ -12,7 +13,55 @@ const PYRO_GATEWAY_INVENTORIES = Object.freeze({
   RR_JP_PyroNyx: 'Nyx Gateway',
 });
 const station = code => Object.hasOwn(STATIONS,code||'') ? {name:STATIONS[code],system:'stanton',source:STATION_URL,verification:'community-reference'} : null;
+const mapTargets=new Map();
+for(const row of atcCatalog.stations)for(const alias of row.self){
+  const value={name:row.name,ko:row.ko,system:row.system,verification:'station-frame'};
+  const old=mapTargets.get(alias);
+  mapTargets.set(alias,old===undefined||old?.name===row.name&&old?.system===row.system?value:null);
+}
+for(const [alias,name,ko] of [['objectcontainer_lorville_city','Lorville','로어빌'],['newbabbage_loc','New Babbage','뉴 배비지'],['orison_loc','Orison','오리슨']]){
+  mapTargets.set(alias,{name,ko,system:'stanton',verification:'named-map-target'});
+}
 const validStamp = at => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at||'') && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at;
+// A selected marker is the final destination. The routing trace can also identify
+// a parent-body leg when the projected origin, routed segment and successful
+// calculation all refer to the same ship and selection.
+export function calculatedApproach(points){
+  let selection,origin,via,route;
+  const reset=()=>{selection=origin=via=route=null;};
+  const label=text=>(/\(\s*([^()]+?)\s*\)\s*$/.exec(text)?.[1]??text).trim().toLowerCase();
+  return {reset,observe(line){
+    if(!line.includes('|CSCItemNavigation::'))return;
+    const m=/^<([^>]+)>.*?\| ([A-Za-z0-9_]+)_(\d+)\[\3\]\|CSCItemNavigation::(\w+)\|([^\[]+)/.exec(line);
+    if(!m)return;
+    const [,at,ship,id,method,body]=m;
+    if(method==='OnPlayerSelectedQuantumTarget'){
+      reset();
+      const code=/selected point (\S+) as their destination/.exec(body)?.[1];
+      const dest=code&&mapTargets.get(code.toLowerCase().replace(/-/g,'_'));
+      if(dest)selection={at,ship,id,code,dest};
+      return;
+    }
+    if(!selection||ship!==selection.ship||id!==selection.id)return;
+    if(method==='CalculateRoute'&&body.startsWith('Projected Start Location')){
+      origin=via=route=null;
+      const match=/^Projected Start Location is (.+?) for route to destination (\S+)/.exec(body);
+      if(match&&match[2]===selection.code)origin=label(match[1]);
+    }
+    if(!origin)return;
+    if(method==='ProcessNextNodeForRouteRecursive'){
+      const edge=/routing from (.+?) to (.+?) (?:Obstructing Entity|Routing around)/i.exec(body);
+      if(!edge||label(edge[2])!==selection.dest.name.toLowerCase())return;
+      const station=atcCatalog.stations.find(s=>s.name===selection.dest.name&&s.system===selection.dest.system);
+      const parent=station&&points.get(station.system+':'+points.get(station.system+':'+station.id)?.parentId);
+      if(parent&&['Planet','Moon'].includes(parent.type)&&label(edge[1])===parent.name.toLowerCase()&&origin!==label(edge[1])&&origin!==label(edge[2]))via=parent.name;
+    }
+    if(method==='CalculateRoute'&&body.startsWith('Successfully calculated route to ')){
+      const code=/^Successfully calculated route to (\S+)/.exec(body)?.[1];
+      route=code===selection.code&&via?{selectedAt:selection.at,via,final:selection.dest.name}:null;
+    }
+  },forTarget(target){return route&&target?.at===route.selectedAt&&target.location?.name===route.final?route:null;}};
+}
 export const isNavigationEvent = e => e.type.startsWith('navigation-');
 
 export function parseNavigationLine(line, source) {
@@ -43,7 +92,9 @@ export function parseNavigationLine(line, source) {
     const target=line.match(/\|Player has selected point (.{1,300}) as their destination, routing locally /)?.[1];
     if(!target)return fail();
     // Do not retain beacon names, paths, UUIDs or unknown runtime targets.
-    return emit('target',{vehicleClass:m[1],entityId:m[2],destination:station(target.startsWith('LOC_')?target.slice(4):null)});
+    const marker=/^OM[-_ ]([1-6])$/i.exec(target);
+    const mapped=marker?{name:'OM-'+marker[1],verification:'named-orbital-target'}:mapTargets.get(target.toLowerCase().replace(/-/g,'_'));
+    return emit('target',{vehicleClass:m[1],entityId:m[2],destination:station(target.startsWith('LOC_')?target.slice(4):null),...(mapped?{mapped}:{})});
   }
   return arrived&&m[4]==='OnQuantumDriveArrived'&&line.includes('|Quantum Drive has arrived at final destination ')?emit('arrived',{vehicleClass:m[1],entityId:m[2]}):fail();
 }
@@ -97,16 +148,17 @@ export function navigationSnapshot(records) {
     rows.sort((a,b)=>a.at.localeCompare(b.at)||(a.source?.line||0)-(b.source?.line||0));
     const targetsByTime=new Map();
     for(const row of rows)if(row.type==='navigation-target'){if(!targetsByTime.has(row.at))targetsByTime.set(row.at,new Set());targetsByTime.get(row.at).add(row.vehicleClass+':'+row.entityId);}
-    let ship=null,target=null,inventory=null,sessionAt=null,ambiguous=false;
+    let ship=null,target=null,inventory=null,sessionAt=null,ambiguous=false,build=null;
     for(let i=0;i<rows.length;i++){
       const e=rows[i];
       if(e.type==='navigation-session'||e.type==='local-character-observed'||e.type==='game-build-observed'){
+        if(e.type==='game-build-observed')build=String(e.build);
         ship=target=inventory=null;ambiguous=false;sessionAt=e.at;continue;
       }
       if(e.type==='navigation-target'){
         // Ambiguous simultaneous different vehicles cannot choose an arbitrary winner.
         ambiguous=targetsByTime.get(e.at).size>1;
-        ship=ambiguous?null:e;target=ambiguous?null:{...e,phase:'selected'};
+        ship=ambiguous?null:e;target=ambiguous?null:{...e,destination:e.destination||(build===String(atcCatalog.build)?e.mapped:null)||null,phase:'selected'};
       }else if(e.type==='navigation-release'){
         if(ship?.entityId===e.entityId&&ship.vehicleClass===e.vehicleClass){ship=null;target=null;}
       }else if(e.type==='navigation-arrived'){
@@ -114,7 +166,7 @@ export function navigationSnapshot(records) {
       }else if(e.type==='navigation-inventory')inventory=e;
     }
     const last=rows.at(-1),ref=ship&&Object.hasOwn(SHIP_REFERENCES,ship.vehicleClass)?SHIP_REFERENCES[ship.vehicleClass]:null;
-    scopes.push({input:last.source?.input??null,generation:last.source?.generation??0,sessionAt,lastObservedAt:last.at,
+    scopes.push({input:last.source?.input??null,generation:last.source?.generation??0,sessionAt,build,lastObservedAt:last.at,
       ship:ship?{...(ref||{id:null,name:null,source:null}),at:ship.at,verification:'local-navigation-candidate'}:null,
       target:target?{location:target.destination,at:target.at,phase:target.phase,arrivalAt:target.arrivalAt??null}:null,
       inventory:inventory?{location:inventory.location,at:inventory.at,verification:'inventory-request-only',actor:'unverified'}:null,

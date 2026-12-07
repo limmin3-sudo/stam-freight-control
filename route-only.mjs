@@ -12,7 +12,7 @@ export function planRoutesOnly(data,missions,startId,settings={}){
  const opt={...DEFAULTS,...settings,startId},nav=navigator(data,opt),shipments=[];
  if(!nav.byId.has(startId))throw Error('출발 위치를 선택하세요.');
  const ids=new Set();for(const m of missions){if(!m.id||ids.has(m.id))throw Error('미션 ID가 중복됐습니다.');ids.add(m.id);const {jobs,excluded}=reservationJobs(m);for(const [i,c]of m.cargo.entries()){if(!nav.byId.has(c.pickupId)||!nav.byId.has(c.dropoffId))throw Error(m.id+': 픽업지·배송지를 확인하세요.');if(!excluded.has(i))shipments.push({...c,id:m.id+':route:'+i,missionId:m.id,boxes:[]});}shipments.push(...jobs);}
- if(!shipments.length||shipments.length>48)throw Error('간편 경로는 운송 구간 1–48개까지 계산합니다.');
+ if((!shipments.length&&!opt.manualStops?.length)||shipments.length>48)throw Error('간편 경로는 운송 구간 1–48개까지 계산합니다.');
  const picked=new Set(opt.resume?.picked||[]),delivered=new Set(opt.resume?.delivered||[]),initialStatus=shipments.map(s=>delivered.has(s.id)?2:picked.has(s.id)?1:0);
  const operator=!Array.isArray(opt.manualStops)&&opt.routePolicy==='delivery-first';
  const initial={status:initialStatus,at:startId,cost:0,actions:[],meters:0,jumps:0,visited:new Set([startId]),revisits:0,visitedRegions:new Set([nav.regionOf(startId)]),regionRevisits:0};

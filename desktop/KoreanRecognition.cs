@@ -21,8 +21,19 @@ internal sealed partial class KoreanRecognition : IDisposable {
     [DllImport(Library,CallingConvention=CallingConvention.Cdecl)] static extern IntPtr vosk_recognizer_final_result(IntPtr decoder);
     [DllImport(Library,CallingConvention=CallingConvention.Cdecl)] static extern void vosk_recognizer_free(IntPtr decoder);
     [DllImport(Library,CallingConvention=CallingConvention.Cdecl)] static extern int vosk_model_find_word(IntPtr model,byte[] word);
-    static readonly Lazy<IntPtr> model=new Lazy<IntPtr>(()=>vosk_model_new(Encoding.UTF8.GetBytes(
-        Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"vosk-model-small-ko-0.22")+"\0")));
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern uint GetShortPathName(string path,StringBuilder buffer,int size);
+    static readonly Lazy<IntPtr> model=new Lazy<IntPtr>(LoadModel);
+    static IntPtr LoadModel(){
+        string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"vosk-model-small-ko-0.22");
+        // The bundled Windows Kaldi file loader opens paths in the system ANSI code page.
+        var encoding=Encoding.Default;
+        if(encoding.GetString(encoding.GetBytes(path))!=path){
+            var shortPath=new StringBuilder(32768);
+            uint length=GetShortPathName(path,shortPath,shortPath.Capacity);
+            if(length>0&&length<shortPath.Capacity)path=shortPath.ToString();
+        }
+        return vosk_model_new(encoding.GetBytes(path+"\0"));
+    }
     static readonly string[] names={"항해사","오퍼레이터","스탐","네비게이터","파트너"};
     readonly Queue<byte[]> tail=new Queue<byte[]>();
     int tailBytes;
@@ -268,8 +279,34 @@ internal sealed partial class KoreanRecognition : IDisposable {
     }
     // Only recheck an isolated, similar-sounding name. A constrained decoder
     // alone can fit ordinary conversation to a wake word.
-    Phrase CheckName(Phrase phrase){
+    static readonly string[] routeGrammar={"네","예","응","어","엉","그래","오케이","예스","아니","아니요","취소","아직","잠깐","말고","빼고","네 그렇게 해 주세요","네 그대로 진행해 주세요","오케이 그렇게 해 줘","그래 그렇게 해 줘","알겠어","그대로 진행해 줘","어디","근데"};
+    static bool CorroboratesRouteReply(string heard,string candidate){
+        if(heard.Length<7||candidate.Length<7||Math.Abs(heard.Length-candidate.Length)>1)return false;
+        int prefix=0,suffix=0,limit=Math.Min(heard.Length,candidate.Length);
+        while(prefix<limit&&heard[prefix]==candidate[prefix])prefix++;
+        while(suffix<limit-prefix&&heard[heard.Length-1-suffix]==candidate[candidate.Length-1-suffix])suffix++;
+        return prefix>=3&&suffix>=2&&Math.Max(heard.Length,candidate.Length)-prefix-suffix<=2;
+    }
+    Phrase CheckName(Phrase phrase,bool routeQuestion=false){
         try{
+            if(routeQuestion&&phrase!=null&&!String.IsNullOrWhiteSpace(phrase.text)&&tailBytes>0){
+                string heard=phrase.text.Replace(" ","");
+                bool? original=CompanionOverlay.RouteReply(phrase.text);
+                if(original.HasValue&&phrase.Confidence>=.85f)return phrase;
+                // Require independent evidence from the unrestricted transcript. A constrained
+                // decoder can fit unrelated short acoustic fragments to an affirmative word.
+                if(!Regex.IsMatch(heard,"근데|그런데|말고|아니|대신|빼|추가|제외|취소|하지마|마세요|말아|보류|잠깐|싫")){
+                    var chunks=tail.ToArray();var pcm=new byte[tailBytes];int off=0;
+                    foreach(var chunk in chunks){Buffer.BlockCopy(chunk,0,pcm,off,chunk.Length);off+=chunk.Length;}
+                    var checkedPhrase=CheckRecording(pcm,routeGrammar,CancellationToken.None);
+                    if(checkedPhrase!=null&&checkedPhrase.Confidence>=.94f){
+                        string second=(checkedPhrase.text??"").Replace(" ","");
+                        bool? intent=CompanionOverlay.RouteReply(second);
+                        if(intent.HasValue&&(original==intent||intent==true&&phrase.Confidence>=.7f&&CorroboratesRouteReply(heard,second)))return checkedPhrase;
+                    }
+                }
+                return phrase;
+            }
             string initials=Initials(phrase.text??"");
             if(Array.IndexOf(names,phrase.text)>=0||!Array.Exists(names,n=>Initials(n)==initials))return phrase;
             IntPtr check=GrammarDecoder(names);
@@ -293,6 +330,9 @@ internal sealed partial class KoreanRecognition : IDisposable {
     [DataContract]
     internal sealed class Phrase {
         [DataMember] public string text {get;set;}
+        internal long WhisperMs,WhisperPeak;
+        internal string WhisperText;
+        internal bool ConfirmedRouteReply;
         internal int SuggestedQuantity,PlaceOption;
         internal bool ReviewPlace;
         internal string MultiStopReview,CargoReadback,ReceiptPairHint,PartialReceiptPlace;
@@ -310,25 +350,25 @@ internal sealed partial class KoreanRecognition : IDisposable {
         var bytes=new byte[size];Marshal.Copy(pointer,bytes,0,size);
         using(var stream=new MemoryStream(bytes,false))return (T)new DataContractJsonSerializer(typeof(T)).ReadObject(stream);
     }
-    internal Phrase Feed(byte[] pcm,int length){
+    internal Phrase Feed(byte[] pcm,int length,bool routeQuestion=false){
         var copy=new byte[length];Buffer.BlockCopy(pcm,0,copy,0,length);
         tail.Enqueue(copy);tailBytes+=length;
         while(tailBytes>96000&&tail.Count>1)tailBytes-=tail.Dequeue().Length;
         int ended=vosk_recognizer_accept_waveform(decoder,pcm,length);
         if(ended<0)throw new InvalidDataException("녹음한 소리를 읽을 수 없습니다.");
-        return ended==0?null:CheckName(Read(vosk_recognizer_result(decoder)));
+        return ended==0?null:CheckName(Read(vosk_recognizer_result(decoder)),routeQuestion);
     }
-    internal Phrase Finish(){return CheckName(Read(vosk_recognizer_final_result(decoder)));}
-    internal static Phrase FromRecording(byte[] pcm,CancellationToken stop,string cargoStep=null,bool verifyingCargo=false,string[] receiptHints=null,bool quantityReply=false,bool receiptConfirm=false,string[] placeOptions=null){
+    internal Phrase Finish(bool routeQuestion=false){return CheckName(Read(vosk_recognizer_final_result(decoder)),routeQuestion);}
+    internal static Phrase FromRecording(byte[] pcm,CancellationToken stop,string cargoStep=null,bool verifyingCargo=false,string[] receiptHints=null,bool quantityReply=false,bool receiptConfirm=false,string[] placeOptions=null,bool routeQuestion=false){
         using(var engine=new KoreanRecognition()){
             var parts=new List<string>();var words=new List<Word>();
             Action<Phrase> collect=p=>{if(p!=null&&!String.IsNullOrWhiteSpace(p.text)){parts.Add(p.text);if(p.result!=null)words.AddRange(p.result);}};
             var buffer=new byte[8000];
             for(int i=0;i<pcm.Length;i+=buffer.Length){
                 stop.ThrowIfCancellationRequested();
-                int n=Math.Min(pcm.Length-i,buffer.Length);Buffer.BlockCopy(pcm,i,buffer,0,n);collect(engine.Feed(buffer,n));
+                int n=Math.Min(pcm.Length-i,buffer.Length);Buffer.BlockCopy(pcm,i,buffer,0,n);collect(engine.Feed(buffer,n,routeQuestion));
             }
-            collect(engine.Finish());
+            collect(engine.Finish(routeQuestion));
             var phrase=new Phrase{text=String.Join(" ",parts.ToArray()),result=words.ToArray()};
             if((verifyingCargo||receiptConfirm)&&pcm.Length<=64000&&Affirmative(phrase.text)&&phrase.Confidence>=.60f&&phrase.Confidence<.85f){
                 var check=CheckRecording(pcm,answerGrammar,stop);

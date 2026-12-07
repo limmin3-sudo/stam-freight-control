@@ -8,8 +8,8 @@ export function LogAppGuide({locale,shot}:Props){
  const installer=desktopRelease.installer?.url||desktopRelease.url;
  const filename=installer.split('/').pop();
  return <div className="manual-import-guide">
-  <p className="manual-start-order">{t('게임 실행 → 네비게이터 실행 → 미션 콘솔 연결','Start the game → Open STAM Navigator → Connect the mission console')}</p>
-  <p className="manual-note">{t('게임을 실행하는 Windows PC에서 진행하세요. 모바일에서는 안내를 읽을 수 있지만 Windows 네비게이터를 설치하거나 이 PC의 로그에 연결할 수는 없습니다.','Use the Windows PC where you play the game. You can read this guide on mobile, but cannot install STAM Navigator or connect to that PC’s log from your phone.')}</p>
+  <p className="manual-start-order">{t('게임 실행 → 네비게이션 실행 → 미션 콘솔 연결','Start the game → Open STAM Navigation → Connect the mission console')}</p>
+  <p className="manual-note">{t('게임을 실행하는 Windows PC에서 진행하세요. 모바일에서는 안내를 읽을 수 있지만 Windows 네비게이션를 설치하거나 이 PC의 로그에 연결할 수는 없습니다.','Use the Windows PC where you play the game. You can read this guide on mobile, but cannot install STAM Navigation or connect to that PC’s log from your phone.')}</p>
   <article className="manual-step" id="manual-download"><header><span>01</span><div><small>DOWNLOAD</small><h3>{t('상단 「앱 다운로드」를 누르세요','Select “Download app” in the top bar')}</h3></div></header>
    <p>{t('사이트 오른쪽 위의 「앱 다운로드」에서 Windows 설치 파일을 받습니다. 아래 버튼도 같은 파일로 연결됩니다. 다운로드가 끝나면 브라우저의 다운로드 목록에서 파일을 여세요.','Use “Download app” at the top right to get the Windows installer. The button below links to the same file. Once the download finishes, open it from your browser’s downloads.')}</p>
    <a className="manual-action manual-installer-link" href={installer} target="_blank" rel="noopener noreferrer">{t('Windows 앱 다운로드','Download Windows app')} ↗</a>
@@ -30,14 +30,14 @@ export function LogAppGuide({locale,shot}:Props){
    {shot('app-window','Windows 앱의 연결 대기 화면 — 파일 직접 선택·미션콘솔 열기 위치','Windows app in the ready state — Choose Game.log and Open mission console')}
   </article>
   <article className="manual-step"><header><span>04</span><div><small>CONNECT & CHECK</small><h3>{t('미션 콘솔에서 「앱 자동 수신 중」을 확인하세요','Check “Receiving from app” in the mission console')}</h3></div></header>
-   <p>{t('앱의 「미션콘솔 열기」를 누릅니다. 처음 방문했다면 운항 파트너를 고른 뒤 미션 콘솔로 들어가세요. 브라우저가 이 사이트의 로컬 네트워크 접근을 요청하면 허용합니다. 이미 열어 둔 콘솔도 앱 연결을 자동으로 시도합니다.','Select “Open mission console” in the app. On your first visit, choose a flight partner and enter the mission console. Allow this site’s local network access if the browser asks. An already-open console also attempts to connect automatically.')}</p>
+   <p>{t('앱의 「미션콘솔 열기」를 누릅니다. 브라우저가 이 사이트의 로컬 네트워크 접근을 요청하면 허용합니다. 이미 열어 둔 콘솔도 앱 연결을 자동으로 시도합니다.','Select “Open mission console” in the app. Allow this site’s local network access if the browser asks. An already-open console also attempts to connect automatically.')}</p>
    <p>{t('Game.log 입력 영역에 「앱 자동 수신 중」이 보이면 사이트와 앱이 연결된 상태입니다. 게임에서 받은 계약이 수신함에 들어오는지 확인하고, 내용과 수량을 검토한 뒤 이번 운송에 넣을 계약을 선택하세요. 연결 표시만으로 계약 수신이나 배송 완료가 확정되지는 않습니다.','“Receiving from app” in the Game.log section confirms the site is connected to the app. Check that your accepted contracts appear, review their details and quantities, then select those for this haul. Connection status alone does not confirm contract receipt or delivery completion.')}</p>
    {shot('connected','앱 연결 후 실제 미션 콘솔의 수신 상태 — 안내용 테스트 로그 사용','Actual connected mission-console status — captured with a test log')}
    <a className="manual-action" href={`#/mission?lang=${locale}`}>{t('미션 콘솔 열기','Open mission console')} ↗</a>
   </article>
   <section className="manual-import-help" aria-labelledby="manual-log-help"><h3 id="manual-log-help">{t('여기서 막혔다면','If you get stuck')}</h3>
    <dl>
-    <div><dt>{t('앱은 켜져 있는데 연결이 안 돼요','The app is open but not connected')}</dt><dd>{t('브라우저의 이 사이트 로컬 네트워크 권한을 확인한 뒤 「네비게이터 연결」을 누르세요. 「앱 연결 중지」가 보이면 이미 앱 연결 방식이 켜진 상태이므로 아래 상태 문구를 먼저 확인하세요.','Check this site’s local network permission, then select “Connect STAM Navigator”. If the button says “Disconnect app”, app reception is already enabled; check the status beneath it first.')}</dd></div>
+    <div><dt>{t('앱은 켜져 있는데 연결이 안 돼요','The app is open but not connected')}</dt><dd>{t('브라우저의 이 사이트 로컬 네트워크 권한을 확인한 뒤 「네비게이션 연결」을 누르세요. 「앱 연결 중지」가 보이면 이미 앱 연결 방식이 켜진 상태이므로 아래 상태 문구를 먼저 확인하세요.','Check this site’s local network permission, then select “Connect STAM Navigation”. If the button says “Disconnect app”, app reception is already enabled; check the status beneath it first.')}</dd></div>
     <div><dt>{t('연결됐는데 계약이 없어요','Connected, but no contracts appear')}</dt><dd>{t('현재 게임 채널의 Game.log인지, 수주가 로그에 기록됐는지 확인하세요. 로그에 없는 내용은 스크린샷이나 직접 입력으로 보완할 수 있습니다.','Check that this is the active channel’s Game.log and that the accepted contract was recorded. Use screenshots or manual entry for information the log does not contain.')}</dd></div>
     <div><dt>{t('설치 파일을 못 찾겠어요','I cannot find the downloaded installer')}</dt><dd>{t('브라우저 다운로드 목록에서 위 파일명을 찾으세요. 다운로드가 실패했다면 다시 받습니다. 설치 파일과 게임의 Game.log는 서로 다른 파일입니다.','Look for the filename above in your browser’s downloads. Retry if the download failed. The installer and the game’s Game.log are different files.')}</dd></div>
    </dl>

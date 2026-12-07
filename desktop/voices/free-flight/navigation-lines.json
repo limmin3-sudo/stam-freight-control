@@ -1,0 +1,294 @@
+[
+  {
+    "event": "route.start",
+    "ko": "운항을 시작합니다.",
+    "mix": "운항을 시작합니다.",
+    "en": "Starting route guidance."
+  },
+  {
+    "event": "route.tressler",
+    "ko": "포트 트레슬러로 안내합니다.",
+    "mix": "Port Tressler로 안내합니다.",
+    "en": "Setting course for Port Tressler.",
+    "englishPreview": "start-any.wav"
+  },
+  {
+    "event": "route.gaslight",
+    "ko": "가스라이트로 안내합니다.",
+    "mix": "Gaslight로 안내합니다.",
+    "en": "Setting course for Gaslight.",
+    "englishPreview": "start.wav"
+  },
+  {
+    "event": "approach.tressler",
+    "ko": "포트 트레슬러에 접근 중입니다. 속도를 줄여 주세요.",
+    "mix": "Port Tressler에 접근 중입니다. 속도를 줄여 주세요.",
+    "en": "Approaching Port Tressler. Reduce your speed.",
+    "englishPreview": "station-near.wav"
+  },
+  {
+    "event": "route.change",
+    "ko": "새 경로로 안내합니다.",
+    "mix": "새 경로로 안내합니다.",
+    "en": "Your new route is ready."
+  },
+  {
+    "event": "route.resume",
+    "ko": "이어서 안내할게요.",
+    "mix": "이어서 안내할게요.",
+    "en": "Resuming guidance."
+  },
+  {
+    "event": "route.stop",
+    "ko": "여기서 운항 안내를 마칩니다.",
+    "mix": "여기서 운항 안내를 마칩니다.",
+    "en": "Ending route guidance."
+  },
+  {
+    "event": "route.free",
+    "ko": "목적지를 골라 주세요.",
+    "mix": "목적지를 골라 주세요.",
+    "en": "Choose a destination."
+  },
+  {
+    "event": "route.next",
+    "ko": "다음 경유지로 이동해 주세요.",
+    "mix": "다음 경유지로 이동해 주세요.",
+    "en": "Head to your next stop."
+  },
+  {
+    "event": "route.direct",
+    "ko": "지금 목적지까지 바로 안내할게요.",
+    "mix": "지금 목적지까지 바로 안내할게요.",
+    "en": "I'll guide you straight to your destination."
+  },
+  {
+    "event": "route.overview",
+    "ko": "전체 항로를 열었어요.",
+    "mix": "전체 항로를 열었어요.",
+    "en": "Here's your full route."
+  },
+  {
+    "event": "route.focus",
+    "ko": "목적지가 보이도록 지도를 맞췄어요.",
+    "mix": "목적지가 보이도록 지도를 맞췄어요.",
+    "en": "The map is centered on your destination."
+  },
+  {
+    "event": "quantum.prepare",
+    "ko": "퀀텀 이동을 준비해 주세요.",
+    "mix": "퀀텀 이동을 준비해 주세요.",
+    "en": "Prepare for quantum travel."
+  },
+  {
+    "event": "quantum.start",
+    "ko": "퀀텀 이동을 시작합니다.",
+    "mix": "퀀텀 이동을 시작합니다.",
+    "en": "Entering quantum travel."
+  },
+  {
+    "event": "quantum.arrival",
+    "ko": "퀀텀 이동을 마쳤습니다.",
+    "mix": "퀀텀 이동을 마쳤습니다.",
+    "en": "Quantum travel complete.",
+    "englishPreview": "quantum-arrival.wav"
+  },
+  {
+    "event": "position.lost",
+    "ko": "좌표 수신이 끊겼어요. 지도에 마지막 위치를 표시할게요.",
+    "mix": "좌표 수신이 끊겼어요. 지도에 마지막 위치를 표시할게요.",
+    "en": "Position signal lost. The map shows your last known position."
+  },
+  {
+    "event": "position.back",
+    "ko": "좌표가 다시 들어왔어요.",
+    "mix": "좌표가 다시 들어왔어요.",
+    "en": "Position signal restored."
+  },
+  {
+    "event": "position.wait",
+    "ko": "현재 위치를 확인하고 있어요.",
+    "mix": "현재 위치를 확인하고 있어요.",
+    "en": "Waiting for a position fix."
+  },
+  {
+    "event": "approach.near",
+    "ko": "정거장이 가까워졌습니다. 속도를 줄여 주세요.",
+    "mix": "정거장이 가까워졌습니다. 속도를 줄여 주세요.",
+    "en": "You're approaching the station. Reduce your speed."
+  },
+  {
+    "event": "atc.call",
+    "ko": "착륙 허가를 요청해 주세요.",
+    "mix": "착륙 허가를 요청해 주세요.",
+    "en": "Request landing clearance."
+  },
+  {
+    "event": "atc.sent",
+    "ko": "관제를 호출했어요. 격납고 배정을 기다려 주세요.",
+    "mix": "관제를 호출했어요. 격납고 배정을 기다려 주세요.",
+    "en": "The landing request has been sent. Stand by for a hangar."
+  },
+  {
+    "event": "atc.assigned",
+    "ko": "배정된 격납고로 이동해 주세요.",
+    "mix": "배정된 격납고로 이동해 주세요.",
+    "en": "Proceed to your assigned hangar."
+  },
+  {
+    "event": "cargo.pick",
+    "ko": "이번 거점에서는 화물을 수거해 주세요.",
+    "mix": "이번 거점에서는 화물을 수거해 주세요.",
+    "en": "Pick up your cargo at this stop."
+  },
+  {
+    "event": "cargo.drop",
+    "ko": "이번 거점에 내릴 화물을 확인해 주세요.",
+    "mix": "이번 거점에 내릴 화물을 확인해 주세요.",
+    "en": "Check which cargo to unload here."
+  },
+  {
+    "event": "cargo.remain",
+    "ko": "남은 화물은 다음 거점에서 내려 주세요.",
+    "mix": "남은 화물은 다음 거점에서 내려 주세요.",
+    "en": "Unload the remaining cargo at the next stop."
+  },
+  {
+    "event": "cargo.both",
+    "ko": "이곳에서는 배송과 수거가 모두 있어요. 먼저 내릴 화물을 확인해 주세요.",
+    "mix": "이곳에서는 배송과 수거가 모두 있어요. 먼저 내릴 화물을 확인해 주세요.",
+    "en": "You have a delivery and a pickup here. Check what needs unloading first."
+  },
+  {
+    "event": "cargo.split",
+    "ko": "나눠서 배송할 화물이에요. 이곳에 내릴 수량을 확인해 주세요.",
+    "mix": "나눠서 배송할 화물이에요. 이곳에 내릴 수량을 확인해 주세요.",
+    "en": "This is a split delivery. Check the quantity for this stop."
+  },
+  {
+    "event": "cargo.shared",
+    "ko": "같은 거점에 두 계약이 있어요. 계약별 수량을 보여 드릴게요.",
+    "mix": "같은 거점에 두 계약이 있어요. 계약별 수량을 보여 드릴게요.",
+    "en": "Two contracts share this stop. Here are the quantities for each."
+  },
+  {
+    "event": "cargo.unknown",
+    "ko": "방문 순서는 정해졌어요. 적재량은 아직 확인 중이에요.",
+    "mix": "방문 순서는 정해졌어요. 적재량은 아직 확인 중이에요.",
+    "en": "Your stops are in order. The load is still unconfirmed."
+  },
+  {
+    "event": "mission.accept",
+    "ko": "새 계약이 들어왔어요.",
+    "mix": "새 계약이 들어왔어요.",
+    "en": "New contract received."
+  },
+  {
+    "event": "mission.updated",
+    "ko": "추가로 확인된 목표를 계약에 반영했어요.",
+    "mix": "추가로 확인된 목표를 계약에 반영했어요.",
+    "en": "I've added the newly confirmed objectives to the contract."
+  },
+  {
+    "event": "mission.missing",
+    "ko": "배송지를 한 번 확인해 주세요.",
+    "mix": "배송지를 한 번 확인해 주세요.",
+    "en": "Please check the delivery destination."
+  },
+  {
+    "event": "mission.which",
+    "ko": "같은 제목의 계약이 두 건이에요. 어느 쪽을 말씀하셨나요?",
+    "mix": "같은 제목의 계약이 두 건이에요. 어느 쪽을 말씀하셨나요?",
+    "en": "Two contracts have that title. Which one did you mean?"
+  },
+  {
+    "event": "edit.preview",
+    "ko": "순서를 바꾸면 이렇게 이동해요. 이대로 적용할까요?",
+    "mix": "순서를 바꾸면 이렇게 이동해요. 이대로 적용할까요?",
+    "en": "Here's the revised route. Apply this change?"
+  },
+  {
+    "event": "edit.exclude",
+    "ko": "이번 항로에서 뺄 계약을 골라 주세요.",
+    "mix": "이번 항로에서 뺄 계약을 골라 주세요.",
+    "en": "Choose the contract to leave off this route."
+  },
+  {
+    "event": "edit.blocked",
+    "ko": "이 순서대로라면 싣기 전에 배송지에 도착해요. 수거지를 먼저 들를까요?",
+    "mix": "이 순서대로라면 싣기 전에 배송지에 도착해요. 수거지를 먼저 들를까요?",
+    "en": "That puts the delivery before the pickup. Visit the pickup first?"
+  },
+  {
+    "event": "edit.capacity",
+    "ko": "이 구간에서는 화물이 다 들어가지 않아요. 나눠 싣는 경로를 볼까요?",
+    "mix": "이 구간에서는 화물이 다 들어가지 않아요. 나눠 싣는 경로를 볼까요?",
+    "en": "The load exceeds capacity on this leg. Show a split-load route?"
+  },
+  {
+    "event": "edit.cancel",
+    "ko": "변경을 취소했어요. 원래 항로로 계속 안내할게요.",
+    "mix": "변경을 취소했어요. 원래 항로로 계속 안내할게요.",
+    "en": "Change canceled. We'll continue on your original route."
+  },
+  {
+    "event": "edit.undo",
+    "ko": "직전 변경을 되돌렸어요.",
+    "mix": "직전 변경을 되돌렸어요.",
+    "en": "I've undone the last change."
+  },
+  {
+    "event": "voice.repeat",
+    "ko": "방금 안내를 다시 들려 드릴게요.",
+    "mix": "방금 안내를 다시 들려 드릴게요.",
+    "en": "I'll repeat that instruction."
+  },
+  {
+    "event": "voice.missions",
+    "ko": "운송에 필요한 안내만 들려 드릴게요.",
+    "mix": "운송에 필요한 안내만 들려 드릴게요.",
+    "en": "You'll hear freight guidance only."
+  },
+  {
+    "event": "voice.quiet",
+    "ko": "잡담은 잠시 쉴게요.",
+    "mix": "잡담은 잠시 쉴게요.",
+    "en": "I'll keep the chatter off for now."
+  },
+  {
+    "event": "voice.chat",
+    "ko": "좋아요. 여유가 있을 때 이야기해요.",
+    "mix": "좋아요. 여유가 있을 때 이야기해요.",
+    "en": "Sure. We can chat when things are quiet."
+  },
+  {
+    "event": "trade.stale",
+    "ko": "최근 시세가 없어요. 마지막으로 확인된 가격을 볼까요?",
+    "mix": "최근 시세가 없어요. 마지막으로 확인된 가격을 볼까요?",
+    "en": "I don't have a recent quote. Show the last recorded price?"
+  },
+  {
+    "event": "trade.which",
+    "ko": "어느 거점의 매입가가 궁금하세요?",
+    "mix": "어느 거점의 매입가가 궁금하세요?",
+    "en": "Which location would you like a buy price for?"
+  },
+  {
+    "event": "chat.hello",
+    "ko": "안녕하세요. 오늘은 어디로 가볼까요?",
+    "mix": "안녕하세요. 오늘은 어디로 가볼까요?",
+    "en": "Hi there. Where are we headed today?"
+  },
+  {
+    "event": "chat.long",
+    "ko": "긴 비행이네요. 다음 안내 때 다시 알려 드릴게요.",
+    "mix": "긴 비행이네요. 다음 안내 때 다시 알려 드릴게요.",
+    "en": "It's a long leg. I'll speak up when the next instruction is due."
+  },
+  {
+    "event": "chat.thanks",
+    "ko": "천만에요. 편하게 비행하세요.",
+    "mix": "천만에요. 편하게 비행하세요.",
+    "en": "You're welcome. Enjoy the flight."
+  }
+]

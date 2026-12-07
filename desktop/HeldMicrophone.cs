@@ -2,6 +2,40 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
+// System.Speech pulls PCM from this stream when an explicit input is selected.
+internal sealed class LiveSpeechStream : Stream {
+    readonly object gate=new object();
+    HeldMicrophone capture;
+    byte[] chunk=new byte[0];
+    int offset;
+    internal LiveSpeechStream(string name){capture=new HeldMicrophone(name);}
+    public override int Read(byte[] buffer,int index,int count){
+        if(count==0)return 0;
+        while(true){
+            lock(gate){
+                if(capture==null)return 0;
+                if(offset==chunk.Length){chunk=capture.TakeChunk();offset=0;}
+                int size=Math.Min(count,chunk.Length-offset);
+                if(size>0){Array.Copy(chunk,offset,buffer,index,size);offset+=size;return size;}
+            }
+            System.Threading.Thread.Sleep(20);
+        }
+    }
+    protected override void Dispose(bool disposing){
+        lock(gate){if(capture!=null){capture.Dispose();capture=null;}}
+        base.Dispose(disposing);
+    }
+    public override bool CanRead{get{return true;}}
+    public override bool CanSeek{get{return false;}}
+    public override bool CanWrite{get{return false;}}
+    public override long Length{get{throw new NotSupportedException();}}
+    public override long Position{get{throw new NotSupportedException();}set{throw new NotSupportedException();}}
+    public override void Flush(){}
+    public override long Seek(long value,SeekOrigin origin){throw new NotSupportedException();}
+    public override void SetLength(long value){throw new NotSupportedException();}
+    public override void Write(byte[] b,int offset,int count){throw new NotSupportedException();}
+}
+
 // The held-key path consumes the recording on release. Continuous listening drains chunks in memory.
 internal interface IHoldCapture : IDisposable {
     void Drain();
@@ -27,10 +61,35 @@ internal sealed class HeldMicrophone : IHoldCapture {
     MemoryStream audio=new MemoryStream();
     int next;
     static void Check(uint code){if(code!=0)throw new InvalidOperationException("Windows microphone (MMRESULT "+code+")");}
-    internal HeldMicrophone(){
+    [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
+    struct Caps {
+        public ushort manufacturer,product;
+        public uint version;
+        [MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)] public string name;
+        public uint formats;
+        public ushort channels,reserved;
+    }
+    [DllImport("winmm.dll")] static extern uint waveInGetNumDevs();
+    [DllImport("winmm.dll",CharSet=CharSet.Unicode)] static extern uint waveInGetDevCaps(UIntPtr id,out Caps caps,uint size);
+    internal static string[] Devices(){
+        var names=new string[waveInGetNumDevs()];
+        for(uint i=0;i<names.Length;i++){
+            Caps caps;
+            if(waveInGetDevCaps((UIntPtr)i,out caps,(uint)Marshal.SizeOf(typeof(Caps)))==0)names[i]=caps.name;
+        }
+        return names;
+    }
+    internal HeldMicrophone(string name=null){
         try{
             var format=new Format{tag=1,channels=1,rate=16000,bytesPerSecond=32000,alignment=2,bits=16};
-            Check(waveInOpen(out device,UInt32.MaxValue,ref format,IntPtr.Zero,IntPtr.Zero,0));
+            uint id=UInt32.MaxValue;
+            if(!String.IsNullOrEmpty(name)){
+                var names=Devices();
+                int index=Array.IndexOf(names,name);
+                if(index<0||index!=Array.LastIndexOf(names,name))throw new InvalidOperationException("입력 장치를 다시 선택하세요 / Select an available input: "+name);
+                id=(uint)index;
+            }
+            Check(waveInOpen(out device,id,ref format,IntPtr.Zero,IntPtr.Zero,0));
             for(int i=0;i<headers.Length;i++){
                 buffers[i]=Marshal.AllocHGlobal(transfer.Length);
                 headers[i]=Marshal.AllocHGlobal((int)headerSize);

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCompanionState} from '../integration/log/companion-state.mjs';
+test('market answer relays only the place, unit price and trade side to speech',()=>{
+ const state=createCompanionState(),quote={terminal:'Admin - Seraphim',location:'Seraphim Station',price:1245.67,side:'sell'};
+ const packet={session:'abcdefgh12345678',sequence:1,display:{mode:'personal',title:'Trade',lines:[],answer:{id:1,text:'Updated 23:59',quotes:[{...quote,updatedAt:'23:59'}]}}};
+ state.publish(packet);
+ assert.deepEqual(state.snapshot().answer,{id:1,text:'Updated 23:59',quotes:[quote]});
+});
 test('display lease rejects late sessions and sequence; timeout clears private display and commands',()=>{
  let now=0;const s=createCompanionState({clock:()=>now}),session='abcdefgh12345678',display={mode:'fleet',title:'My operation',lines:['8 SCU']};
  s.publish({session,sequence:1,display});assert.throws(()=>s.publish({session,sequence:1,display}),/stale-display/);

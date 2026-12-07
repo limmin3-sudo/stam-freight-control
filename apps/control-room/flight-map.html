@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STAM Navigation</title></head>
+<body><header><img src="../../assets/stam-logo-transparent.png" alt=""><b>STAM</b><span>NAVIGATION</span></header>
+<main><aside><p id="destination"></p><h1 id="port">—</h1><div id="system"></div><section><p id="distance"></p><strong id="range">—</strong><small> km</small></section><section><p id="next"></p><h2 id="action" aria-live="polite"></h2></section><details id="itinerary" hidden><summary id="itineraryTitle"></summary><ol id="stops"></ol></details><footer id="status"></footer><a id="capture" target="stam-contract-reader" rel="noreferrer"></a></aside>
+<article><div id="map"></div><canvas id="shipLayer" aria-hidden="true"></canvas><section class="local" hidden><p id="localLabel"></p><canvas id="approach" width="310" height="150"></canvas></section><div class="views"><button id="follow"></button><button id="focus"></button><button id="overview"></button></div><p id="mapError" hidden></p></article></main>
+<script type="module" src="./src/free-flight-atlas.mjs"></script></body></html>

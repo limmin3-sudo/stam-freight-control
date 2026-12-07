@@ -1,0 +1,114 @@
+[
+  [
+    "현재 변경 내용을 확인하고 다시 말씀해 주세요.",
+    "Review the current readback and reply again."
+  ],
+  [
+    "계약 내용을 다시 말씀해 주세요.",
+    "Please repeat the receipt details."
+  ],
+  [
+    "수신 목록을 확인하고 계약 번호를 다시 말씀해 주세요.",
+    "Check the receipt number and repeat your request."
+  ],
+  [
+    "확인할 변경안을 먼저 요청하세요.",
+    "Request a change to review first."
+  ],
+  [
+    "몇 SCU인지 숫자로 다시 말씀해 주십시오.",
+    "How many SCU? Please repeat the number."
+  ],
+  [
+    "어떤 품목입니까? 예를 들어 티타늄이라고 말씀해 주십시오.",
+    "Which commodity? For example, titanium."
+  ],
+  [
+    "매입처와 판매처 중 어느 쪽을 찾으십니까?",
+    "Are you looking to buy or to sell?"
+  ],
+  [
+    "거래할 수량은 몇 SCU입니까?",
+    "How many SCU are you trading?"
+  ],
+  [
+    "질문을 취소했습니다.",
+    "Question cancelled."
+  ],
+  [
+    "품목과 매입 또는 판매를 함께 말해 주십시오. 예를 들어 금 어디서 팔아라고 물어보십시오.",
+    "Include an item and whether you are buying or selling, for example where can I sell gold."
+  ],
+  [
+    "연결된 화면의 최신 정보가 없습니다.",
+    "No current connected view."
+  ],
+  [
+    "확인된 미션 경로가 없습니다.",
+    "No confirmed mission route."
+  ],
+  [
+    "현재 화면에서 확인할 수 있는 정보가 없습니다.",
+    "That information is unavailable in this view."
+  ],
+  [
+    "함장님, 잘 들려요.",
+    "Captain, I hear you clearly."
+  ],
+  [
+    "알겠어요.",
+    "Understood."
+  ],
+  [
+    "잡담을 켰습니다.",
+    "Chatter on."
+  ],
+  [
+    "잘 못 들었어요. 이 거점들로 경로를 짤까요?",
+    "Please repeat. Shall I plan this route?"
+  ],
+  [
+    "제안을 취소했습니다. 바뀐 거점을 다시 말씀해 주세요.",
+    "Proposal cancelled. Tell me the revised stops."
+  ],
+  [
+    "경로를 짤지 다시 말씀해 주세요.",
+    "Please confirm whether to plan this route."
+  ],
+  [
+    "말씀해 주십시오.",
+    "Listening. How can I help?"
+  ],
+  [
+    "그건 잘 모르겠네요. 대신 아재개그 하나 해 드릴까요?",
+    "That's outside my flight plan. How about a dad joke?"
+  ],
+  [
+    "잡담을 껐습니다.",
+    "Chatter off."
+  ],
+  [
+    "계약 불러오기에서 이번 운송에 포함할 카드를 선택하십시오. 선택한 계약의 경유지를 함께 계산하며, 이번 운송에서 합계를 확인할 수 있습니다.",
+    "Select the contract cards for this haul. This haul shows the totals and route calculation groups their stops."
+  ],
+  [
+    "미션 콘솔에서 계약을 선택하고 경로 계산을 누르십시오. 항로 지도에서 방문 순서를 검토한 뒤 운송 시작을 누르면 관제 콘솔로 이동합니다.",
+    "Select contracts and calculate the route. Review the stops on the map, then choose Start haul to enter Control."
+  ],
+  [
+    "관제 콘솔에서 직전 작업 되돌리기를 사용하십시오. 현재 단계와 선내 화물 상태를 확인한 뒤 계속 진행하십시오.",
+    "Use Undo in Control, then check the current step and cargo before continuing."
+  ],
+  [
+    "계약 불러오기에서 스크린샷 여러 장 선택을 누르십시오. 인식한 뒤 계약별 픽업지, 배송지, 수량을 검토하십시오.",
+    "In Import contracts choose the screenshot selector, then verify the pickup, delivery and quantity for each result."
+  ],
+  [
+    "계약 불러오기에서 직접 입력을 선택하십시오. 계약 내용이 텍스트로 있으면 텍스트 가져오기도 사용할 수 있습니다.",
+    "Choose Manual entry in Import contracts. Use Import text if you already have the contract text."
+  ],
+  [
+    "다음 목적지, 적재 수량, 자본이나 품목 시세를 물어보십시오. 계약 불러오기, 항로 계산, 무역, 로그 연결, 마이크와 단축키 사용법도 안내합니다.",
+    "Ask about destination, load, cash or commodity prices, or ask how to import, plan a route, trade, connect logs or use the microphone and shortcuts."
+  ]
+]

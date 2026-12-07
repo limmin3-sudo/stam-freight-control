@@ -17,6 +17,9 @@ if (!(Test-Path 'apps/control-room/node_modules/vite')) {
     npm ci --prefix apps/control-room
     if ($LASTEXITCODE) { throw 'Cannot install reader build dependencies' }
 }
+npm run build --prefix apps/control-room
+if ($LASTEXITCODE) { throw 'Navigation console build failed' }
+Copy-Item -LiteralPath 'apps/control-room/dist' -Destination (Join-Path $out 'preview-console') -Recurse
 node scripts/build-contract-reader.mjs (Join-Path $out 'contract-reader')
 if ($LASTEXITCODE) { throw 'Contract reader bundle failed' }
 if ($LASTEXITCODE -ne 0) { throw 'App assembly failed' }
@@ -28,6 +31,7 @@ New-Item -ItemType Directory (Join-Path $out 'runtime') | Out-Null
 Copy-Item (Join-Path $work "node-v$runtimeVersion-win-x64/node.exe") (Join-Path $out 'runtime/node.exe')
 Copy-Item (Join-Path $work "node-v$runtimeVersion-win-x64/LICENSE") (Join-Path $out 'runtime/LICENSE')
 & (Join-Path $PSScriptRoot 'prepare-korean-recognition.ps1') -Work $work -OutputDirectory $out
+& (Join-Path $PSScriptRoot 'prepare-whisper.ps1') -Work $work -OutputDirectory $out
 $speechDir = Join-Path $out 'voice'
 python desktop/voice-engine/prepare.py $speechDir
 if ($LASTEXITCODE) { throw 'Offline speech runtime assembly failed' }
@@ -48,7 +52,10 @@ if (!(Test-Path $speechReference)) {
 }
 if (!(Test-Path $speechReference)) { throw 'System.Speech reference assembly is required to compile the optional voice feature' }
 
-& $csc /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:desktop/stam.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /reference:System.Net.Http.dll /reference:System.Runtime.Serialization.dll /reference:System.Xml.dll "/reference:$speechReference" "/out:$out/STAM.exe" (Resolve-Path 'desktop/Launcher.cs').Path (Resolve-Path 'desktop/DeckTheme.cs').Path (Resolve-Path 'desktop/CompanionGuidance.cs').Path (Resolve-Path 'desktop/HeldMicrophone.cs').Path (Resolve-Path 'desktop/KoreanRecognition.cs').Path (Resolve-Path 'desktop/KoreanQuantity.cs').Path (Resolve-Path 'desktop/CompanionOverlay.cs').Path (Resolve-Path 'desktop/TradeOverlay.cs').Path (Resolve-Path 'desktop/InboxOverlay.cs').Path (Resolve-Path 'desktop/CompanionOverlayChecks.cs').Path
+& (Join-Path $PSScriptRoot 'prepare-chart-webview.ps1') -Archive (Join-Path $work 'webview2.zip') -OutputDirectory $out
+& $csc /nologo /target:exe /platform:x64 /codepage:65001 /reference:System.IO.Compression.dll /reference:System.Net.Http.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$out/STAM-Update.exe" (Resolve-Path 'desktop/updater/NavigationUpdate.cs').Path
+if ($LASTEXITCODE) { throw 'Navigation updater compile failed' }
+& $csc "/reference:$out/Microsoft.Web.WebView2.Core.dll" "/reference:$out/Microsoft.Web.WebView2.WinForms.dll" /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:desktop/stam.ico /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll /reference:System.Net.Http.dll /reference:System.Runtime.Serialization.dll /reference:System.Xml.dll "/reference:$speechReference" "/out:$out/STAM.exe" (Get-ChildItem -LiteralPath 'desktop' -Filter '*.cs' -File).FullName
 if ($LASTEXITCODE -ne 0) { throw 'Launcher compile failed' }
 # The test executable owns its bridge lifecycle. Waiting for its entire process tree
 # can hang a CI runner after the executable itself has already returned a result.

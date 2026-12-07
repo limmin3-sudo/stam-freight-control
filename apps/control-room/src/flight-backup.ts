@@ -45,7 +45,10 @@ export function validateFlight(value:unknown):asserts value is Session {
  if(d.locationEdits!==undefined){list(d.locationEdits);locationDataFor(d.locationEdits as import('./personal-locations.mjs').PersonalLocation[]);}
  requireValue(['operator','navigator'].includes(String(d.partner)));string(d.start);string(d.ship);
  for(const k of ['received','reviewed'])requireValue(typeof d[k]==='boolean');
- optionalBooleans(d,['partnerSelected','allowUpperBounds']);
+ optionalBooleans(d,['partnerSelected','allowUpperBounds','manualDeparture']);
+ if(d.routeOrigin!==undefined){
+  const o=d.routeOrigin;object(o);number(o.at);requireValue(['stanton','nyx','pyro'].includes(String(o.system)));vector(o.xyz);
+ }
  list(d.jobs);const owners=new Set<string>();
  d.jobs.forEach(j=>{object(j);string(j.id);requireValue(!owners.has(j.id));owners.add(j.id);pair(j.title);number(j.pay);list(j.shipments);
   optionalBooleans(j,['rewardUnknown','reviewedReceipt']);
@@ -69,7 +72,7 @@ export function validateFlight(value:unknown):asserts value is Session {
  if(value.plan===null){requireValue(value.run===null);return;}
  const p=value.plan;object(p);ship(p.ship);const vessel=p.ship;
  requireValue(p.mode===undefined||['simple','detail'].includes(String(p.mode)));
- requireValue(d.partner==='operator'?p.mode==='simple':p.mode!=='simple');
+ requireValue(d.partner==='operator'?p.mode==='simple':p.mode!=='simple'||(Array.isArray(d.jobs)&&d.jobs.length===0));
  string(p.startId);string(p.policy);strings(p.warnings);number(p.seconds);number(p.peak);if(p.capacity!==null)number(p.capacity);
  requireValue(p.driveName===null||typeof p.driveName==='string');
  list(p.points);requireValue(p.points.length>0);p.points.forEach(pt=>{object(pt);string(pt.id);string(pt.name);string(pt.system);string(pt.type);vector(pt.position);});

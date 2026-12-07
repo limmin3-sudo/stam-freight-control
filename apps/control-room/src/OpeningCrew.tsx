@@ -1,6 +1,5 @@
 import guide from './assets/lounge-guide-welcome.webp';
-import operator from './assets/first-departure/operator-standing.webp';
-import navigator from './assets/first-departure/navigator-standing.webp';
+import navigationLogo from '../../../assets/stam-logo-transparent.png';
 import professor from './assets/first-departure/professor-standing.webp';
 import broker from './assets/first-departure/broker-standing.webp';
 import officer from './assets/first-departure/officer-standing.webp';
@@ -39,30 +38,11 @@ const partners: readonly Partner[] = [
     route: {screen: 'guide'},
   },
   {
-    image: operator,
-    location: bridgeLocation,
-    name: ['브리지 오퍼레이터', 'Bridge Operator'],
-    specialty: ['계약 정리 · 픽업과 배송 · 근거리 항로', 'Contracts · Pickup and delivery · Local routes'],
-    greeting: ['함장님, 여기예요! 오늘 들어온 계약부터 같이 볼까요?', 'Captain, over here! Shall we check today’s contracts?'],
-    body: [
-      '게임 로그나 스크린샷으로 들어온 계약을 정리하고 어디서 몇 상자를 싣고 내릴지 확인해요. 가까운 픽업과 배송지를 묶어서 짧은 동선부터 짜볼게요!',
-      'We’ll review the contracts that came in from your game log or screenshots and check how many crates go at each stop. Then I’ll group nearby pickups and deliveries so we can plan a short run.',
-    ],
-    destination: ['미션 콘솔로', 'Open the mission console'],
-    route: {screen: 'mission'},
-  },
-  {
-    image: navigator,
-    location: bridgeLocation,
-    name: ['수석 항해사', 'Senior Navigator'],
-    specialty: ['퀀텀 항로 · 장거리 운항 · 거점 순서', 'Quantum routes · Long-haul planning · Stop order'],
-    greeting: ['왔나, 함장. 오늘은 좀 멀리 나가나 보군.', 'Good to see you, Captain. A long run today?'],
-    body: [
-      '먼 길이라면 한 행성권에서 실을 화물을 먼저 모아 가는 게 좋지. 퀀텀 항로하고 들를 거점을 지도에 펼쳐 놓고, 어디부터 가야 두 번 들르는 일이 줄어드는지 같이 보자고.',
-      'On a long run, it pays to collect everything you can in one planetary region before moving on. Let’s lay out the quantum route and work out which stops to make first so we don’t have to double back.',
-    ],
-    destination: ['항로 지도로', 'Open the route map'],
-    route: {screen: 'map'},
+    image: navigationLogo,location: bridgeLocation,name:['STAM 네비게이션','STAM Navigation'],
+    specialty:['운항 · 항로 · 적재','Flight, routes and cargo'],
+    greeting:['다음 비행을 준비하세요.','Prepare your next flight.'],
+    body:['계약을 선택하면 방문 순서와 각 거점에서 할 일을 확인할 수 있습니다.','Select contracts to see your itinerary and the work at each stop.'],
+    destination:['미션 콘솔 열기','Open mission console'],route:{screen:'mission'},
   },
   {
     image: professor,

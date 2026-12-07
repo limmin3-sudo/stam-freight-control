@@ -27,7 +27,7 @@ def download(url, target, expected):
 
 def prepare(out):
     runtime = out / "runtime"
-    runtime.mkdir(parents=True)
+    runtime.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / "python.zip"
         download(PYTHON_URL, archive, PYTHON_SHA)

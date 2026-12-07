@@ -10,6 +10,23 @@
 /* Lazy-loaded rooms predate the current material system. Keep paint independent
    of their load order and leave the photographic stages and navigation intact. */
 @layer web-material {
+ #root .space-experience .console-key {
+    position:relative;isolation:isolate;cursor:pointer;padding:9px 15px;
+    background:var(--shell-dark-face),var(--shell-grain) center / cover!important;
+    color:var(--web-ink)!important;border:0!important;border-radius:0!important;
+    clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))!important;
+    box-shadow:inset 0 1px #a0a9ae80,inset 0 -1px #080d10!important;
+    transition:filter .14s ease,transform .1s ease;
+  }
+  #root .space-experience .console-key::before,#root .space-experience .console-key::after {content:none!important}
+  #root .space-experience .console-key:hover {filter:brightness(1.16)!important}
+  #root .space-experience .console-key:active {transform:translateY(1px);filter:brightness(.96)!important}
+  #root .space-experience .console-key:focus-visible {box-shadow:inset 0 0 0 2px var(--web-gold)!important}
+  #root .space-experience[data-embedded]>.space-topbar {display:none!important}
+  #root .space-experience[data-embedded] {grid-template-rows:minmax(0,1fr);--shell-top-height:0px}
+  #root .space-experience[data-embedded]>.space-main {grid-row:1}
+  .embedded-connections {position:absolute;z-index:12;right:12px;bottom:4px;background:var(--web-panel);color:var(--web-ink);font-size:12px}
+  .embedded-connections summary {cursor:pointer;padding:3px 8px}
  @scope (:is(.space-main, .crew-encounter, dialog, .account-dialog, .history-dialog, .guide-desk)) to (.space-sidebar, .space-topbar) {
   :scope:not(.space-main), .space-main > :not(.space-sidebar), :is(.facility-lobby,.space-room,.control-room,.mission-screen,.market-room,.guide-journey,.service-center) {
     --stam-body:var(--web-font)!important; --stam-display:var(--web-font)!important;

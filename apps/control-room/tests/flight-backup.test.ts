@@ -7,6 +7,14 @@ import {emptyDraft,samples} from '../src/mission-trial.ts';
 import {calculateFlight,canonicalPlace} from '../src/flight-engine.mjs';
 import {importSavedFlight} from '../src/saved-flight.mjs';
 
+test('a measured departure survives route planning and restore without moving contract stops',()=>{
+ const routeOrigin={system:'stanton',xyz:[12849653635.5,191204.6,565472.1],at:1700000000000};
+ const draft={...emptyDraft(),routeOrigin,jobs:[structuredClone(samples[0]!)]},plan=calculateFlight(draft);
+ const saved=importFlight(exportFlight({version:1,draft,plan,run:blankRun(plan)}));
+ assert.deepEqual(saved.plan!.points.find(p=>p.id===plan.startId)?.position,routeOrigin.xyz);
+ assert.deepEqual(saved.plan!.visits.map(v=>v.locationId),[plan.startId,canonicalPlace(draft.jobs[0]!.shipments[0]!.from),canonicalPlace(draft.jobs[0]!.shipments[0]!.to)]);
+});
+
 function flight(partner:'operator'|'navigator'='navigator'):Session {
  const draft={...emptyDraft(),partner,jobs:[structuredClone(samples[0]!)]};const plan=calculateFlight(draft);
  const run=completeStep(plan,completeStep(plan,startRun(blankRun(plan),1000),2000),3000);

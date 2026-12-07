@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import logo from '../../../assets/stam-logo-64.png';
-import terminal from './assets/first-departure/terminal-exterior.webp';
 import celebration from './assets/first-departure/lounge-celebration.webp';
 import flagship from './assets/first-departure/flagship-clouds.webp';
 import divisionPanorama from './assets/first-departure/division-panorama.webp';
@@ -9,8 +8,9 @@ import bridge from './assets/guided-visit/bridge.webp';
 import trade from './assets/guided-visit/trade.webp';
 import academy from './assets/guided-visit/academy.webp';
 import {divisionFacilities, type Facility} from './division-facilities';
+import {HeaderLanguage} from './HeaderLanguage';
 import {FilmScreen} from './FilmScreen';
-import {firstDeparture, fleetIntroduction} from './film-screenings';
+import {fleetIntroduction} from './film-screenings';
 import type {Locale} from './navigation';
 import {OpeningCrew} from './OpeningCrew';
 import {useOpeningMotion} from './opening-motion';
@@ -40,7 +40,6 @@ const facilityArt = new Map([
 const featuredFacilities = divisionFacilities.filter(facility => facilityArt.has(facility.id));
 const sections = [
   ['division-intro', '사업부 소개', 'Introduction'],
-  ['departure-premiere', '첫 출항', 'First Departure'],
   ['departure-crew', '파트너', 'Partners'],
   ['departure-directory', '시설', 'Facilities'],
 ] as const;
@@ -71,7 +70,13 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   const [playingFilm, setPlayingFilm] = useState<string>();
   const root = useRef<HTMLElement>(null);
   const visible = mode !== null;
-  const {locale} = parseSpaceRoute(location.hash || ('#' + location.search));
+  const [locale,setLocale]=useState<Locale>(()=>parseSpaceRoute(location.hash || ('#'+location.search)).locale);
+  function changeLocale(next:Locale){
+    const [screen,query]=(location.hash||'#').split('?');
+    const params=new URLSearchParams(query||location.search);params.set('lang',next);
+    history.replaceState(history.state,'',screen+'?'+params);
+    setLocale(next);window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
   const english = locale === 'en';
   const lang = english ? 1 : 0;
 
@@ -80,6 +85,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
   useEffect(() => {
     const setPageLanguage = () => {
       const route = parseSpaceRoute(location.hash || ('#' + location.search));
+      setLocale(route.locale);
       document.documentElement.lang = route.locale === 'en' ? 'en' : 'ko';
     };
     const followRoute = () => {
@@ -131,6 +137,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
             {english ? en : ko}
           </button>)}
         </nav>
+        <HeaderLanguage locale={locale} onChange={changeLocale}/>
         <button type="button" className="departure-enter" onClick={enter}>
           {english ? 'Enter Freight Division' : '사업부 전경으로'} <span aria-hidden="true">→</span>
         </button>
@@ -191,20 +198,6 @@ export function OpeningFilm({children}: {children: ReactNode}) {
       </figure>
     </section>
 
-    <section className="departure-premiere" id="departure-premiere" aria-labelledby="departure-premiere-title" tabIndex={-1}>
-      <img className="departure-terminal" src={terminal} alt="" width="1672" height="941" loading="lazy" />
-      <div className="departure-screening" data-departure-reveal>
-        <h2 id="departure-premiere-title" className="departure-reveal-heading">{firstDeparture.title[lang]}</h2>
-        <div className="departure-reveal-player">
-          <FilmScreen screening={firstDeparture} english={english} active={playingFilm === firstDeparture.video}
-            onPlay={() => setPlayingFilm(firstDeparture.video)} />
-          <div className="departure-meta">
-            <span>{firstDeparture.length[lang]} <span aria-hidden="true">·</span> 720p</span>
-            <span>{english ? 'Plays with sound' : '소리와 함께 재생'}</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <OpeningCrew locale={locale} />
 

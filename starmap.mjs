@@ -39,7 +39,7 @@ class Rig{
  lo(){return Math.max(this.minR,this.minFor?.(this.goal)||0);}
  keepIn(){const g=this.goal,d=Math.hypot(g.x,g.y,g.z);if(d>this.bound){const k=this.bound/d;g.x*=k;g.y*=k;g.z*=k;}}
  update(dt){const c=this.cur,g=this.goal,v=this.vel;if(this.minFor)g.r=Math.max(g.r,this.lo());for(const k of ['x','y','z'])c[k]=damp(c[k],g[k],v,k,.34,dt);c.theta=damp(c.theta,g.theta,v,'t',.22,dt);c.phi=damp(c.phi,g.phi,v,'p',.22,dt);c.r=Math.exp(damp(Math.log(c.r),Math.log(g.r),v,'r',.32,dt));
-  const sp=Math.sin(c.phi);this.camera.position.set(c.x+c.r*sp*Math.sin(c.theta),c.y+c.r*Math.cos(c.phi),c.z+c.r*sp*Math.cos(c.theta));this.camera.lookAt(c.x,c.y,c.z);this.camera.near=Math.max(1e-5,c.r*.001);this.camera.far=30000;this.camera.updateProjectionMatrix();
+  const sp=Math.sin(c.phi);this.camera.position.set(c.x+c.r*sp*Math.sin(c.theta),c.y+c.r*Math.cos(c.phi),c.z+c.r*sp*Math.cos(c.theta));this.camera.lookAt(c.x,c.y,c.z);this.camera.near=Math.max(this.minR<.001?1e-11:1e-5,c.r*.001);this.camera.far=30000;this.camera.updateProjectionMatrix();
   // Labels are projected before renderer.render(), including on the last frame before idle.
   this.camera.updateMatrixWorld();}
 }
@@ -99,6 +99,10 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
   for(const l of locs){if(out.has(l.id))continue;const rp=real(l);let near=null,nd=Infinity;for(const p of planets){const d=real(p).distanceTo(rp);if(d<nd){nd=d;near=p;}}
    if(near&&nd<6&&!l.isGateway&&!/Gateway/.test(l.name)){const P=out.get(near.id),dir=rp.clone().sub(real(near)).normalize();out.set(l.id,{loc:l,pos:P.pos.clone().add(dir.multiplyScalar(P.r*(2.4+1.6*Math.log10(1+nd*4)))),kind:'site',icon:iconKind(l),parent:null,near:near.id});}
    else out.set(l.id,{loc:l,pos:rp,kind:'site',icon:iconKind(l),parent:null});}
+  if(appearance.metricPositions)for(const item of out.values()){
+   item.pos=real(item.loc);
+   if(item.kind==='body')item.r=kmR(item.loc)*1000/UNIT;
+  }
   return out;}
  const posOf=id=>layout.get(id)?.pos;
 
@@ -122,6 +126,25 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
    else{const [color,px]=ICON[v.icon];const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTexture(v.icon,color),transparent:true,depthWrite:false,sizeAttenuation:false}));s.position.copy(v.pos);s.renderOrder=6;systemGroup.add(s);it={...v,sprite:s,px};}
    items.push(it);itemById.set(l.id,it);}
   buildRoute();}
+ // The live navigation view projects observations through the same camera as the physical atlas.
+ let shipFix=null,shipFresh=false,viewShip=false,shipKey=null;
+ function setShip(fix,fresh,follow){
+  if(!appearance.metricPositions)return;
+  const changed=shipKey!==[fix?.frame,fix?.system].join('/');
+  shipFix=fix;shipFresh=fresh;shipKey=[fix?.frame,fix?.system].join('/');
+  if(fix){
+   if(fix.system&&(system!==fix.system||level!=='system'))enterSystem(fix.system,true);
+   systemGroup.visible=labelGroup.visible=!!fix.system;
+   rig.minR=.000002;rig.minFor=null;rig.bound=Infinity;
+   if(follow){
+    const pos=real({position:fix.xyz});
+    const center={x:pos.x,y:pos.y,z:pos.z};
+    if(changed||!viewShip)center.r=.00012;
+    rig.set(center,true);
+   }
+  }else systemGroup.visible=labelGroup.visible=true;
+  viewShip=follow;renderLoop.invalidate();
+ }
  function addRing(c,r,y,color,op){const pts=[];for(let a=0;a<=256;a++)pts.push(V(c.x+Math.cos(a/256*Math.PI*2)*r,y,c.z+Math.sin(a/256*Math.PI*2)*r));const ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:appearance.orbitStyle?.color||color,transparent:true,opacity:appearance.orbitStyle?op*.65:op,depthWrite:false}));ring.userData.orbit=true;ring.visible=orbits;systemGroup.add(ring);
   if(appearance.orbitStyle?.ticks){const ticks=[];for(let i=0;i<48;i++){const a=i*Math.PI/24,d=r*(i%4===0?.006:.0025);ticks.push(V(c.x+Math.cos(a)*(r-d),y,c.z+Math.sin(a)*(r-d)),V(c.x+Math.cos(a)*(r+d),y,c.z+Math.sin(a)*(r+d)));}const marks=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks),new THREE.LineBasicMaterial({color:appearance.orbitStyle.color,transparent:true,opacity:op*.8,depthWrite:false}));marks.userData.orbit=true;marks.visible=orbits;systemGroup.add(marks);}
  }
@@ -164,7 +187,13 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
   for(const [sys,p] of Object.entries(GALAXY)){const s=labelSprite(sys.toUpperCase(),tr('항성계 · 더블클릭'),STAR_COLORS[sys],{big:true,glow:true});s.userData.anchor=p;labelGroup.add(s);}
   rig.minR=90;rig.maxR=380;rig.bound=110;rig.minFor=null;rig.set({x:4,y:0,z:-30,theta:.2,phi:1.05,r:210},instant);crumbsRender();}
  function enterSystem(sys,instant=false){const changed=sys!==system||level!=='system';system=sys;level='system';galaxyGroup.visible=false;systemGroup.visible=true;routeGroup.visible=true;if(changed||!items.length)buildSystem(sys);rig.minR=.5;rig.maxR=extent*3.2;rig.bound=extent*1.35;rig.minFor=g=>{let m=0;for(const it of layout.values()){if(it.kind!=='body'&&it.kind!=='star')continue;const d=Math.hypot(g.x-it.pos.x,g.y-it.pos.y,g.z-it.pos.z),need=it.r*(it.kind==='star'?2.2:1.7)-d;if(need>m)m=need;}return m;};if(changed)home(instant);else crumbsRender();}
- function home(instant=false,top=false){focusId=null;rig.set(top?{x:0,y:0,z:0,phi:.04,r:extent*2.7}:{x:0,y:0,z:0,theta:.65,phi:.98,r:extent*2.35},instant);crumbsRender();}
+ function home(instant=false,top=false){
+  focusId=null;
+  // F2 faces +Y in Stanton/Nyx. Pyro's atlas axes are rotated relative to its HUD frame.
+  const theta=system==='pyro'?-2*Math.atan2(-.67706823,.73592025):0;
+  rig.set({x:0,y:0,z:0,theta,phi:top ? .04 : Math.acos(.77),r:extent*(top?2.7:2.35)},instant);
+  crumbsRender();
+ }
  function focus(id,instant=false){const l=byId.get(id);if(!l)return;if(l.system!==system||level!=='system')enterSystem(l.system,true);const v=layout.get(id);if(!v)return;selected=id;
   if(l.type==='Star'){home(instant);return;}
   if(v.kind==='body'){focusId=id;let reach=v.r*3;for(const k of kids.get(id)||[]){const p=posOf(k.id);if(p)reach=Math.max(reach,p.distanceTo(v.pos)+(layout.get(k.id)?.r||0));}focusR=l.type==='Planet'?reach*2.4:Math.max(v.r*7,reach*2.2);rig.set(rig.aim(v.pos,focusR,V(Math.sin(rig.goal.theta),.75,Math.cos(rig.goal.theta))),instant);}
@@ -194,7 +223,11 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
  const tmp=V(),res=new THREE.Vector2();let cameraStamp=performance.now();
  function frame(dt){time+=dt;const now=performance.now();rig.update(Math.min(.25,Math.max(0,(now-cameraStamp)/1000)));cameraStamp=now;el.dataset.view=JSON.stringify([rig.cur.x,rig.cur.y,rig.cur.z,rig.cur.theta,rig.cur.phi,rig.cur.r].map(n=>+n.toFixed(4)));const settled=['x','y','z','theta','phi','r'].every(k=>Math.abs(rig.cur[k]-rig.goal[k])<.002);el.dataset.settled=String(settled);el.dataset.level=level;el.dataset.system=system;el.dataset.focus=focusId||selected||'';const h=H(),w=W(),P11=camera.projectionMatrix.elements[5],pxPerUnit=d=>h*P11/(2*d),spriteScale=(s,pxW,pxH)=>s.scale.set(2*pxW/(P11*h),2*pxH/(P11*h),1);
   // Reduced motion freezes the scene effects. Once the camera settles, draw again on input or a scene change.
-  const nextFps=reducedMotion.matches&&settled?0:60;
+  if(appearance.onShipFrame){
+   const point=xyz=>screen(real({position:xyz}));
+   appearance.onShipFrame(shipFix&&level==='system'?{point:point(shipFix.xyz),trail:shipFix.trail.map(point),fresh:shipFresh,at:shipFix.at}:null,w,h);
+  }
+  const nextFps=settled&&(reducedMotion.matches||appearance.metricPositions)?0:60;
   renderer.getDrawingBufferSize(res);const pr=renderer.getPixelRatio();
   scene.traverse(o=>{const u=o.material?.uniforms;if(!u)return;if(u.uTime)u.uTime.value=reducedMotion.matches?0:time;if(u.uMotion)u.uMotion.value=reducedMotion.matches?0:1;if(u.uRes)u.uRes.value.set(res.x/pr,res.y/pr);});
   if(level==='galaxy'){for(const s of labelGroup.children){const sc=s.userData.px;if(!sc)continue;s.position.copy(s.userData.anchor);const zoom=clamp(1+Math.log2(210/rig.cur.r)*.22,1,1.5),scale=.8*zoom;spriteScale(s,sc[0]*scale,sc[1]*scale);s.center.set(.5,1+26/(sc[1]*scale));s.visible=true;}bloom.render(scene,camera);return nextFps;}
@@ -226,7 +259,7 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
   bloom.render(scene,camera);return nextFps;}
  goGalaxy(true);enterSystem('stanton',true);renderLoop=observeRenderLoop(el,frame);
  reducedMotion.addEventListener('change',renderLoop.invalidate,{signal:keys.signal});
- return {invalidate:renderLoop.invalidate,dispose(){
+ return {invalidate:renderLoop.invalidate,setShip,dispose(){
    renderLoop.dispose();resizeObserver.disconnect();keys.abort();
    clearLabels();clearGroup(scene);sphereGeo.dispose();bloom.dispose();
    renderer.dispose();renderer.forceContextLoss();el.remove();tip.remove();crumbs.remove();routeReadout.remove();

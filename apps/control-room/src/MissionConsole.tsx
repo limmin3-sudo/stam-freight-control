@@ -284,6 +284,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     <header className="dispatch-header">
       <h1 ref={stepTitle} tabIndex={-1}>{contractsOpen?t('운송 계약','Freight contracts'):t('운항 준비','Flight setup')}</h1>
       <div className="dispatch-tools">
+        {receipts.boarded&&<span className="boarded-craft" aria-live="polite">{t('탑승 중','On board')} · {locale==='ko'?receipts.boarded.ko:receipts.boarded.name}</span>}
         {contractsOpen&&<button type="button" className="dispatch-back" disabled={locked||!!form} onClick={()=>onContractsOpen(false)}>{t('← 운항 준비','← Flight setup')}</button>}
         <button type="button" popoverTarget="mission-backups">{t('백업·복원','Backup & restore')}</button>
       </div>
@@ -299,8 +300,11 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       </div>
       <div className="mission-preflight">
         <ShipSelect locale={locale} value={d.ship} onChange={id=>edit({ship:id})} options={[...(d.customShip?.id===d.ship&&!ships[d.ship]?[{id:d.customShip.id,name:d.customShip.name,capacity:d.customShip.grids.reduce((sum,g)=>sum+g.w*g.h*g.l,0)}]:[]),...Object.keys(ships).map(id=>({id,name:shipName(id),capacity:ships[id]!}))]}/>
-        <PortSearch locale={locale} label={t('출발지','Departure')} value={d.start} onSelect={start=>edit({start})}/>
-        <label>{t('운항 파트너','Flight partner')}<select aria-label={t('운항 파트너','Flight partner')} value={d.partner} onChange={e=>edit({partner:e.target.value as Draft['partner']})}><option value="operator">{t('브리지 오퍼레이터 · 경로 안내','Bridge operator · Route guidance')}</option><option value="navigator">{t('수석 항해사 · 경로와 적재','Senior navigator · Route & cargo')}</option></select></label>
+        <label><input type="checkbox" checked={!d.manualDeparture} onChange={e=>edit({manualDeparture:!e.target.checked})}/>{t('내 위치에서 출발','Depart from my position')}</label>
+        {!d.manualDeparture&&receipts.routeOrigin?<span>{t('함선 좌표 수신 중','Receiving flight coordinates')} · {receipts.routeOrigin.system}</span>:
+          <PortSearch locale={locale} label={!d.manualDeparture?t('출발지 직접 선택','Choose departure manually'):t('출발지','Departure')} value={d.start} onSelect={start=>edit({start,manualDeparture:true})}/>}
+
+        <label>{t('경로 계산 방식','Route planning')}<select aria-label={t('경로 계산 방식','Route planning')} value={d.partner} onChange={e=>edit({partner:e.target.value as Draft['partner']})}><option value="operator">{t('거점 방문 순서','Visit order')}</option><option value="navigator">{t('방문 순서와 적재 배치','Visit order and stowage')}</option></select></label>
         <p className="mission-partner-note">{simple?t('적재는 직접 · 같은 행성권에서 픽업한 뒤 배송합니다.','Load cargo yourself · Pick up within one region, then deliver.'):t('픽업을 묶고, 각 구간의 적재 가능 여부까지 계산합니다.','Batch pickups and check cargo fit at every stop.')}</p>
         <button type="button" className="dispatch-next" onClick={()=>{
           if(!d.partnerSelected)edit({partnerSelected:true,allowUpperBounds:false});
@@ -310,7 +314,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
     </div>
     <div hidden={!contractsOpen} className="dispatch-contracts">
     <ContractScreenReader jobs={scanned} liveJobs={receipts.liveCards} en={locale==='en'} locked={locked||!!form} frames={archive.frames} attach={archive.attach}/>
-    {archive.syncPending&&<p role="status">{t('원본 저장됨 · 네비게이터 동기화 재시도 중','Original saved · retrying Navigator sync')}</p>}
+    {archive.syncPending&&<p role="status">{t('원본 저장됨 · 네비게이션 동기화 재시도 중','Original saved · retrying Navigator sync')}</p>}
     {archive.error&&<p role="status">{t('계약 원본 저장소를 열 수 없습니다. 브라우저 저장 공간을 확인하세요.','Contract originals are unavailable. Check browser storage.')}</p>}
     <details className="dispatch-intake" open={cards.length===0}>
       <summary>{t('계약 가져오기', 'Import contracts')}</summary>
@@ -318,10 +322,10 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       <div className="mission-source-grid">
         <div hidden={!!session?.run?.started&&!session.run.finished} className="mission-source receipt-import"><h3>Game.log</h3><p>{t('수주한 계약을 로그에서 가져옵니다.','Read your accepted contracts from the game log.')}</p>
           <input hidden ref={logInput} type="file" accept=".log" onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file){setChecked([]);setSampleMode(false);receipts.read(file);}}}/>
-          <div className="source-actions"><button type="button" disabled={!!form} aria-pressed={receipts.source==='companion'} onClick={()=>{setSampleMode(false);if(receipts.source==='companion')receipts.stopWatching();else receipts.connectCompanion();}}>{receipts.source==='companion'?t('앱 연결 중지','Disconnect app'):t('네비게이터 연결','Connect STAM Navigator')}</button>
+          <div className="source-actions"><button type="button" disabled={!!form} aria-pressed={receipts.source==='companion'} onClick={()=>{setSampleMode(false);if(receipts.source==='companion')receipts.stopWatching();else receipts.connectCompanion();}}>{receipts.source==='companion'?t('앱 연결 중지','Disconnect app'):t('네비게이션 연결','Connect STAM Navigation')}</button>
           <button type="button" disabled={!!form} onClick={()=>logInput.current?.click()}>{t('Game.log 선택','Choose Game.log')}</button>
           {receipts.canWatch&&<button type="button" disabled={!!form} aria-pressed={receipts.source==='browser'&&receipts.watching} onClick={()=>{if(receipts.source==='browser'&&receipts.watching)receipts.stopWatching();else{setSampleMode(false);void receipts.follow();}}}>{receipts.source==='browser'&&receipts.watching?t('파일 감시 중지','Stop file watching'):t('브라우저로 감시','Watch in browser')}</button>}</div>
-          {receipts.source==='companion'&&<small role="status">{receipts.connection==='watching'?t('앱 자동 수신 중','Receiving from app'):receipts.connection==='catching-up'?t('앱에서 로그를 읽고 있습니다.','App is reading the log.'):receipts.connection==='waiting-file'?t('앱 연결됨 · 게임 로그 생성 대기','App connected · Waiting for Game.log'):receipts.connection==='error'?t('앱 연결을 확인하세요. 이전 수신 기록은 유지됩니다.','Check the app connection. Previous receipts are retained.'):t('네비게이터를 실행하세요. 실행하면 자동 연결됩니다.','Start STAM Navigator to connect automatically.')}</small>}
+          {receipts.source==='companion'&&<small role="status">{receipts.connection==='watching'?t('앱 자동 수신 중','Receiving from app'):receipts.connection==='catching-up'?t('앱에서 로그를 읽고 있습니다.','App is reading the log.'):receipts.connection==='waiting-file'?t('앱 연결됨 · 게임 로그 생성 대기','App connected · Waiting for Game.log'):receipts.connection==='error'?t('앱 연결을 확인하세요. 이전 수신 기록은 유지됩니다.','Check the app connection. Previous receipts are retained.'):t('네비게이션를 실행하세요. 실행하면 자동 연결됩니다.','Start STAM Navigation to connect automatically.')}</small>}
         </div>
         <div className="mission-source mission-source-shot"><h3>{t('스크린샷 자동 인식','Screenshot recognition')}</h3><p>{t('OCR로 읽은 내용을 확인·수정한 뒤 추가합니다.','Review and correct the OCR result before adding it.')}</p>
           <ScreenshotIntake locale={locale} locked={locked||!!form} simple={simple} jobs={d.jobs} onAdd={job=>edit({jobs:[...d.jobs,job]})} onRouteOnly={routeOnly}/>
@@ -333,7 +337,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       </div>
       <div className="mission-source-footer"><p role="status">{showLog?(receipts.phase==='reading'?t('로그를 읽고 있습니다.','Reading log…'):receipts.phase==='mixed'?t('여러 플레이어의 기록이 섞였습니다. 현재 Game.log를 선택하세요.','Mixed players. Select the current Game.log.'):receipts.phase==='error'&&receipts.fileUnavailable?t('선택한 파일을 읽는 동안 파일이 변경됐거나 접근할 수 없었습니다. Game.log 사본을 선택하세요.','The selected file changed or could not be accessed during reading. Select a copy of Game.log.'):receipts.phase==='error'?t('로그를 읽지 못했습니다. 이전 수신 기록은 유지됩니다.','Could not read log. Previous receipts are retained.'):receipts.phase==='loaded'?(receipts.cached?t(`저장된 수신 계약 ${receipts.cards.length}건 · 로그 미연결`,`${receipts.cards.length} saved receipts · Log not connected`):t(`수신 계약 ${receipts.cards.length}건`,`${receipts.cards.length} received contracts`)):''):t('예시 계약을 보고 사용법을 확인할 수 있습니다.','Try sample contracts to explore the flow.')}</p>
         <div className="source-actions"><button type="button" disabled={!!form} onClick={()=>{setSampleMode(true);edit({received:true});}}>{t('예시 계약 보기','Show sample contracts')}</button>
-        {showLog&&receipts.phase!=='idle'&&<small>{t('수신함과 저장한 보완 내용은 이 탭에서만 보관됩니다. 네비게이터는 새로고침 후에도 자동 연결됩니다.','Receipts and saved corrections stay in this tab only. STAM Navigator reconnects after reloading.')}</small>}
+        {showLog&&receipts.phase!=='idle'&&<small>{t('수신함과 저장한 보완 내용은 이 탭에서만 보관됩니다. 네비게이션는 새로고침 후에도 자동 연결됩니다.','Receipts and saved corrections stay in this tab only. STAM Navigation reconnects after reloading.')}</small>}
         {receipts.storageError&&<p role="alert">{receipts.storageError==='restore'?t('저장된 수신함을 읽지 못했습니다. 로그를 다시 선택하세요. 선택한 운항 계약은 유지됩니다.','Could not restore this tab’s inbox. Select the log again. Selected flight contracts are retained.'):t('수신함을 이 탭에 저장하지 못했습니다. 현재 내용은 화면에 유지되지만 새로고침하면 마지막 저장 상태로 돌아갑니다.','Could not save this tab’s inbox. Current receipts remain on screen; reloading restores the last saved state.')}</p>}
         {!showLog&&receipts.phase!=='idle'&&<button type="button" disabled={!!form} onClick={()=>setSampleMode(false)}>{t('읽은 로그 보기','View log receipts')}</button>}</div>
       </div>
@@ -352,7 +356,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
         <button type="button" disabled={!!form||!cards.some(canAdd)} onClick={()=>edit({jobs:[...d.jobs,...cards.filter(canAdd)]})}>{t('선택 가능한 계약 모두 선택','Select available')}</button>
         <button type="button" disabled={!!form||!d.jobs.length} onClick={()=>edit({jobs:[]})}>{t('선택 해제','Clear selection')}</button>
       </div>
-      <p className="quantity-guide">{simple?t('수량을 몰라도 픽업지와 배송지가 확인되면 경로를 짤 수 있습니다. 적재 공간은 계산하지 않습니다.','Known pickup and delivery locations are enough for route guidance. Cargo fit is not checked.'):t('배송지별 총 SCU를 알면 적재까지 계산합니다. 입력 없이 계속하면 오퍼레이터가 경로만 안내합니다.','Known delivery totals enable cargo planning. Continue without totals for operator route guidance.')}</p>
+      <p className="quantity-guide">{simple?t('수량을 몰라도 픽업지와 배송지가 확인되면 경로를 짤 수 있습니다. 적재 공간은 계산하지 않습니다.','Known pickup and delivery locations are enough for route guidance. Cargo fit is not checked.'):t('배송지별 총 SCU를 알면 적재까지 계산합니다. 입력 없이 계속하면 네비게이션이 경로만 안내합니다.','Known delivery totals enable cargo planning. Continue without totals for stop-by-stop guidance.')}</p>
       {cards.length>0&&<div className="receipt-grid">{cards.map(j=>{
         const ordinal=numbered.findIndex(r=>r.id===j.id)+1;
         const added=d.jobs.some(job=>job.id===j.id),q=info(j),key=selectionKey(j);
@@ -381,7 +385,7 @@ export function MissionConsole({draft:d,locale,change,receipts,locked,onReview,s
       </details>}
       <dl><dt>{t('총 운송량','Total freight')}</dt><dd data-value="quantity">{total} {shipmentUnit(routeJobs.flatMap(job=>job.shipments),!!n,total)}{estimated?t(' 예상',' est.'):partialVolume?t(' 확인분',' known'):''}</dd>{!simple&&<><dt>{t('사용 가능한 적재 용량','Available cargo capacity')}</dt><dd data-value="quantity">{hold} SCU</dd></>}<dt>{t('입력된 보상 합계','Entered rewards')}</dt><dd data-value="price">{pay.toLocaleString()} aUEC</dd></dl>
       {d.jobs.some(j=>j.rewardUnknown)&&<p>{t('보상 미확인 계약은 합계에서 제외됩니다.','Unknown rewards are excluded.')}</p>}
-      <p className="mission-summary-note">{simple?t('적재는 직접 관리합니다. 거점 방문 순서만 계산합니다.','Manage cargo yourself. Only the visit order is calculated.'):parcelRoute?t('지급 시 소포 내용량으로 경로를 계산합니다. 소포의 격자 배치는 미확인입니다.','The route uses parcel contents at issue. The grid arrangement is unknown.'):unknownQuantity?t('총 SCU를 입력하지 않고 계산하면 오퍼레이터의 경로 안내로 전환합니다.','Continue without total SCU to use operator route guidance.'):t('총 운송량은 동시에 싣는 양과 다릅니다. 각 구간의 공간과 상자 배치를 함께 확인합니다.','Total freight differs from peak load. Every leg is checked for capacity and box fit.')}</p>
+      <p className="mission-summary-note">{simple?t('적재는 직접 관리합니다. 거점 방문 순서만 계산합니다.','Manage cargo yourself. Only the visit order is calculated.'):parcelRoute?t('지급 시 소포 내용량으로 경로를 계산합니다. 소포의 격자 배치는 미확인입니다.','The route uses parcel contents at issue. The grid arrangement is unknown.'):unknownQuantity?t('총 SCU를 입력하지 않고 계산하면 거점 경로 안내로 전환합니다.','Continue without total SCU to use stop-by-stop guidance.'):t('총 운송량은 동시에 싣는 양과 다릅니다. 각 구간의 공간과 상자 배치를 함께 확인합니다.','Total freight differs from peak load. Every leg is checked for capacity and box fit.')}</p>
       {!simple&&!unknownQuantity&&routeJobs.length>0&&<button type="button" disabled={locked||!!form} onClick={()=>calculate(true)}>{t('픽업·배송 경로만 계산','Plan stops only')}</button>}
       {heldCount>0&&<p role="status">{t(`선택한 계약 중 ${heldCount}건은 수신 기록을 다시 확인해야 합니다. 경로에는 준비된 ${routeJobs.length}건만 포함됩니다.`,`Review ${heldCount} selected receipts. Only the ${routeJobs.length} ready contracts will be routed.`)}</p>}
       {showLog&&receipts.phase==='loaded'&&!receipts.cached&&acceptedFreight.length>0&&<>

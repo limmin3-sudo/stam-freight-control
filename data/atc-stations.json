@@ -1,0 +1,952 @@
+{
+  "build": "13220821",
+  "stations": [
+    {
+      "id": "468d4102-a210-47b5-8bc3-084f791a173c",
+      "name": "Levski",
+      "ko": "레브스키",
+      "system": "nyx",
+      "parent": [
+        "glaciemring_segment_levski"
+      ],
+      "self": [
+        "levski_all",
+        "levski_all_001"
+      ],
+      "meters": [
+        6242.268,
+        1702.136,
+        20329.512
+      ],
+      "systemMeters": [
+        -9641672902.905,
+        -11490734473.539,
+        -93642.55
+      ]
+    },
+    {
+      "id": "a66119fa-6d93-4e56-bcd1-c9bd2c50beb7",
+      "name": "Pyro Gateway",
+      "ko": "파이로 게이트웨이",
+      "system": "nyx",
+      "parent": [
+        "jumppoint_nyx_pyro"
+      ],
+      "self": [
+        "rs_ext_nyx_pyro_jp1"
+      ],
+      "meters": [
+        -684.961,
+        -3602.865,
+        -38674.228
+      ],
+      "systemMeters": [
+        -12000044529.893,
+        20784580528.598,
+        -38674.228
+      ]
+    },
+    {
+      "id": "6396623a-61bd-4ced-9c8b-77c47753ef8f",
+      "name": "Stanton Gateway",
+      "ko": "스탠턴 게이트웨이",
+      "system": "nyx",
+      "parent": [
+        "jumppoint_nyx_castra"
+      ],
+      "self": [
+        "rs_ext_nyx_castra_jp1"
+      ],
+      "meters": [
+        4040.216,
+        13173.586,
+        -36662.09
+      ],
+      "systemMeters": [
+        -13499931610.233,
+        -23382701964.219,
+        -36662.09
+      ]
+    },
+    {
+      "id": "07463f54-4ecd-4323-8a28-fb65b8a4ebca",
+      "name": "Checkmate",
+      "ko": "체크메이트",
+      "system": "pyro",
+      "parent": [
+        "p2_l4",
+        "pyro2_l4"
+      ],
+      "self": [
+        "rs_ext_pyro2_l4"
+      ],
+      "meters": [
+        -11023679.083,
+        -25541090.986,
+        2570930.841
+      ],
+      "systemMeters": [
+        1833362390.02,
+        10434543320.87,
+        2570930.841
+      ]
+    },
+    {
+      "id": "a88ae72e-15e9-43da-8a20-c14cc851d2da",
+      "name": "Dudley & Daughters",
+      "ko": "더들리 앤 도터스",
+      "system": "pyro",
+      "parent": [
+        "p6_l4",
+        "pyro6_l4"
+      ],
+      "self": [
+        "rs_ext_pyro6_l4"
+      ],
+      "meters": [
+        -25440591.121,
+        -23932605.06,
+        -10765064.143
+      ],
+      "systemMeters": [
+        23342575877.755,
+        -64225960280.03,
+        -10765064.143
+      ]
+    },
+    {
+      "id": "b6771617-3965-4663-bb53-5f595ab1c761",
+      "name": "Endgame",
+      "ko": "엔드게임",
+      "system": "pyro",
+      "parent": [
+        "p6_l3",
+        "pyro6_l3"
+      ],
+      "self": [
+        "rs_ext_pyro6_l3"
+      ],
+      "meters": [
+        -14499257.006,
+        -19323565.06,
+        2735552.171
+      ],
+      "systemMeters": [
+        48296754635.747,
+        48291979195.725,
+        2735552.171
+      ]
+    },
+    {
+      "id": "beaadc7f-9f3c-4a2d-8dd6-f56d57de1c60",
+      "name": "Gaslight",
+      "ko": "가스라이트",
+      "system": "pyro",
+      "parent": [
+        "p5_l2",
+        "pyro5_l2"
+      ],
+      "self": [
+        "rs_ext_pyro5_l2"
+      ],
+      "meters": [
+        -19125581.197,
+        10432690.748,
+        17665446.105
+      ],
+      "systemMeters": [
+        46494448944.919,
+        -8190926212.562,
+        17665446.105
+      ]
+    },
+    {
+      "id": "82a8afd8-cd0a-4f5b-b448-35fa1214684e",
+      "name": "Megumi Refueling",
+      "ko": "메구미 연료 보급소",
+      "system": "pyro",
+      "parent": [
+        "p6_l5",
+        "pyro6_l5"
+      ],
+      "self": [
+        "rs_ext_pyro6_l5"
+      ],
+      "meters": [
+        23515489.649,
+        -15603578.727,
+        12705743.427
+      ],
+      "systemMeters": [
+        -59145570654.226,
+        34145522707.318,
+        12705743.427
+      ]
+    },
+    {
+      "id": "2cc61d92-b7bc-4533-9b97-6a32482a28f1",
+      "name": "Nyx Gateway",
+      "ko": "닉스 게이트웨이",
+      "system": "pyro",
+      "parent": [
+        "jumppoint_pyro_nyx"
+      ],
+      "self": [
+        "rs_ext_pyro_nyx_jp"
+      ],
+      "meters": [
+        -19162.107,
+        -37842.049,
+        6727.803
+      ],
+      "systemMeters": [
+        32993982418.743,
+        -38151730072.59,
+        6727.803
+      ]
+    },
+    {
+      "id": "28e220ba-ba74-42eb-bae5-382475eba65d",
+      "name": "Orbituary",
+      "ko": "오비추어리",
+      "system": "pyro",
+      "parent": [
+        "pyro3"
+      ],
+      "self": [
+        "rs_ext_pyro3_leo"
+      ],
+      "meters": [
+        379849.562,
+        -718724.312,
+        226043.641
+      ]
+    },
+    {
+      "id": "430316d5-f330-4e6c-93b8-823a062689db",
+      "name": "Patch City",
+      "ko": "패치 시티",
+      "system": "pyro",
+      "parent": [
+        "p3_l3",
+        "pyro3_l3"
+      ],
+      "self": [
+        "rs_ext_pyro3_l3"
+      ],
+      "meters": [
+        2281204.529,
+        -14897443.959,
+        2752554.224
+      ],
+      "systemMeters": [
+        11445282814.892,
+        13622341259.203,
+        2752554.224
+      ]
+    },
+    {
+      "id": "5e241629-e58f-4c15-b938-acc2cc287cd4",
+      "name": "Rat's Nest",
+      "ko": "래츠 네스트",
+      "system": "pyro",
+      "parent": [
+        "p5_l5",
+        "pyro5_l5"
+      ],
+      "self": [
+        "rs_ext_pyro5_l5"
+      ],
+      "meters": [
+        -9820981.55,
+        7015084.128,
+        18513515.237
+      ],
+      "systemMeters": [
+        3732645628.288,
+        -42766913617.57,
+        18513515.237
+      ]
+    },
+    {
+      "id": "1711f3cc-59ef-4b08-a762-19d8691ae268",
+      "name": "Rod's Fuel 'N Supplies",
+      "ko": "로드의 연료·보급소",
+      "system": "pyro",
+      "parent": [
+        "p5_l4",
+        "pyro5_l4"
+      ],
+      "self": [
+        "rs_ext_pyro5_l4"
+      ],
+      "meters": [
+        -21100599.777,
+        -9275477.448,
+        -9518769.198
+      ],
+      "systemMeters": [
+        14664316072.49,
+        40338624603.515,
+        -9518769.198
+      ]
+    },
+    {
+      "id": "1c585a2e-73c4-4bc5-8922-e0b434b8c8ea",
+      "name": "Ruin Station",
+      "ko": "루인 정거장",
+      "system": "pyro",
+      "parent": [
+        "pyro6"
+      ],
+      "self": [
+        "rs_ext_pyro6_leo"
+      ],
+      "meters": [
+        -315346.452,
+        302409.057,
+        -100477.857
+      ]
+    },
+    {
+      "id": "a1b8a311-6465-45dc-873d-e8d06d4372df",
+      "name": "Stanton Gateway",
+      "ko": "스탠턴 게이트웨이",
+      "system": "pyro",
+      "parent": [
+        "jumppoint_pyro_stanton"
+      ],
+      "self": [
+        "rs_ext_pyro_stan_jp1"
+      ],
+      "meters": [
+        -19162.107,
+        -37842.049,
+        6727.803
+      ],
+      "systemMeters": [
+        -37609223453.246,
+        37435743642.388,
+        6727.803
+      ]
+    },
+    {
+      "id": "a8b1ec44-6287-4687-9a56-476663db591a",
+      "name": "Starlight Service Station",
+      "ko": "스타라이트 서비스 정거장",
+      "system": "pyro",
+      "parent": [
+        "p3_l1",
+        "pyro3_l1"
+      ],
+      "self": [
+        "rs_ext_pyro3_l1"
+      ],
+      "meters": [
+        10905193.962,
+        4250544.724,
+        1357701.061
+      ],
+      "systemMeters": [
+        -7756636101.21,
+        -14008864142.502,
+        1357701.061
+      ]
+    },
+    {
+      "id": "59485d8c-7947-4e00-871c-d35f6451aab8",
+      "name": "ARC-L1 Wide Forest Station",
+      "ko": "ARC-L1 와이드 포레스트 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton3_l1",
+        "stanton3_l1"
+      ],
+      "self": [
+        "loc_rr_s3_l1",
+        "rs_ext_arc_l1"
+      ],
+      "meters": [
+        85397.573,
+        -5041260.844,
+        2231688.59
+      ],
+      "systemMeters": [
+        16729220034.958,
+        -19942048185.735,
+        2239765.215
+      ]
+    },
+    {
+      "id": "45b909df-7b0c-40c9-ab83-a7cd7d3a980f",
+      "name": "ARC-L2 Lively Pathway Station",
+      "ko": "ARC-L2 라이블리 패스웨이 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton3_l2",
+        "stanton3_l2"
+      ],
+      "self": [
+        "rs_ext_arc_l001",
+        "rs_ext_arc_l2"
+      ],
+      "meters": [
+        4287404.494,
+        -602529.965,
+        -301922.078
+      ],
+      "systemMeters": [
+        20451005907.884,
+        -24368053520.671,
+        -293845.453
+      ]
+    },
+    {
+      "id": "3a43118d-b1b7-4822-8fb2-13f7abe6ac8b",
+      "name": "ARC-L3 Modern Express Station",
+      "ko": "ARC-L3 모던 익스프레스 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton3_l3",
+        "stanton3_l3"
+      ],
+      "self": [
+        "loc_rr_s3_l3",
+        "rs_ext_arc_l3"
+      ],
+      "meters": [
+        -2078603.325,
+        4413445.009,
+        -1900839.442
+      ],
+      "systemMeters": [
+        -25045525486.828,
+        14463255232.637,
+        -1892762.817
+      ]
+    },
+    {
+      "id": "2dbccd4e-81de-45fa-a24c-cd32d29a8ec4",
+      "name": "ARC-L4 Faint Glen Station",
+      "ko": "ARC-L4 페인트 글렌 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton3_l4",
+        "stanton3_l4"
+      ],
+      "self": [
+        "loc_rr_s3_l4",
+        "rs_ext_arc_l4"
+      ],
+      "meters": [
+        -2214759.436,
+        -2598304.268,
+        951654.881
+      ],
+      "systemMeters": [
+        28476140156.22,
+        5018904178.644,
+        959731.506
+      ]
+    },
+    {
+      "id": "137c093d-a3fd-47ce-bd78-94772ce8f46e",
+      "name": "ARC-L5 Yellow Core Station",
+      "ko": "ARC-L5 옐로 코어 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton3_l5",
+        "stanton3_l5"
+      ],
+      "self": [
+        "loc_rr_s3_l5",
+        "rs_ext_arc_l5"
+      ],
+      "meters": [
+        -5329061.226,
+        -1424447.343,
+        874388.791
+      ],
+      "systemMeters": [
+        -9895751577.396,
+        -27175156672.483,
+        882465.416
+      ]
+    },
+    {
+      "id": "164ca676-83eb-448d-ab0b-1ddde8a9c0bd",
+      "name": "Baijini Point",
+      "ko": "바이지니 포인트",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton_3_arccorp",
+        "stanton3"
+      ],
+      "self": [
+        "rs_ext_arc_leo1"
+      ],
+      "meters": [
+        -771960.562,
+        -321347.219,
+        -359509.344
+      ]
+    },
+    {
+      "id": "75e777cf-a055-4bc3-8ca7-602eb38be4f3",
+      "name": "CRU-L1 Ambitious Dream Station",
+      "ko": "CRU-L1 앰비셔스 드림 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton2_l1",
+        "stanton2_l1"
+      ],
+      "self": [
+        "loc_rr_s2_l1",
+        "rs_ext_cru_l1"
+      ],
+      "meters": [
+        -2796345.356,
+        -1018272.943,
+        -20044.225
+      ],
+      "systemMeters": [
+        -17068753721.356,
+        -2399482272.943,
+        -20044.225
+      ]
+    },
+    {
+      "id": "8f23301d-0711-47ec-9efb-76a6d8d1c9e6",
+      "name": "CRU-L4 Shallow Fields Station",
+      "ko": "CRU-L4 섈로 필즈 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton2_l4",
+        "stanton2_l4"
+      ],
+      "self": [
+        "loc_rr_s2_l4",
+        "rs_ext_cru_l4"
+      ],
+      "meters": [
+        -599666.542,
+        4147667.521,
+        -2174784.168
+      ],
+      "systemMeters": [
+        -7173768306.542,
+        -17750056492.479,
+        -2174784.168
+      ]
+    },
+    {
+      "id": "5905eecd-258a-4046-ad08-90571c41b03c",
+      "name": "CRU-L5 Beautiful Glen Station",
+      "ko": "CRU-L5 뷰티풀 글렌 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton2_l5",
+        "stanton2_l5"
+      ],
+      "self": [
+        "loc_rr_s2_l5",
+        "rs_ext_cru_l5"
+      ],
+      "meters": [
+        3996779.093,
+        1989648.872,
+        -2796440.786
+      ],
+      "systemMeters": [
+        -11785012209.167,
+        15091235755.636,
+        -2796440.786
+      ]
+    },
+    {
+      "id": "ab29f65e-c792-4b1f-b23d-5810cb0ef416",
+      "name": "Everus Harbor",
+      "ko": "에버러스 하버",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton_1_hurston",
+        "stanton1"
+      ],
+      "self": [
+        "rs_ext_hur_leo1"
+      ],
+      "meters": [
+        -507742.312,
+        -903464.438,
+        496489.062
+      ]
+    },
+    {
+      "id": "8cda0b9b-22a8-43fe-ac33-df7a1ba9434d",
+      "name": "Grim HEX",
+      "ko": "그림 헥스",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton_2c_yela",
+        "stanton2c"
+      ],
+      "self": [
+        "grimhex",
+        "grimhex_oc"
+      ],
+      "meters": [
+        -568658.688,
+        383565.25,
+        -2042.0
+      ]
+    },
+    {
+      "id": "689ff011-e2e9-4f6e-b5a3-7cea4bbc86c7",
+      "name": "HUR-L1 Green Glade Station",
+      "ko": "HUR-L1 그린 글레이드 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton1_l1",
+        "stanton1_l1"
+      ],
+      "self": [
+        "loc_rr_s1_l1",
+        "rs_ext_hur_l1"
+      ],
+      "meters": [
+        -3998772.246,
+        -262923.203,
+        -484614.272
+      ],
+      "systemMeters": [
+        11561412555.754,
+        -262923.203,
+        -484614.272
+      ]
+    },
+    {
+      "id": "81e3150a-9c12-4715-85d4-afd6da69b8f0",
+      "name": "HUR-L2 Faithful Dream Station",
+      "ko": "HUR-L2 페이스풀 드림 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton1_l2",
+        "stanton1_l2"
+      ],
+      "self": [
+        "loc_rr_s1_l2",
+        "rs_ext_hur_l2"
+      ],
+      "meters": [
+        4132735.045,
+        -1967277.639,
+        -527794.261
+      ],
+      "systemMeters": [
+        14139635583.045,
+        -1967277.639,
+        -527794.261
+      ]
+    },
+    {
+      "id": "de5f2d1d-78e5-4273-8028-c06690c03685",
+      "name": "HUR-L3 Thundering Express Station",
+      "ko": "HUR-L3 선더링 익스프레스 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton1_l3",
+        "stanton1_l3"
+      ],
+      "self": [
+        "loc_rr_s1_l3",
+        "rs_ext_hur_l3"
+      ],
+      "meters": [
+        5714048.693,
+        -1553263.294,
+        1335043.022
+      ],
+      "systemMeters": [
+        -12844743551.307,
+        -1554386.717,
+        1335043.022
+      ]
+    },
+    {
+      "id": "6e99473c-8446-4c5a-81cb-039a53c1960d",
+      "name": "HUR-L4 Melodic Fields Station",
+      "ko": "HUR-L4 멜로딕 필즈 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton1_l4",
+        "stanton1_l4"
+      ],
+      "self": [
+        "loc_rr_s1_l4",
+        "rs_ext_hur_l4"
+      ],
+      "meters": [
+        2399289.116,
+        -4056975.784,
+        666283.631
+      ],
+      "systemMeters": [
+        6427627577.116,
+        11124766832.216,
+        666283.631
+      ]
+    },
+    {
+      "id": "8e83f4da-c85d-4f00-b98d-bc734a07c5d4",
+      "name": "HUR-L5 High Course Station",
+      "ko": "HUR-L5 하이 코스 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton1_l5",
+        "stanton1_l5"
+      ],
+      "self": [
+        "loc_rr_s1_l5",
+        "rs_ext_hur_l5"
+      ],
+      "meters": [
+        495237.356,
+        461677.496,
+        -842034.796
+      ],
+      "systemMeters": [
+        6425723013.356,
+        -11128362130.504,
+        -842034.796
+      ]
+    },
+    {
+      "id": "f4b118f8-3102-4a5c-b8ca-ff013c2f674a",
+      "name": "MIC-L1 Shallow Frontier Station",
+      "ko": "MIC-L1 섈로 프런티어 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton4_l1",
+        "stanton4_l1"
+      ],
+      "self": [
+        "loc_rr_s4_l1",
+        "rs_ext_mic_l1"
+      ],
+      "meters": [
+        3030.702,
+        4510.223,
+        -943.201
+      ],
+      "systemMeters": [
+        20215827268.888,
+        33467069517.838,
+        -943.201
+      ]
+    },
+    {
+      "id": "f602528f-acf3-4564-960c-fc344269a7a9",
+      "name": "MIC-L2 Long Forest Station",
+      "ko": "MIC-L2 롱 포레스트 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton4_l2",
+        "stanton4_l2"
+      ],
+      "self": [
+        "loc_rr_s4_l2",
+        "rs_ext_mic_l2"
+      ],
+      "meters": [
+        4947744.265,
+        7731985.254,
+        -10634826.649
+      ],
+      "systemMeters": [
+        24713774897.741,
+        40912934444.477,
+        -10634826.699
+      ]
+    },
+    {
+      "id": "2800c56f-0123-4c31-95d6-bfcf73ba8485",
+      "name": "MIC-L3 Endless Odyssey Station",
+      "ko": "MIC-L3 엔들리스 오디세이 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton4_l3",
+        "stanton4_l3"
+      ],
+      "self": [
+        "loc_rr_s4_l3",
+        "rs_ext_mic_l3"
+      ],
+      "meters": [
+        4952013.878,
+        7689372.64,
+        -10590410.525
+      ],
+      "systemMeters": [
+        -22452218251.908,
+        -37179923023.0,
+        -10590410.525
+      ]
+    },
+    {
+      "id": "317b7505-e562-4caf-9691-1516ab639bbf",
+      "name": "MIC-L4 Red Crossroads Station",
+      "ko": "MIC-L4 레드 크로스로드 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton4_l4",
+        "stanton4_l4"
+      ],
+      "self": [
+        "loc_rr_s4_l4",
+        "rs_ext_mic_l4"
+      ],
+      "meters": [
+        3212566.888,
+        10554325.437,
+        -11799274.78
+      ],
+      "systemMeters": [
+        -20968720663.278,
+        38056058357.456,
+        -11799274.78
+      ]
+    },
+    {
+      "id": "54ab7b59-e808-43c4-9e5b-fbfaa03eb3d5",
+      "name": "MIC-L5 Modern Icarus Station",
+      "ko": "MIC-L5 모던 이카루스 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton4_l5",
+        "stanton4_l5"
+      ],
+      "self": [
+        "loc_rr_s4_l5",
+        "rs_ext_mic_l5"
+      ],
+      "meters": [
+        13355568.453,
+        -6301081.17,
+        -7824371.17
+      ],
+      "systemMeters": [
+        43448559856.672,
+        -857708037.078,
+        -7824371.17
+      ]
+    },
+    {
+      "id": "e1501a68-09e5-472e-93a4-01efcde8c8f8",
+      "name": "Nyx Gateway",
+      "ko": "닉스 게이트웨이",
+      "system": "stanton",
+      "parent": [
+        "jumppoint_stanton_magnus",
+        "ooc_jumppoint_stanton_magnus"
+      ],
+      "self": [
+        "loc_rs_ext_stan_magnus_jp1",
+        "rs_ext_stan_magnus_jp1"
+      ],
+      "meters": [
+        -41005.469,
+        -26861.15,
+        -17238.718
+      ],
+      "systemMeters": [
+        -62284231027.194,
+        23467599566.599,
+        20198394728.38
+      ]
+    },
+    {
+      "id": "233238ee-adeb-4405-8045-49fa07370f37",
+      "name": "Port Tressler",
+      "ko": "포트 트레슬러",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton_4_microtech",
+        "stanton4"
+      ],
+      "self": [
+        "rs_ext_mic_leo1"
+      ],
+      "meters": [
+        561471.046,
+        545853.017,
+        808831.763
+      ]
+    },
+    {
+      "id": "59b22155-405f-4785-9f73-d2028b46f5c3",
+      "name": "Pyro Gateway",
+      "ko": "파이로 게이트웨이",
+      "system": "stanton",
+      "parent": [
+        "jumppoint_stanton_pyro",
+        "ooc_jumppoint_stanton_pyro"
+      ],
+      "self": [
+        "loc_rs_ext_stan_pyro_jp1",
+        "rs_ext_stan_pyro_jp1"
+      ],
+      "meters": [
+        4040.216,
+        13173.586,
+        -36662.09
+      ],
+      "systemMeters": [
+        3310458972.843,
+        -27979388886.651,
+        -2676295323.203
+      ]
+    },
+    {
+      "id": "45d2d370-9fab-4e6b-b84b-e9c913bc316a",
+      "name": "Seraphim Station",
+      "ko": "세라핌 정거장",
+      "system": "stanton",
+      "parent": [
+        "ooc_stanton_2_crusader",
+        "stanton2"
+      ],
+      "self": [
+        "rs_ext_cru_leo1"
+      ],
+      "meters": [
+        5876098.202,
+        -1384206.723,
+        5565883.232
+      ]
+    },
+    {
+      "id": "a3a7fa73-42bd-40ff-958c-e5c0d300ddc8",
+      "name": "Terra Gateway",
+      "ko": "테라 게이트웨이",
+      "system": "stanton",
+      "parent": [
+        "jumppoint_stanton_terra",
+        "ooc_jumppoint_stanton_terra"
+      ],
+      "self": [
+        "loc_rs_ext_stan_terra_jp1",
+        "rs_ext_stan_terra_jp1"
+      ],
+      "meters": [
+        -11572.14,
+        -48170.547,
+        -739.889
+      ],
+      "systemMeters": [
+        51118173665.837,
+        -5269993091.527,
+        -4339547545.676
+      ]
+    }
+  ]
+}

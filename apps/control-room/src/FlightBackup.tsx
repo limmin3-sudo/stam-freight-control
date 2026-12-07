@@ -25,7 +25,7 @@ export function FlightBackup({flight,locale}:{flight:Flight;locale:Locale}){
   finally{if(token===generation.current)setReading(false);}
  }
  const restored=pending?.preview.session,run=restored?.run;
- return <details className="flight-backup"><summary>{t('운항 백업 · 복원','Flight backup · restore')}</summary>
+ return <details className="flight-backup"><summary className="console-key">{t('운항 백업 · 복원','Flight backup · restore')}</summary>
   <p>{t('계약·경로·진행 단계·선적 위치를 함께 저장합니다. 로그 자동 수신 연결과 계정 기록은 포함하지 않습니다.','Save contracts, route, progress and cargo positions together. Log watching and account history are not included.')}</p>
   <div className="flight-backup-actions">
    <button type="button" onClick={()=>{try{flight.backup();setMessage(t('운항 백업을 내려받았습니다.','Flight backup downloaded.'));}catch(e){setMessage((e as Error).message);}}}>{t('운항 백업 저장','Download flight backup')}</button>

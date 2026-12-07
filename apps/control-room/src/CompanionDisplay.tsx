@@ -2,7 +2,8 @@ import {createContext,useContext,useEffect,useRef} from 'react';
 import type {Locale} from './navigation';
 import type {MarketSnapshot} from './trade-data';
 export type NavigatorStop={
- destination:string;ship:string;shipArt:string;route:string[];finished:boolean;visitNumber?:number;visitCount?:number;
+ destination:string;ship:string;shipArt:string;route:string[];routeIds?:string[];finished:boolean;visitNumber?:number;visitCount?:number;
+ departureId?:string;destinationId?:string;startedAt?:number;targetVisit?:number;
  cargo:{item:string;action:'pickup'|'delivery';scu:number|null}[];extra:number;
 };
 export type TradeAction={id:string;remaining?:number;prev:boolean;next:boolean;action:string;buy:{label:string;qty:number;box:number}[];sell:{label:string;qty:number;box:number}[];buyers:string[]};
@@ -16,5 +17,5 @@ export const CompanionDock=createContext<ReturnType<typeof createCompanionDock>|
 export default function CompanionDisplay(props:DisplayView){
  const dock=useContext(CompanionDock),current=useRef(props);current.current=props;
  useEffect(()=>dock?.register(()=>current.current),[dock]);
- return <button type="button" className="market-action" onClick={()=>dock?.open()}>{props.locale==='en'?'Open flight copilot':'운항 부조종사 열기'}</button>;
+ return <button type="button" className="market-action console-key" onClick={()=>dock?.open()}>{props.locale==='en'?'Open navigation':'운항 네비게이션 열기'}</button>;
 }

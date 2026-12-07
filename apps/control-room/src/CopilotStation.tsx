@@ -1,3 +1,6 @@
+import navigationFleet from '../../../data/navigation-names.json';
+import koreanJokes from '../../../desktop/voices/navigation-chatter-ko.json';
+import englishJokes from '../../../desktop/voices/navigation-chatter-en.json';
 import {shipLabel} from './ship-catalogue';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -17,7 +20,7 @@ import {resolveTradeTerminal} from './trade-navigation.mjs';
 import {receiptCategory,missingFields,cardDescription} from '../../../integration/log/read-assist.mjs';
 import {saleOffers,remainingBuyers,remainingBuyerLabel} from './copilot-market';
 import {useObservations} from './TradeFieldReports';
-import {priceAnswer} from './companion-guidance';
+import {priceAnswer,type MarketReply,type SpokenQuote} from './companion-guidance';
 import {jobVolume,placeName,routeReady,shipIdFor} from './mission-trial';
 import {planningPartner} from './partner-policy';
 import {canonicalPlace} from './flight-engine.mjs';
@@ -28,27 +31,29 @@ import {receiptEvidence} from './receipt-cache';
 import {contractFields,readContractFields,spokenJob,spokenScu,startsSpokenContract,type ContractFields} from './spoken-contract';
 import {currentLocationData,currentLocationPoint} from './personal-locations.mjs';
 import './flight-copilot.css';
-import {serviceControls} from './service-account.mjs';
-import {partnerEndpoint} from './partner-endpoint';
+import {businessWords,changesRouteReply,jokeOfferKo,jokeOfferEn,priceRequest,routeReply,routeRequest,wantsJoke} from './navigation-requests';
+
 import {shipImageRecord} from './ship-image';
 
+import {navigationQuestion} from './navigation-question';
 type ManualEntry={stamp:string;until:number;fields:ContractFields;expected?:keyof ContractFields;ids:Partial<Record<'from'|'to',string>>;scope?:{field:'from'|'to';id:string};airport?:'from'|'to';airportQuestion?:'from'|'to'};
 type ReceiptEntry={id:string;evidence:string;view:string;until:number;draft:ReceiptConversation;quantityPrompt?:string;placePrompt?:{id:string;names:string[]};reviewQuantity?:boolean;revising?:'row'|'manifest'};
 const confirmReadback=(s:string)=>/^(?:맞아|맞아요|맞습니다|정확해|correct|yes)[.!? ]*$/i.test(s.trim());
 const reviseReadback=/^(?:아니요|아니야|아니|정정|no\b|correction\b)[\s,，.!:]*/i;
-type Proposal={receipt?:ReceiptEntry;id:string;label:string;stamp:string;expires:number;apply:()=>void|Promise<unknown>;undo?:()=>void|Promise<unknown>};
+type Proposal={routeList?:boolean;receipt?:ReceiptEntry;id:string;label:string;stamp:string;expires:number;apply:()=>void|Promise<unknown>;undo?:()=>void|Promise<unknown>};
 type Choice={label:string;choose:()=>string|Promise<string>};
 type Props={flight:ReturnType<typeof useFlight>;locale:Locale;dock:ReturnType<typeof createCompanionDock>};
 export function CopilotStation({flight,locale,dock}:Props){
  const en=locale==='en',t=(ko:string,eng:string)=>en?eng:ko,name=(id:string)=>placeName(id,en?1:0);
- const [enabled,setEnabled]=useTradeView('companion-enabled',false),store=useTradeSuite();
- const [rideChat,setRideChat]=useState(false);
- const chatEndpoint=partnerEndpoint(location,import.meta.env.VITE_PARTNER_API_ORIGIN);
- const chatRequest=useRef<AbortController|null>(null);
- const previousChat=useRef<{question:string;answer:string}|undefined>(undefined);
- const chatPartner=flight.session.plan?.mode==='simple'?'operator':flight.session.draft.partner;
- function resetChat(){chatRequest.current?.abort();chatRequest.current=null;previousChat.current=undefined;}
- useEffect(()=>resetChat,[rideChat,chatPartner,locale,store.owner]);
+ const [enabled,setEnabled]=useTradeView('companion-enabled',true,true),store=useTradeSuite();
+ const [social,setSocial]=useTradeView('navigation-chatter',true,true);
+ const [shipQuery,setShipQuery]=useState('');
+ const findShip=shipQuery.trim().toLowerCase();
+ const fleetHits=findShip?navigationFleet.ships.filter(ship=>[ship.name,ship.ko,...ship.aliases].some(v=>v.toLowerCase().includes(findShip))):[];
+ const socialBags=useRef<Record<string,typeof koreanJokes>>({});
+ const jokeContext=useRef({offer:0,last:0});
+ const quoteContext=useRef<{id?:number;side?:'buy'|'sell'|'both';amount?:number;until:number}|null>(null);
+ useEffect(()=>{jokeContext.current={offer:0,last:0};quoteContext.current=null;},[locale,store.owner,social]);
  const [input,setInput]=useState(''),[answer,setAnswer]=useState(''),[market,setMarket]=useState<MarketSnapshot|null>(null);
  const [pending,setPending]=useState<Proposal|null>(null),pendingRef=useRef<Proposal|null>(null);
  const [choices,setChoices]=useState<Choice[]>([]),choiceRef=useRef<{rows:Choice[];stamp:string}|null>(null);
@@ -136,7 +141,7 @@ export function CopilotStation({flight,locale,dock}:Props){
  const filling=useRef<ReceiptEntry|null>(null);
  const live=useRef(revision);live.current=revision;
  const proposal=(p:Proposal|null)=>{pendingRef.current=p;setPending(p);};
- function clear(){resetChat();setRideChat(false);filling.current=null;manual.current=null;unitFollowup.current=null;recordContext.current=null;generation.current++;proposal(null);choiceRef.current=null;setChoices([]);undoRef.current=null;setAnswer('');follow.current=null;}
+ function clear(){jokeContext.current={offer:0,last:0};quoteContext.current=null;filling.current=null;manual.current=null;unitFollowup.current=null;recordContext.current=null;generation.current++;proposal(null);choiceRef.current=null;setChoices([]);undoRef.current=null;setAnswer('');follow.current=null;}
  useEffect(()=>{
   generation.current++;
   filling.current=null;
@@ -158,9 +163,10 @@ export function CopilotStation({flight,locale,dock}:Props){
   const timer=setTimeout(()=>{if(pendingRef.current?.id===pending.id){proposal(null);setAnswer(t('변경안이 만료됐어요. 다시 요청해 주세요.','Change expired. Please ask again.'));}},Math.max(0,pending.expires-Date.now()));
   return()=>clearTimeout(timer);
  },[pending]);
- function offer(label:string,apply:Proposal['apply'],undo?:Proposal['undo'],receipt?:ReceiptEntry){
+ function offer(label:string,apply:Proposal['apply'],undo?:Proposal['undo'],receipt?:ReceiptEntry,routeList=false){
   if(live.current!==revision)throw Error(t('운항 상태가 바뀌었어요. 다시 요청하세요.','The plan changed. Ask again.'));
-  proposal({id:crypto.randomUUID(),label,stamp:revision,expires:Date.now()+90000,apply,undo,receipt});
+  proposal({id:crypto.randomUUID(),label,stamp:revision,expires:Date.now()+90000,apply,undo,receipt,routeList});
+  if(routeList)return label+' · '+t('말씀하신 거점들로 경로를 짤까요?','Shall I plan a route through those stops?');
   if(receipt)return label+' '+t('맞습니까?','Is that correct?');
   return label+' '+t('적용할까요?','Apply this change?');
  }
@@ -367,32 +373,111 @@ export function CopilotStation({flight,locale,dock}:Props){
   return receiptRequest(text)??stale();
  }
  async function interpret(text:string):Promise<string>{
+  text=text.trim().replace(/^(?:잡담|이어서|chat|follow up)(?:[ ,，:]+|$)/i,'');
   const request=normalized(text);
+  if(['잡담꺼','잡담그만','chatteroff','잡담켜','chatteron'].includes(request)){
+   const on=request==='잡담켜'||request==='chatteron';setSocial(on);return on?t('잡담을 켰습니다.','Chatter on.'):t('잡담을 껐습니다.','Chatter off.');
+  }
+  const waiting=pendingRef.current;
+  if(waiting?.routeList){
+   const reply=routeReply(text);if(reply!==undefined)return decide(waiting.id,reply);
+   if(changesRouteReply(text)){proposal(null);return t('기존 제안을 취소했어요. 바뀐 거점 목록을 다시 말씀해 주세요.','Proposal cancelled. Tell me the revised stop list.');}
+   return t('거점 목록을 확인 중이에요. 경로를 짤까요?','I am waiting for confirmation. Plan this route?');
+  }
+  const topic=navigationQuestion(text);
+  if(topic==='destination'||topic==='finalStop'||topic==='task'||topic==='remainingRoute'){
+   const state=display(),nav=state.navigation;
+   const reply=topic==='destination'?nav?.destination||state.guidance?.destination:
+    topic==='task'?state.guidance?.task:topic==='remainingRoute'?nav?.route?.join(' → '):
+    nav&&!nav.finished&&plan?.visits.length?name(plan.visits[plan.visits.length-1]!.locationId):'';
+   return reply||t('현재 확인된 운항 정보가 없어요.','No confirmed flight information yet.');
+  }
+  const clock=Date.now(),answerKey=normalized(text);
+  const accepted=/^(응|네|그래|좋아|해줘|들려줘|yes|sure|okay)$/.test(answerKey);
+  const declined=/^(아니|아니요|됐어|괜찮아|다음에|no|nothanks)$/.test(answerKey);
+  const more=/^(하나더|한편더|또해줘|onemore|anotherone)$/.test(answerKey);
+  const inTask=Boolean(pendingRef.current||filling.current||manual.current||choiceRef.current||unitFollowup.current);
+  const offered=jokeContext.current.offer>clock&&!inTask;
+  jokeContext.current.offer=0;
+  if(offered&&declined){jokeContext.current.last=0;return t('알겠어요.','Understood.');}
+  if(wantsJoke(text)||(offered&&accepted)||(more&&!inTask&&jokeContext.current.last>clock)){
+   if(!social)return t('잡담이 꺼져 있습니다.','Chatter is off.');
+   const language=en?'en':'ko';let bag=socialBags.current[language];if(!bag?.length)bag=socialBags.current[language]=(en?englishJokes:koreanJokes).slice();
+   const [joke]=bag.splice(Math.floor(Math.random()*bag.length),1);
+   jokeContext.current.last=clock+90000;return joke!.text;
+  }
+  jokeContext.current.last=0;
+  const route=routeRequest(text);
+  if(route&&!inTask){
+   const stops=visits.filter(v=>!v.events.some(e=>e.type==='departure')).map(v=>v.locationId);
+   const extras=visits.filter(v=>v.events.length&&v.events.every(e=>e.type==='waypoint')).map(v=>v.locationId);
+   const calculate=(ids:string[]|undefined,from?:string,opt?:string[],distanceOrder?:{end?:string})=>new Promise<void>((resolve,reject)=>flight.calculate(()=>{location.hash='#/map?lang='+locale;resolve();},false,undefined,ids,from,opt,message=>reject(Error(message)),distanceOrder));
+   if(route.kind==='optimize'){
+    if(!session.draft.jobs.length&&!stops.length)return t('먼저 방문할 거점을 알려 주세요.','Name the stops to visit first.');
+    const manual=session.draft.jobs.length?undefined:stops;
+    return flight.active?preview({stops:manual,optimizeStops:extras},t('남은 경로 최적화','Optimize remaining route')):
+     offer(t('방문 경로 최적화','Optimize itinerary'),()=>calculate(manual,plan?.startId,extras));
+   }
+   const lookup=(query:string,done:(id:string)=>string|Promise<string>)=>{
+    const hits=findPorts(query),same=hits.filter(p=>[p.name,name(p.id),p.id].some(v=>normalized(v).replaceAll('정거장','스테이션')===normalized(query).replaceAll('정거장','스테이션')));
+    return choose(same.length?same:hits,p=>name(p.id),p=>done(p.id),t('어느 거점을 뜻하나요?','Which stop do you mean?'));
+   };
+   const build=(from?:string)=>{
+    const targets=route.kind==='list'?route.names:route.kind==='plan'?[...route.via,route.to]:[route.to];
+    const resolve=(index:number,resolved:string[]):string|Promise<string>=>lookup(targets[index]!,to=>{
+     const selected=[...resolved,to];
+     if(index+1<targets.length)return resolve(index+1,selected);
+     if(route.kind==='list'){
+      const end=route.end?selected.at(-1):undefined;
+      const places=[...new Set([...extras,...selected])];
+      const shortest=!session.draft.jobs.length&&places.length<=14;
+      const title=(shortest?t('최단거리 방문 순서 계산','Calculate shortest stop order'):t('거리 기준 방문 순서 계산','Optimize by distance'))+' · '+places.map(name).join(', ');
+      const manual=session.draft.jobs.length?undefined:places;
+      return offer(title,async()=>{
+       if(!flight.active){await calculate(manual,undefined,places,{end});return;}
+       const result=await flight.previewCopilotEdit({stops:manual,optimizeStops:places,distanceOrder:{end}});
+       if(live.current!==revision)throw Error(stale());
+       const room=sameShip?cargoRoom(result.plan,result.plan.visits,freightLoad,personal):null;
+       if(room!==null&&room<0)throw Error(t('남은 적재 공간이 부족합니다.','Insufficient remaining cargo capacity.'));
+       await result.apply();
+      },undefined,undefined,true);
+     }
+     if(flight.active&&from&&from!==(run?.positionId??plan?.startId))return t('진행 중인 운항은 현재 위치에서 경로를 변경해 주세요.','Edit the active route from its current position.');
+     if(route.kind==='add'&&stops.includes(to))return t('이미 남은 경로에 있는 거점이에요.','That stop is already on your route.');
+     const ids=route.kind==='add'&&stops.length?[...stops.slice(0,-1),to,stops.at(-1)!]:session.draft.jobs.length?[...stops,...selected]:selected;
+     const title=(from?name(from)+' → ':'')+ids.map(name).join(' → ');
+     if(flight.active)return preview({stops:ids},title);
+     const origin=from??(plan?.startId==='stam:flight-origin'?undefined:plan?.startId);
+     if(session.draft.jobs.length&&!plan)return offer(title,()=>calculate(undefined,origin,selected));
+     return offer(title,()=>calculate(ids,origin));
+    });
+    return resolve(0,[]);
+   };
+   return route.kind==='plan'&&route.from?lookup(route.from,build):build();
+  }
+  const price=priceRequest(text),prior=quoteContext.current;
+  if(!inTask&&(price||prior&&prior.until>clock&&!route)){
+   const data=market??await loadMarket(),q=normalized(text);
+   const matches=data.commodities.map(c=>({c,n:Math.max(0,...[c.name,c.code??'',tradeLabel(c.name,'goods','ko')].filter(x=>x&&
+     (x.length===1?new RegExp('(?:^|\\s)'+x+'(?:$|\\s|은|는|을|를|이|가|의)').test(text):q.includes(normalized(x)))).map(x=>x.length))})).filter(x=>x.n);
+   const max=Math.max(0,...matches.map(m=>m.n)),matched=matches.filter(x=>x.n===max);
+   const continued=prior&&prior.until>clock&&(matched.length||/^(매입|구매|판매|둘다|살때|팔때|buy|sell|both)[.!? ]*$/i.test(text.trim()));
+   quoteContext.current=null;
+   if(price||continued){
+    const id=matched.length===1?matched[0]!.c.id:matched.length?undefined:continued?prior?.id:undefined;
+    const side=price?.side??(/^(매입|구매|살때|buy)$/i.test(q)?'buy':/^(판매|팔때|sell)$/i.test(q)?'sell':/^(둘다|both)$/i.test(q)?'both':continued?prior?.side:undefined);
+    const amount=price?.amount??(continued?prior?.amount:undefined);
+    if(price?.bad)return t('수량은 양의 정수 SCU로 말씀해 주세요.','Use a positive whole SCU quantity.');
+    if(!id||!side){quoteContext.current={id,side,amount,until:clock+60000};
+     return !id?t('어떤 품목의 시세인가요?','Which commodity should I check?'):t('매입가와 판매가 중 어느 쪽인가요? 둘 다 조회할 수도 있어요.','Buy price, sell price, or both?');}
+    await refreshCommodity(data,id).catch(()=>{});const quotes=marketWithRecentQuotes(data);
+    return (side==='both'?(['buy','sell'] as const):[side]).map(s=>priceAnswer(quotes,s,id,en,amount)).join(' / ');
+   }
+  }
   if(inbox&&!usingTradeDeck()&&!pendingRef.current&&((inbox.action==='plan'&&/^(준비된계약으로|준비된계약|선택한계약으로)?경로계산(해줘|해|해주세요)?$|^planroute$/.test(request))||
      (inbox.action==='start'&&/^(운송시작(해줘|해|해주세요)?|starthaul)$/.test(request)))){
-   return await execute('inbox:'+inbox.id+':'+inbox.action)||'';
-  }
-  const chat=/^(잡담|이어서|let[’']s chat|chat|follow up)(?:[ ,，:]+|$)(.*)$/i.exec(text.trim());
-  if(chat){
-   if(!rideChat||!chatEndpoint)return t('웹 부조종사에서 온라인 자유 대화를 켜 주세요.','Enable online conversation in the web copilot.');
-   const question=chat[2]!.trim();if(!question)return t('“잡담, 오늘 운항 어땠어?”처럼 말씀해 주세요.','Say “Chat, how was the flight?”');
-   if(chatRequest.current)return t('앞선 질문에 답하는 중이에요.','Still answering your last question.');
-   const request=new AbortController();chatRequest.current=request;
-   const timeout=setTimeout(()=>request.abort(),30000);
-   try{
-    const token=await serviceControls().partnerIdToken();
-    if(request.signal.aborted)return '';
-    if(!token)return t('온라인 대화에는 로그인이 필요해요.','Sign in for online conversation.');
-    const response=await fetch(chatEndpoint,{method:'POST',credentials:'omit',redirect:'error',signal:request.signal,
-     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-     body:JSON.stringify({mode:'ride-chat',partner:chatPartner||'operator',question,language:en?'en':'ko',previous:previousChat.current})});
-    const data=await response.json();
-    if(request.signal.aborted)return '';
-    if(!response.ok||typeof data.answer!=='string')return t('온라인 답변을 받지 못했어요. 로그인과 대화 사용 한도를 확인해 주세요.','Online reply unavailable. Check sign-in and conversation quota.');
-    if(en&&/[가-힣]/.test(data.answer))return 'Could not get an English reply. Please ask again.';
-    previousChat.current={question,answer:data.answer.slice(0,1000)};return data.answer;
-   }catch{return chatRequest.current===request?t('온라인 대화 연결을 확인해 주세요.','Check the online conversation connection.'):'';}
-   finally{clearTimeout(timeout);if(chatRequest.current===request)chatRequest.current=null;}
+   const result=await execute('inbox:'+inbox.id+':'+inbox.action);
+   return typeof result==='string'?result:'';
   }
   if(/^(?:(?:방금|직전|마지막)\s*(?:변경|거|것|작업)?\s*)?(?:되돌(?:려|리기)(?:\s*줘)?|undo(?: last (?:change|edit))?)[.! ]*$/i.test(text.trim())&&undoRef.current?.quick){
    const undo=undoRef.current.undo!;
@@ -531,9 +616,10 @@ export function CopilotStation({flight,locale,dock}:Props){
     return choose(candidates,p=>terminal(p.id),p=>planSale(lot,p.id,units),t('어느 거래소에서 팔까요?','Which terminal will you sell at?'));
    },t('어느 선내 화물인가요?','Which cargo lot?'));
   }
+  if(social&&!businessWords.test(text)&&!inTask){jokeContext.current.offer=Date.now()+30000;return t(jokeOfferKo,jokeOfferEn);}
   return t('경유지 변경, 수신 계약 추가·제외, 판매 계획이나 실제 판매 기록을 말해 주세요.','Request a stop, add or remove a contract, plan a sale or record an actual sale.');
  }
- async function execute(command:string):Promise<string|void>{
+ async function execute(command:string):Promise<string|MarketReply|void>{
   if(command==='ui-language:en'||command==='ui-language:ko'||command==='ui-language:mix'){
    const language=command.slice(12);
    const [path,search]=location.hash.split('?');
@@ -647,7 +733,7 @@ export function CopilotStation({flight,locale,dock}:Props){
     if(view!==receiptView||command[48]!==':'){filling.current=null;const reply=stale();setAnswer(reply);return reply;}
     const body=command.slice(49);
     const reply=(isReceiptRemoval(body)?await interpret(body):receiptRequest(body))??t('어느 계약인가요?','Which receipt?');setAnswer(reply);
-    if(pendingRef.current&&pendingRef.current.label.length>210)return t('변경 내역이 길어요. 웹 부조종사에서 전체 화물과 수량을 확인하고 적용해 주세요.','Review the full manifest and apply it in the web copilot.');
+    if(pendingRef.current&&pendingRef.current.label.length>210)return t('변경 내역이 길어요. 웹 네비게이션에서 전체 화물과 수량을 확인하고 적용해 주세요.','Review the full manifest and apply it in web navigation.');
     return reply;
    }
    if(command.startsWith('copilot-say:')){
@@ -658,8 +744,15 @@ export function CopilotStation({flight,locale,dock}:Props){
    }
    const decision=/^copilot-(apply|cancel):(.+)$/.exec(command);
    if(decision){const result=await decide(decision[2]!,decision[1]==='apply');setAnswer(result);return result;}
-   const quote=/^quote-(buy|sell):(\d+)(?::(\d+))?$/.exec(command);
-   if(quote){const data=dock.read()?.market??market??await loadMarket();if(quote[1]==='sell'&&quote[3]){const response=await compareSales(data,Number(quote[2]),Number(quote[3]));setAnswer(response);return response;}await refreshCommodity(data,Number(quote[2])).catch(()=>{});return priceAnswer(marketWithRecentQuotes(data),quote[1] as 'buy'|'sell',Number(quote[2]),en,quote[3]?Number(quote[3]):undefined);}
+   const quote=/^quote-(buy|sell|both):(\d+)(?::(\d+))?$/.exec(command);
+   if(quote){
+    const data=dock.read()?.market??market??await loadMarket(),id=Number(quote[2]),units=quote[3]?Number(quote[3]):undefined;
+    await refreshCommodity(data,id).catch(()=>{});const prices=marketWithRecentQuotes(data);
+    const sides:('buy'|'sell')[]=quote[1]==='both'?['buy','sell']:[quote[1] as 'buy'|'sell'];
+    const quotes:SpokenQuote[]=[];
+    const text=sides.map(side=>priceAnswer(prices,side,id,en,units,quotes)).join(' / ');
+    return {text,quotes:quotes.length===sides.length?quotes:[]};
+   }
    if(command==='complete-flight:'+stepId&&stepId){flight.progress('complete',session);return;}
    const view=dock.read();if(view){view.onCommand(command);return;}
    if(['open-flight','show-my-work','open-trade','show-prices'].includes(command))location.hash=(command==='open-flight'||command==='show-my-work'?'#/operations?lang=':'#/division?facility=trade&room='+(command==='show-prices'?'market':'trade-operations')+'&lang=')+locale;
@@ -686,26 +779,29 @@ export function CopilotStation({flight,locale,dock}:Props){
    const rows=(items:typeof control.holdings)=>items.slice(pageIndex*perPage,(pageIndex+1)*perPage).map(row=>({label:row.label.slice(0,100),qty:row.qty,box:row.box,...('suggested' in row?{suggested:row.suggested}:{})}));
    return {...summary,...(menu?{lines:menu.rows.map(r=>r.label).slice(0,6)}:{}),partner,switchable:true,tradeAction:{id:actionToken,...(control.partial&&!menu&&pageIndex===0?{remaining:control.partial.lot.quantity}:{}),prev:pageIndex>0,next:(pageIndex+1)*perPage<Math.max(control.purchases.length,control.holdings.length),action:menu?'buyer':control.action,buy:rows(control.purchases),sell:rows(control.holdings),buyers:menu?.rows.map(r=>r.label.slice(0,160))??[]}};
   }
-  const fallback:CompanionSummary={mode:flight.active||inbox?'flight':'personal',title:t('운항 부조종사','Flight copilot'),lines:[task,sale].filter(Boolean),guidance:{task:(task||sale||tradeBrief).slice(0,220),destination:destination?name(destination.locationId):tradeBrief,load:task.slice(0,220)},step,stepId};
+  const fallback:CompanionSummary={mode:flight.active||inbox?'flight':'personal',title:t('운항 네비게이션','Navigation'),lines:[task,sale].filter(Boolean),guidance:{task:(task||sale||tradeBrief).slice(0,220),destination:destination?name(destination.locationId):tradeBrief,load:task.slice(0,220)},step,stepId};
   const main=(selectedMode==='flight'||!selectedMode&&!!inbox)&&view?.mode!=='flight'?{...fallback,mode:'flight' as const,lines:task?[task]:[t('운송 시작 대기','Waiting for a haul')],guidance:{task,destination:destination?name(destination.locationId):''}}:view??fallback,notes=[...main.lines,...(!view||view.mode!=='flight'?[task]:[]),...(selectedMode==='flight'?[]:[sale||tradeBrief]),suggestion].filter(Boolean);
   const jump=visit?.jumps[run?.jump??0];
-  const events=jump||run?.finished?[]:(visit?.events??[]).filter(e=>(e.type==='pickup'||e.type==='delivery')&&!e.reservationContinuation);
+  const events=jump||run?.finished?[]:(destination?.events??[]).filter(e=>(e.type==='pickup'||e.type==='delivery')&&!e.reservationContinuation);
   const navigation=main.mode==='flight'&&run&&plan?{
    destination:(run.finished?'':jump?jump.exitName:destination?name(destination.locationId):'').slice(0,100),
+   departureId:!jump&&visit?.events.length&&visit.events.every(e=>e.type==='departure')?visit.locationId:undefined,
+   destinationId:jump?.exitId??destination?.locationId,targetVisit:run.index+(destination!==visit&&!jump?2:1),startedAt:run.since!==null&&run.started?run.startedAt??undefined:undefined,
    ship:shipLabel(plan.ship.id,plan.ship.name,locale).slice(0,100),shipArt:shipImageRecord(plan.ship.id)?.file??'',
-   visitNumber:Math.min(run.index+1,plan.visits.length),visitCount:plan.visits.length,finished:!!run.finished,route:run.finished?[]:visits.slice(0,3).map(v=>name(v.locationId).slice(0,100)),
+   visitNumber:Math.min(run.index+1,plan.visits.length),visitCount:plan.visits.length,finished:!!run.finished,route:run.finished?[]:visits.slice(0,256).map(v=>name(v.locationId).slice(0,100)),routeIds:run.finished?[]:visits.slice(0,256).map(v=>v.locationId),
    cargo:events.slice(0,128).map(e=>({action:e.type as 'pickup'|'delivery',item:tradeLabel(e.commodity,'goods',locale).slice(0,100),scu:e.pickupQuantityUnknown||!e.scu?null:e.scu})),
    extra:Math.max(0,events.length-128)
   }:undefined;
   return {...main,inbox:main.mode==='flight'?inbox:undefined,switchable:true,navigation,partner,lines:[...new Set(notes.length?notes:[recommendation])].slice(0,6),guidance:{...main.guidance,task:[main.guidance?.task,selectedMode==='flight'?'':sale,suggestion].filter(Boolean).join(' / ').slice(0,220)||recommendation.slice(0,220)}};
  }
- const status=useCompanionLink(enabled,{language:locale,receiptReadback:!!pending?.receipt,rideChat,display,receiptView,receiptHints,placePrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.placePrompt:undefined,quantityPrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.quantityPrompt:undefined,receiptFollowup:()=>!!filling.current&&filling.current.until>Date.now(),awaitingDetails:()=>manual.current?.stamp===live.current&&manual.current.until>Date.now()||unitFollowup.current?.stamp===actionId&&unitFollowup.current.until>Date.now(),proposal:pending&&pending.label.length<=210?pending.id:undefined,proposalText:pending?.label,execute,clear});
- const linkLabel:Record<string,string>={connected:t('앱 연결됨','App connected'),older:t('음성 편집은 앱 업데이트 필요','Update app for voice editing'),offline:t('네비게이터 연결 대기','Waiting for companion'),busy:t('다른 탭 연결 중','Connected in another tab'),upgrade:t('앱 업데이트 필요','App update required'),connecting:t('연결 중','Connecting')};
- return <><button type="button" className="copilot-open" onClick={()=>show(true)}>{t('부조종사','Copilot')}</button>{opened&&createPortal(<dialog className="copilot-dialog" ref={dialog} onClose={()=>show(false)} aria-labelledby="copilot-heading"><header><h2 id="copilot-heading">{t('운항 부조종사','Flight copilot')}</h2><button onClick={()=>dialog.current?.close()}>{t('닫기','Close')}</button></header>
+ const status=useCompanionLink(enabled,{language:locale,routeReadback:!!pending?.routeList,receiptReadback:!!pending?.receipt,rideChat:false,display,receiptView,receiptHints,placePrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.placePrompt:undefined,quantityPrompt:()=>filling.current&&filling.current.until>Date.now()?filling.current.quantityPrompt:undefined,receiptFollowup:()=>!!filling.current&&filling.current.until>Date.now(),awaitingDetails:()=>manual.current?.stamp===live.current&&manual.current.until>Date.now()||unitFollowup.current?.stamp===actionId&&unitFollowup.current.until>Date.now(),proposal:pending&&(pending.routeList||pending.label.length<=210)?pending.id:undefined,proposalText:pending?.label,execute,clear});
+ const linkLabel:Record<string,string>={connected:t('앱 연결됨','App connected'),older:t('음성 편집은 앱 업데이트 필요','Update app for voice editing'),offline:t('네비게이션 연결 대기','Waiting for companion'),busy:t('다른 탭 연결 중','Connected in another tab'),upgrade:t('앱 업데이트 필요','App update required'),connecting:t('연결 중','Connecting')};
+ return <><button type="button" className="copilot-open" onClick={()=>show(true)}>{t('네비게이션','Copilot')}</button>{opened&&createPortal(<dialog className="copilot-dialog" ref={dialog} onClose={()=>show(false)} aria-labelledby="copilot-heading"><header><h2 id="copilot-heading">{t('운항 네비게이션','Navigation')}</h2><button onClick={()=>dialog.current?.close()}>{t('닫기','Close')}</button></header>
  <p className="copilot-position">{task||sale||recommendation}</p>{task&&sale&&<p>{sale}</p>}
- <p>{t('수신 계약','Received contracts')} {flight.receipts.cards.length} · {enabled?linkLabel[status]:t('웹에서 사용 중','Web only')}</p><button aria-pressed={enabled} onClick={()=>{if(enabled)clear();setEnabled(!enabled);}}>{enabled?t('네비게이터 연결 해제','Disconnect STAM Navigator'):t('네비게이터 연결','Connect STAM Navigator')}</button>
- {chatEndpoint&&<label><input type="checkbox" checked={rideChat} onChange={e=>setRideChat(e.target.checked)}/>{t('온라인 자유 대화 · “잡담” 또는 “이어서”로 시작한 문장과 직전 문답을 전송합니다.','Online conversation · send “Chat” or “Follow up” requests with the previous exchange.')}</label>}
- <form onSubmit={e=>{e.preventDefault();if(input.trim())void execute('copilot-say:'+input.trim());setInput('');}}><label htmlFor="copilot-request">{t('부조종사에게 요청','Ask the copilot')}</label><div><input id="copilot-request" maxLength={160} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('로어빌 다음에 에어리어18 들러','Stop at Lorville')}/><button>{t('전달','Send')}</button></div></form>
+ <p>{t('수신 계약','Received contracts')} {flight.receipts.cards.length} · {enabled?linkLabel[status]:t('웹에서 사용 중','Web only')}</p><button aria-pressed={enabled} onClick={()=>{if(enabled)clear();setEnabled(!enabled);}}>{enabled?t('네비게이션 연결 해제','Disconnect STAM Navigation'):t('네비게이션 연결','Connect STAM Navigation')}</button>
+ <details><summary>{t('네비게이션 함선 목록','Navigation fleet')}</summary><label>{t('기종 찾기','Find a model')} <input value={shipQuery} onChange={e=>setShipQuery(e.target.value)} placeholder="M80, Gladius, Carrack"/></label><small>{findShip?fleetHits.length:navigationFleet.ships.length} {t('개 기종·파생형','models and variants')}</small>{findShip&&<ul style={{maxHeight:210,overflowY:'auto'}}>{fleetHits.map(ship=><li key={ship.id}>{en?ship.name:ship.ko+' · '+ship.name}</li>)}</ul>}</details>
+ <label><input type="checkbox" checked={social} onChange={e=>setSocial(e.target.checked)}/>{t("아재개그","Dad jokes")}</label>
+ <form onSubmit={e=>{e.preventDefault();if(input.trim())void execute('copilot-say:'+input.trim());setInput('');}}><label htmlFor="copilot-request">{t('네비게이션에 요청','Ask navigation')}</label><div><input id="copilot-request" maxLength={160} value={input} onChange={e=>setInput(e.target.value)} placeholder={t('로어빌 다음에 에어리어18 들러','Stop at Lorville')}/><button>{t('전달','Send')}</button></div></form>
  <div className="copilot-actions">{[t('다음에 뭐 해?','Next task'),t('매입 여유 추천','Recommend free space'),t('새 미션 등록','New mission'),t('받은 미션 추가','Add received contract'),...(flight.active?[t('미션 제외','Remove contract'),t('경로 다시 짜줘','Recalculate route')]:[]),...(goal&&flight.active?[t('판매처를 항로에 추가','Add sale stop')]:[])].map(s=><button key={s} onClick={()=>void execute('copilot-say:'+s)}>{s}</button>)}</div>
  <p role="status" className="copilot-answer">{answer}</p>{choices.map((c,i)=><button key={i} onClick={()=>void execute('copilot-say:'+String(i+1))}>{i+1}. {c.label}</button>)}{pending&&<div className="copilot-actions"><button onClick={()=>void execute('copilot-apply:'+pending.id)}>{t('적용','Apply')}</button><button onClick={()=>void execute('copilot-cancel:'+pending.id)}>{t('취소','Cancel')}</button></div>}</dialog>,document.body)}</>;
 }

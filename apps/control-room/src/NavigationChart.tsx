@@ -1,5 +1,5 @@
 import {useChartLook} from './use-chart-look';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import type {StarMap} from '../../../starmap.mjs';
 import type {FlightPlan,Point} from './flight-types';
 import type {Locale} from './navigation';
@@ -9,7 +9,8 @@ import {chartAppearance} from './chart-appearance';
 export type ChartCommand={serial:number;kind:'focus'|'leg'|'home'|'top'|'galaxy'|'system'|'zoom';id?:string;value?:number};
 export function NavigationChart({locale,plan,index=0,command,orbits=true,quality,look:requestedLook,onSelect,data:sourceData}:{locale:Locale;plan:FlightPlan|null;index?:number;command?:ChartCommand;orbits?:boolean;quality?:string;look?:'physical'|'hologram';onSelect?:(point:Point)=>void;data?:ReturnType<typeof currentLocationData>}){
  const preference=useChartLook(),look=requestedLook??preference.look;
- const locations=sourceData??currentLocationData();
+ const catalog=sourceData??currentLocationData(),origin=plan?.points.find(p=>p.id==='stam:flight-origin');
+ const locations=useMemo(()=>origin?{...catalog,locations:[...catalog.locations,origin]}:catalog,[catalog,origin]);
  const host=useRef<HTMLDivElement>(null),map=useRef<StarMap|null>(null),latest=useRef({plan,index,onSelect,orbits,quality});latest.current={plan,index,onSelect,orbits,quality};
  const savedView=useRef<ReturnType<StarMap['snapshotView']>|null>(null),lastCommand=useRef<number|undefined>(undefined);
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false);
@@ -37,7 +38,7 @@ export function NavigationChart({locale,plan,index=0,command,orbits=true,quality
   const view=map.current;if(!view||!command||!ready||lastCommand.current===command.serial)return;lastCommand.current=command.serial;
   if(command.kind==='focus'&&command.id)view.focus(command.id);
   else if(command.kind==='leg')view.focusLeg(command.value||0);
-  else if(command.kind==='system'&&command.id)view.setSystem(command.id);
+  else if(command.kind==='system'&&command.id){view.setSystem(command.id);view.home();}
   else if(command.kind==='home'||command.kind==='top')view.home(command.kind==='top');
   else if(command.kind==='galaxy')view.galaxy();
   else if(command.kind==='zoom')view.zoomBy(command.value||1);

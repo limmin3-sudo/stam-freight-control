@@ -1,0 +1,18 @@
+{
+  "terminus-depart": [
+    "터미너스로 퀀텀 이동을 시작합니다.",
+    "Starting quantum travel to Terminus."
+  ],
+  "terminus-arrive": [
+    "터미너스에 도착했습니다. 다음 목적지는 루인 스테이션입니다.",
+    "Arrived at Terminus. Next stop, Ruin Station."
+  ],
+  "ruin-depart": [
+    "루인 스테이션으로 퀀텀 이동을 시작합니다.",
+    "Starting quantum travel to Ruin Station."
+  ],
+  "ruin-arrive": [
+    "루인 스테이션에 도착했습니다.",
+    "Arrived at Ruin Station."
+  ]
+}

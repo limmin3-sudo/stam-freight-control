@@ -33,7 +33,7 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
   }
   if(d.mode==='flight'&&d.navigation){
    const n=d.navigation;
-   if(!Array.isArray(n.cargo)||n.cargo.length>128||!Array.isArray(n.route)||n.route.length>3||
+   if(!Array.isArray(n.cargo)||n.cargo.length>128||!Array.isArray(n.route)||n.route.length>256||
       !Number.isSafeInteger(n.extra)||n.extra<0||typeof n.finished!=='boolean')fail('invalid-navigation');
    const cargo=n.cargo.map(row=>{
     if(!row||!['pickup','delivery'].includes(row.action)||row.scu!==null&&(!Number.isFinite(row.scu)||row.scu<0))fail('invalid-navigation');
@@ -41,9 +41,14 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
    });
    next.navigation={destination:text(n.destination,100),ship:text(n.ship,100),shipArt:/^[a-z0-9-]+\.jpg$/.test(n.shipArt)?n.shipArt:'',
     cargo,route:n.route.map(v=>text(v,100)),extra:n.extra,finished:n.finished};
+   if(Array.isArray(n.routeIds)&&n.routeIds.length===n.route.length&&n.routeIds.every(id=>typeof id==='string'&&id.length>0&&id.length<=160))next.navigation.routeIds=n.routeIds.slice();
    if(Number.isSafeInteger(n.visitCount)&&Number.isSafeInteger(n.visitNumber)&&n.visitNumber>0&&n.visitNumber<=n.visitCount){
     next.navigation.visitCount=n.visitCount;next.navigation.visitNumber=n.visitNumber;
    }
+   if(Number.isSafeInteger(n.startedAt)&&n.startedAt>0)next.navigation.startedAt=n.startedAt;
+   if(Number.isSafeInteger(n.targetVisit)&&n.targetVisit>0&&n.targetVisit<=n.visitCount)next.navigation.targetVisit=n.targetVisit;
+   if(typeof n.departureId==='string')next.navigation.departureId=text(n.departureId,128);
+   if(typeof n.destinationId==='string')next.navigation.destinationId=text(n.destinationId,128);
   }
   if(d.partner==='operator'||d.partner==='navigator')next.partner=d.partner;
   if(d.mode==='flight'&&typeof d.stepId==='string'&&/^[0-9a-f-]{36}$/.test(d.stepId)&&['departure','pickup','delivery','jump','stop'].includes(d.step)){
@@ -65,6 +70,7 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
    }
    if(d.awaitingDetails===true)next.awaitingDetails=true;
    if(typeof d.proposal==='string'&&/^[a-f0-9-]{36}$/.test(d.proposal))next.proposal=d.proposal;
+   if(next.proposal&&d.routeReadback===true)next.routeReadback=true;
    if(next.proposal&&d.receiptReadback===true)next.receiptReadback=true;
    if(next.proposal&&d.proposalText!==undefined)next.proposalText=text(d.proposalText,210);
   }
@@ -75,12 +81,16 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
    }
   }
   if(d.answer&&Number.isSafeInteger(d.answer.id)&&d.answer.id>0)next.answer={id:d.answer.id,text:text(d.answer.text,240)};
+  if(next.answer&&Array.isArray(d.answer.quotes)&&d.answer.quotes.length>0&&d.answer.quotes.length<=2&&
+     d.answer.quotes.every(q=>q&&['buy','sell'].includes(q.side)&&Number.isFinite(q.price)&&q.price>0&&q.price<=9999999999.99)){
+   next.answer.quotes=d.answer.quotes.map(q=>({terminal:text(q.terminal,160),location:text(q.location,160),side:q.side,price:q.price}));
+  }
   session=value.session;sequence=value.sequence;receivedAt=clock();display=next;return {accepted:true};
  }
  return {publish,snapshot:()=>current(),
   enqueue(command){
    const d=current(),flight=typeof command==='string'&&command.startsWith('complete-flight:');
-   const quote=typeof command==='string'&&/^quote-(buy|sell):[1-9][0-9]{0,8}(:[1-9][0-9]{0,5})?$/.test(command);
+   const quote=typeof command==='string'&&/^quote-(buy|sell|both):[1-9][0-9]{0,8}(:[1-9][0-9]{0,5})?$/.test(command);
    const speech=typeof command==='string'&&/^copilot-say:[^\x00-\x1f\x7f]{1,160}$/u.test(command);
    const receipt=typeof command==='string'&&/^receipt-say:([a-f0-9-]{36}):[^\x00-\x1f\x7f]{1,160}$/u.exec(command);
    if(receipt&&!d?.copilot)return false;
@@ -95,6 +105,7 @@ export function createCompanionState({clock=Date.now,onCommand}={}){
    if(amendment&&(!d?.receiptReadback||amendment[1]!==d.proposal))return false;
    const decision=typeof command==='string'&&/^copilot-(apply|cancel):[a-f0-9-]{36}$/.test(command);
    if(speech&&/^(?:적용해줘|적용해|적용|확정해|확정|confirm|apply)[.!? ]*$/i.test(command.slice(12).trim()))return false;
+   if(speech&&d?.routeReadback)return false;
    if(speech&&d?.receiptReadback&&/^(?:(?:맞아|맞아요|맞습니다|정확해|correct|yes)[.!? ]*$|아니|정정|no\b|correction\b)/i.test(command.slice(12).trim()))return false;
    if((speech||decision)&&!d?.copilot)return false;
    if(decision&&(command.split(':')[1]!==d.proposal||queue.some(x=>x.command===command)))return false;

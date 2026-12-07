@@ -2,7 +2,7 @@
 // Discovery is restricted by the bridge to the public origin and a preflighted
 // client header. Snapshot/status reads still require the per-process bearer.
 export function connectLive({ onSnapshot, onStatus, onError, onDisconnect }) {
-  const local=location.hostname==='127.0.0.1'&&location.protocol==='http:',publicSite=location.origin==='https://limmin3-sudo.github.io'&&location.pathname.startsWith('/stam-freight-control/');
+  const local=/^http:\/\/127\.0\.0\.1:2345[89]$/.test(location.origin),publicSite=location.origin==='https://limmin3-sudo.github.io'&&location.pathname.startsWith('/stam-freight-control/');
   if(!local&&!publicSite)return null;
   const endpoint=local?location.origin:'http://127.0.0.1:23458',key='stam-local-log-pairing';
   const fragment=new URLSearchParams(location.hash.slice(1));
@@ -11,7 +11,7 @@ export function connectLive({ onSnapshot, onStatus, onError, onDisconnect }) {
   try { token ||= sessionStorage.getItem(key); } catch {}
   if(!/^[a-f\d]{64}$/.test(token||''))token=null;
   if(fragment.has('token')){fragment.delete('token');const rest=fragment.toString();history.replaceState(null,'',location.pathname+location.search+(rest?'#'+rest:''));}
-  const preview=local&&location.port==='23458'&&location.pathname.startsWith('/console/');
+  const preview=local&&location.pathname.startsWith('/console/');
   if(local&&!token&&!preview)return null;
   const remember=()=>{try{if(token)sessionStorage.setItem(key,token);else sessionStorage.removeItem(key);}catch{}};
   remember();

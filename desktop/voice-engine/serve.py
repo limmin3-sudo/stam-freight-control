@@ -115,7 +115,53 @@ def stop_with_navigator():
     os._exit(0)
 
 
+def numeric_phrase(value, lang, kind):
+    import re
+    if lang not in ("ko","en") or kind not in ("price","scu") or not re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,2})?",value):
+        raise ValueError("invalid numeric phrase")
+    integer, _, fraction = value.partition(".")
+    if lang=="en":
+        return value + (" credits per S C U." if kind=="price" else " S C U.")
+    digits="영일이삼사오육칠팔구"
+    def group(n):
+        parts=[]
+        for power,unit in [(1000,"천"),(100,"백"),(10,"십"),(1,"")]:
+            digit,n=divmod(n,power)
+            if digit: parts.append(("" if digit==1 and power>1 else digits[digit])+unit)
+        return "".join(parts)
+    n=int(integer)
+    whole="".join(group(v)+label for v,label in [(n//100000000,"억"),(n//10000%10000,"만"),(n%10000,"")] if v) or "영"
+    if fraction: whole+=" 점 "+" ".join(digits[int(d)] for d in fraction)
+    return whole+(" 에이 유 이 씨입니다." if kind=="price" else " 에스 씨 유입니다.")
+
+def numeric_worker():
+    import base64
+    import contextlib
+    # Native messages and model progress must not mix on the output pipe.
+    class Engine:
+        engine = None
+        render = SpeechServer.render
+    wrapper=Engine()
+    for line in sys.stdin:
+        try:
+            request=json.loads(line)
+            if request["kind"] == "speech":
+                phrase = base64.b64decode(request["value"], validate=True).decode("utf-8").strip()
+                if not phrase or len(phrase) > 480 or request["lang"] not in ("ko", "en"):
+                    raise ValueError("Invalid speech request")
+            else:
+                phrase = numeric_phrase(request["value"], request["lang"], request["kind"])
+            with contextlib.redirect_stdout(sys.stderr):
+                result=wrapper.render(phrase,request["lang"],"F2",1.05)
+            print("STAM-WAV "+base64.b64encode(result).decode("ascii"),flush=True)
+        except Exception as error:
+            print("STAM-ERROR "+type(error).__name__,flush=True)
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--numbers"]:
+        os.environ["OPENBLAS_NUM_THREADS"]="1"
+        numeric_worker()
+        sys.exit(0)
     if os.environ.get("STAM_VOICE_TEST_TRACE") and sys.stderr is not None:
         faulthandler.dump_traceback_later(20, repeat=True)
     os.environ["OPENBLAS_NUM_THREADS"] = "1"

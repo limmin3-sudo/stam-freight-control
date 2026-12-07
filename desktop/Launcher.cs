@@ -10,7 +10,8 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 internal static class Launcher {
-    const string WakeEvent="Local\\STAM-Freight-Control.Activate";
+    internal static bool FlightReview {get{var name=Path.GetFileNameWithoutExtension(Application.ExecutablePath);return name=="STAM-Flight"||name=="STAM-Flight-HUD"||name=="STAM-Navigation-Review"||name=="STAM-Navigation-Dock-Review";}}
+    static string WakeEvent {get{return FlightReview?"Local\\STAM-FlightReview.Activate":"Local\\STAM-Freight-Control.Activate";}}
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
     static void AllowExistingForeground(){
         if(Environment.OSVersion.Platform!=PlatformID.Win32NT)return;
@@ -20,6 +21,13 @@ internal static class Launcher {
     }
     static bool WakeExisting(){for(int attempt=0;attempt<20;attempt++){try{using(var signal=EventWaitHandle.OpenExisting(WakeEvent)){AllowExistingForeground();signal.Set();return true;}}catch(WaitHandleCannotBeOpenedException){Thread.Sleep(50);}catch(UnauthorizedAccessException){return false;}}return false;}
     [STAThread] static int Main(string[] args) {
+        if(args.Length==2 && args[0]=="--check-route-speech")return BridgeWindow.CheckRouteSpeech(args[1]);
+        if(args.Length==2 && args[0]=="--check-ruin-route")return BridgeWindow.CheckRuinRoute(args[1]);
+        if(args.Length==2 && args[0]=="--check-answer-display")return BridgeWindow.CheckAnswerDisplay(args[1]);
+        if(args.Length==2 && args[0]=="--check-app-chart"){Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return BridgeWindow.CheckAppChart(args[1]);}
+        if(args.Length==2 && args[0]=="--self-test-navigation-input"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return BridgeWindow.CheckNavigationInput(args[1]);}
+        if(args.Length==2 && args[0]=="--self-test-free-flight"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return BridgeWindow.CheckFreeMap(args[1]);}
+        if(args.Length==2 && args[0]=="--capture-free-flight"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);BridgeWindow.CaptureFreeMap(args[1]);return 0;}
         if (args.Length == 1 && args[0] == "--self-test") return SelfTest();
         if (args.Length == 1 && args[0] == "--self-test-window") {Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return BridgeWindow.CheckLifecycle()?0:1;}
         if (args.Length == 1 && args[0] == "--self-test-language") {Application.EnableVisualStyles();using(var window=new BridgeWindow(false))return window.CheckLanguages()?0:1;}
@@ -30,26 +38,20 @@ internal static class Launcher {
         if(args.Length==2&&args[0]=="--capture-design"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);try{BridgeWindow.CaptureDesign(args[1]);return 0;}catch(Exception error){Console.Error.WriteLine(error);return 1;}}
         if(args.Length==2&&args[0]=="--self-test-overlay"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);return CompanionOverlay.CheckNative(args[1]);}
         bool created;
-        using (var mutex = new Mutex(true, "Local\\STAM-Freight-Control", out created)) {
+        using (var mutex = new Mutex(true, FlightReview?"Local\\STAM-FlightReview":"Local\\STAM-Freight-Control", out created)) {
             if (!created) { if(WakeExisting())return 0;MessageBox.Show(BridgeWindow.ReadEnglish()?"STAM is already running. Open it from the STAM system tray icon.":"STAM이 이미 실행 중입니다. 트레이의 STAM 아이콘으로 연결 창을 열어 주십시오.", "STAM"); return 0; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,WakeEvent))
             using(var window=new BridgeWindow()) {
+                window.Shown+=(s,e)=>window.StartMicrophone();
                 var wake=ThreadPool.RegisterWaitForSingleObject(signal,(state,timedOut)=>window.ShowFromLauncher(),null,Timeout.Infinite,false);
-                var speech=StartBundledSpeech();
-                try{Application.Run(window);}finally{wake.Unregister(null);Stop(speech);}
+                if(FlightReview || (args.Length==1 && args[0]=="--free-flight"))window.Shown+=(s,e)=>window.OpenFreeMap();
+                
+                try{Application.Run(window);}finally{wake.Unregister(null);}
             }
         }
         return 0;
-    }
-    static Process StartBundledSpeech() {
-        string directory=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"voice");
-        var start=new ProcessStartInfo(Path.Combine(directory,"runtime","python.exe"),"-I -B -u \""+Path.Combine(directory,"serve.py")+"\""){
-            WorkingDirectory=directory, UseShellExecute=false, CreateNoWindow=true, RedirectStandardInput=true
-        };
-        try{return Process.Start(start);}
-        catch(System.ComponentModel.Win32Exception error){Trace.WriteLine(error.Message);return null;}
     }
     internal static Process StartBridge(string file, bool test) {
         string root = AppDomain.CurrentDomain.BaseDirectory;
@@ -57,6 +59,7 @@ internal static class Launcher {
         info.WorkingDirectory = Path.Combine(root,"app"); info.UseShellExecute=false; info.CreateNoWindow=true;
         info.RedirectStandardOutput=true; info.RedirectStandardError=true; info.RedirectStandardInput=true;
         info.StandardOutputEncoding=new System.Text.UTF8Encoding(false);info.StandardErrorEncoding=new System.Text.UTF8Encoding(false);
+        if(FlightReview)info.EnvironmentVariables["STAM_FLIGHT_REVIEW"]="1";
         info.EnvironmentVariables.Remove("NODE_OPTIONS"); info.EnvironmentVariables.Remove("NODE_PATH");
         return Process.Start(info);
     }
@@ -103,7 +106,7 @@ internal static class Launcher {
         } catch { return 1; } finally { Stop(child);File.Delete(file); }
     }
 }
-internal sealed class BridgeWindow : Form {
+internal sealed partial class BridgeWindow : Form {
     // Present the glass surfaces and their transparent child controls in one repaint.
     protected override CreateParams CreateParams {get{var p=base.CreateParams;p.ExStyle|=0x02000000;return p;}}
     readonly bool preview;
@@ -118,11 +121,10 @@ internal sealed class BridgeWindow : Form {
     readonly ToolTip hints=new ToolTip();
     readonly HoloLabel title=new HoloLabel(),subtitle=new HoloLabel(),state=new HoloLabel(),detail=new HoloLabel(),fileLabel=new HoloLabel(),filePath=new HoloLabel(),bytes=new HoloLabel(),updated=new HoloLabel(),footer=new HoloLabel();
     readonly DeckButton readContract=new DeckButton();
-    readonly DeckButton choose=new DeckButton(),search=new DeckButton(),open=new DeckButton(),disconnect=new DeckButton(),korean=new DeckButton(),mixedButton=new DeckButton(),englishButton=new DeckButton(),narratorButton=new DeckButton(),overlayButton=new DeckButton(),shortcutsButton=new DeckButton(),voiceButton=new DeckButton(),continuousButton=new DeckButton(),rideButton=new DeckButton();
+    readonly DeckButton choose=new DeckButton(),search=new DeckButton(),open=new DeckButton(),disconnect=new DeckButton(),languageButton=new DeckButton(),narratorButton=new DeckButton(),overlayButton=new DeckButton(),shortcutsButton=new DeckButton(),voiceButton=new DeckButton(),continuousButton=new DeckButton(),rideButton=new DeckButton();
     readonly string settings,languageSettings;
     CompanionOverlay overlay;
     readonly HoloLabel voiceFeedback=new HoloLabel();
-    Image brandLogo;
     readonly PartnerPortrait portrait=new PartnerPortrait(false);
     Panel flightHome,settingsPage;
     readonly DeckButton haulTab=new DeckButton(),tradeTab=new DeckButton();
@@ -148,14 +150,52 @@ internal sealed class BridgeWindow : Form {
         if(File.Exists(path))try{using(var im=Image.FromFile(path))shipImage.Image=new Bitmap(im);}catch(IOException){}catch(ArgumentException){}
     }
     void ChoosePage(bool tools){
-        settingsPage.Visible=tools;flightHome.Visible=!tools;
-        if(tools)settingsPage.BringToFront();else flightHome.BringToFront();
+        consolePage.Visible=!tools&&workspace!="deck";settingsPage.Visible=tools;flightHome.Visible=!tools&&!consolePage.Visible;
+        if(workspaceButtons[0]!=null)LabelWorkspaces();
+        if(tools)settingsPage.BringToFront();else if(consolePage.Visible)consolePage.BringToFront();else flightHome.BringToFront();
         settingsToggle.Text=tools?T("운항으로","Back to flight"):T("설정","Settings");
     }
+    readonly DeckButton inputButton=new DeckButton();
+    readonly ProgressBar inputLevel=new ProgressBar{Dock=DockStyle.Fill,Maximum=100};
+    void InputMenu(){
+        var current=Overlay();
+        var menu=new ContextMenuStrip();
+        Action<string,string> add=(title,name)=>{
+            var item=new ToolStripMenuItem(title){Checked=String.Equals(name,current.InputName),Enabled=current.CanSelectInput};
+            item.Click+=(s,e)=>{current.SelectInput(name);UpdateInput();};
+            menu.Items.Add(item);
+        };
+        add(T("Windows 기본 입력","Windows default input"),null);
+        var names=HeldMicrophone.Devices();
+        foreach(var name in names)if(!String.IsNullOrEmpty(name)&&Array.IndexOf(names,name)==Array.LastIndexOf(names,name))add(name,name);
+        menu.Closed+=(s,e)=>BeginInvoke((Action)(()=>menu.Dispose()));
+        menu.Show(inputButton,new Point(0,inputButton.Height));
+    }
+    void UpdateInput(){
+        string device=overlay==null?null:overlay.InputName;
+        inputButton.Text=T("입력 장치 ▾","Input device ▾");
+        hints.SetToolTip(inputButton,device??T("Windows 기본 입력","Windows default input"));
+        inputLevel.Value=overlay==null?0:Math.Max(0,Math.Min(100,overlay.InputPeak));
+        if(settingsPage.Visible&&overlay!=null){
+            string label=device??T("Windows 기본 입력","Windows default input");
+            voiceFeedback.Text=label+" · "+overlay.TalkStatus;
+            hints.SetToolTip(voiceFeedback,voiceFeedback.Text);
+        }
+    }
+    bool microphoneStarted;
+    internal void StartMicrophone(){var current=Overlay();microphoneStarted=true;current.RestoreMicrophone();}
     CompanionOverlay Overlay(){if(overlay==null||overlay.IsDisposed){
-        overlay=new CompanionOverlay(SendCommand,english,Path.GetDirectoryName(settings)){MixedNames=mixedNames};
+        overlay=new CompanionOverlay(SendCommand,english,Path.GetDirectoryName(settings)){MixedNames=mixedNames,AllFlightAnnouncements=()=>freeRun.AllFlightCues,MissionApproach=freeRun.MissionApproach};
+        overlay.RetryHangar=freeRun.RetryHangar;
+        overlay.AnswerDisplayed=ShowNavigationAnswer;
+        overlay.LiveDestination=()=>freeRun.Place(freeRun.AnswerDestination(),english);overlay.PlaceRecording=freeRun.AnswerPlaceClip;
+        overlay.LiveShip=()=>freeRun.Watching&&!String.IsNullOrEmpty(freeRun.CockpitChannel)?freeRun.CockpitName:null;
+        overlay.LiveShipLabel=()=>english?freeRun.CockpitName:freeRun.CockpitKo;
+        overlay.CatalogRecording=freeRun.CatalogRecording;
+        overlay.SetChatter=freeRun.SetChatter;overlay.ManualChatter=freeRun.Chatter;overlay.ChatterIsEnabled=()=>freeRun.ChatterEnabled;
         overlay.TalkChanged+=()=>{UpdateTools();voiceFeedback.Text=overlay.TalkStatus;hints.SetToolTip(voiceFeedback,voiceFeedback.Text);RenderNavigation();};
         overlay.DeckChanged+=RenderNavigation;voiceFeedback.Text=overlay.TalkStatus;
+        if(microphoneStarted)overlay.RestoreMicrophone();
         UpdateTools();
     }return overlay;}
     void SendCommand(string command){try{if(child!=null&&!child.HasExited){child.StandardInput.WriteLine(new JavaScriptSerializer().Serialize(new{type="command",command=command}));child.StandardInput.Flush();}}catch{}}
@@ -165,21 +205,23 @@ internal sealed class BridgeWindow : Form {
     string T(string ko,string en){return english?en:ko;}
     static HoloLabel Label(string text,float size,Color colour){return new HoloLabel{Text=text,Font=HoloFonts.At(size),ForeColor=colour,Dock=DockStyle.Fill,Margin=Padding.Empty};}
     void ApplyLanguage(){
-        korean.Text=T("한국어","Korean");englishButton.Text="English";mixedButton.Text=T("한영","Mixed");
+        UpdateInput();appUpdate.Text=T("업데이트","Update");
+        freeButton.Text=T("지도 열기","Open map");
+        languageButton.Text="Language";
         if(overlay!=null){overlay.Dispose();overlay=null;}
-        voiceFeedback.Text="";Text=T("STAM 네비게이터","STAM Navigator");
-        subtitle.Text="";ChoosePage(settingsPage.Visible&&settingsToggle.Tag!=null);homeOpen.Text=T("미션콘솔 열기","Mission console");homeOverlay.Text=T("게임 오버레이","Game overlay");
+        voiceFeedback.Text="";Text=T("STAM 네비게이션","STAM Navigation");
+        subtitle.Text="";if(consolePage.Visible)LoadConsole();ChoosePage(settingsPage.Visible&&settingsToggle.Tag!=null);homeOpen.Text=T("미션콘솔 열기","Mission console");homeOverlay.Text=T("게임 오버레이","Game overlay");
         readContract.Text=T("게임 계약 읽기","Read game contracts");choose.Text=T("파일 직접 선택","Choose Game.log");search.Text=T("자동으로 찾기","Find automatically");open.Text=T("미션콘솔 열기  ↗","Open mission console  ↗");disconnect.Text=manualStop?T("다시 연결","Reconnect"):T("연결 중지","Disconnect");
         footer.Text=T("창을 닫아도 트레이에서 수신합니다. 종료는 트레이 메뉴를 이용하세요.\n게임 로그는 읽기만 하며, 음성 완료는 연결한 STAM 운항에 반영됩니다.","Closing this window keeps the app in your system tray. Quit from its menu.\nRead-only game log access. Spoken confirmations update your linked STAM flight.");
-        mixedButton.Primary=mixedNames;mixedButton.Invalidate();korean.Primary=!english&&!mixedNames;englishButton.Primary=english;korean.Invalidate();englishButton.Invalidate();updated.Text="";RenderStatus(null);UpdateTools();BuildTray();
+        updated.Text="";RenderStatus(null);UpdateTools();BuildTray();
     }
     void UpdateTools(){
         homeMic.Text=T("마이크 · ","Mic · ")+(overlay!=null&&overlay.TestingMic?T("점검 취소","Cancel check"):overlay!=null&&overlay.Listening?T("녹음 중","Recording"):overlay!=null&&overlay.VoiceEnabled?T("연속 듣기","Listening"):T("입력 점검","Test input"));
         micResult.Text=overlay!=null?(overlay.TestingMic?overlay.TalkStatus:overlay.MicCheckStatus)??"":"";
         hints.SetToolTip(micResult,micResult.Text);
         UpdatePortrait(overlay!=null&&overlay.IsNavigator);narratorButton.Text=overlay!=null&&overlay.Narrator=="off"?T("음성 답변 꺼짐","Replies muted"):T("답변 목소리","Reply voice");
-        continuousButton.Text=overlay==null?T("연속 듣기 켜기","Listen continuously"):overlay.ContinuousLabel;
-        rideButton.Text=T("동승 모드","Ride along");rideButton.Primary=overlay!=null&&overlay.RideAlong;rideButton.Invalidate();
+        continuousButton.Text=T("열린 마이크","Open mic");
+        rideButton.Text=T("눌러서 말하기","Push to talk");rideButton.Primary=overlay!=null&&!overlay.OpenMicPreferred;rideButton.Invalidate();
         continuousButton.Primary=overlay!=null&&overlay.VoiceEnabled;continuousButton.Invalidate();
         overlayButton.Text=T("오버레이 표시/숨김","Show/hide overlay");shortcutsButton.Text=T("단축키 설정","Shortcut settings");voiceButton.Text=overlay==null?T("클릭해 말하기","Click to speak"):overlay.ButtonTalkLabel;voiceButton.Primary=overlay!=null&&overlay.Listening;voiceButton.Invalidate();}
     void SetLanguage(bool value,bool mixed=false,bool notifyConsole=true){
@@ -193,13 +235,14 @@ internal sealed class BridgeWindow : Form {
         english=value;
         mixedNames=mixed;
         ApplyLanguage();
+        if(microphoneStarted)Overlay();
         if(visible)Overlay().Toggle();
         if(!preview)try{
             Directory.CreateDirectory(Path.GetDirectoryName(languageSettings));
             File.WriteAllText(languageSettings,english?"en":mixedNames?"mix":"ko");
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
-    internal bool CheckLanguages(){SetLanguage(true);bool ok=Text=="STAM Navigator"&&open.Text=="Open mission console  ↗"&&choose.Text=="Choose Game.log";SetLanguage(false);return ok&&Text=="STAM 네비게이터"&&open.Text=="미션콘솔 열기  ↗"&&choose.Text=="파일 직접 선택"&&shortcutsButton.Text=="단축키 설정"&&voiceButton.Text=="클릭해 말하기"&&continuousButton.Text=="연속 듣기 켜기";}
+    internal bool CheckLanguages(){SetLanguage(true);bool ok=Text=="STAM Navigation"&&open.Text=="Open mission console  ↗"&&choose.Text=="Choose Game.log";SetLanguage(false);return ok&&Text=="STAM 네비게이션"&&open.Text=="미션콘솔 열기  ↗"&&choose.Text=="파일 직접 선택"&&shortcutsButton.Text=="단축키 설정"&&voiceButton.Text=="클릭해 말하기"&&continuousButton.Text=="열린 마이크";}
     internal static void CaptureDesign(string directory){
         Directory.CreateDirectory(directory);HoloFonts.CheckSelection(Path.Combine(directory,"font-selection.json"));
         foreach(bool en in new[]{false,true})using(var window=new BridgeWindow(en)){
@@ -229,39 +272,51 @@ internal sealed class BridgeWindow : Form {
         if(!languageOverride.HasValue)try{mixedNames=File.ReadAllText(languageSettings).Trim()=="mix";}catch(IOException){}
         HoloFonts.Load();AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;Font=HoloFonts.At(11);
         var workArea=Screen.FromPoint(Cursor.Position).WorkingArea;
-        MinimumSize=new Size(Math.Min(820,workArea.Width),Math.Min(600,workArea.Height));
-        Size=new Size(Math.Min(1000,workArea.Width),Math.Min(780,workArea.Height));StartPosition=FormStartPosition.Manual;
-        Location=new Point(workArea.Left+(workArea.Width-Width)/2,workArea.Top+(workArea.Height-Height)/2);BackColor=DeckTheme.Housing;ForeColor=Ink;DoubleBuffered=true;
+        MinimumSize=new Size(Math.Min(620,workArea.Width),Math.Min(600,workArea.Height));
+        InitialPlacement();ResizeEnd+=(s,e)=>SavePlacement();BackColor=DeckTheme.Housing;ForeColor=Ink;DoubleBuffered=true;
         try{Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{Icon=SystemIcons.Application;}
         var shell=new Panel{Dock=DockStyle.Fill,BackColor=DeckTheme.Housing,Padding=new Padding(1)};Controls.Add(shell);
-        var frame=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Margin=Padding.Empty};
-        frame.RowStyles.Add(new RowStyle(SizeType.Absolute,64));frame.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.Controls.Add(frame);
-        var mast=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=6,RowCount=1,Padding=new Padding(12,1,6,1),Margin=Padding.Empty};
+        var frame=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Margin=Padding.Empty};
+        frame.RowStyles.Add(new RowStyle(SizeType.Absolute,64));frame.RowStyles.Add(new RowStyle(SizeType.Absolute,40));frame.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.Controls.Add(frame);
+        var mast=new NavigationMast{Dock=DockStyle.Fill,ColumnCount=8,RowCount=1,Padding=new Padding(12,1,6,1),Margin=Padding.Empty};
         mast.RowStyles.Add(new RowStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,56));
-        mast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,108));foreach(int width in new[]{34,34,34})mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,width));
+        mast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,122));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,108));foreach(int width in new[]{40,34,34,34})mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,width));
         frame.Controls.Add(mast,0,0);
-        var pages=new Panel{Dock=DockStyle.Fill};frame.Controls.Add(pages);
+        mast.BackColor=Color.FromArgb(17,19,21);
+        mast.Paint+=(s,e)=>{using(var edge=new Pen(Color.FromArgb(91,81,65)))e.Graphics.DrawLine(edge,0,mast.Height-1,mast.Width,mast.Height-1);};
+        var pages=new Panel{Dock=DockStyle.Fill};frame.Controls.Add(pages,0,2);
+        SetupAnswerPanel(frame);
         settingsPage=new Panel{Dock=DockStyle.Fill,AutoScroll=true};flightHome=new Panel{Dock=DockStyle.Fill};
-        pages.Controls.Add(settingsPage);pages.Controls.Add(flightHome);
+        pages.Controls.Add(settingsPage);pages.Controls.Add(flightHome);SetupWorkspaces(frame,pages);
         var layout=new TableLayoutPanel{Dock=DockStyle.Top,Height=520,Margin=Padding.Empty,Padding=new Padding(10),ColumnCount=1,RowCount=6};
         foreach(int h in new[]{48,64,100,96,52})layout.RowStyles.Add(new RowStyle(SizeType.Absolute,h));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));settingsPage.Controls.Add(layout);
         var logo=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,Margin=new Padding(0,6,8,6),BackColor=Color.Transparent};
-        try{using(var source=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","assets","stam-logo-transparent.png")))brandLogo=new Bitmap(source);logo.Image=brandLogo;}catch{}
-        mast.Controls.Add(logo,0,0);
-        var wordmark=new Label{Text="STAM Navigator",AutoSize=false,Dock=DockStyle.Fill,Margin=Padding.Empty,TextAlign=ContentAlignment.MiddleLeft,Font=HoloFonts.At(16,true),ForeColor=Ink};
+        logo.AccessibleName="STAM";mast.Controls.Add(logo,0,0);
+        var wordmark=new Panel{BackColor=Color.Transparent,Dock=DockStyle.Fill,Margin=Padding.Empty,AccessibleName="STAM FREIGHT DIVISION"};
         mast.Controls.Add(wordmark,1,0);
+        var arrange=new Button{Text="◧",AccessibleName=T("창 배치","Window layout"),Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Ink};
+        arrange.FlatAppearance.BorderSize=0;arrange.Click+=(s,e)=>PlacementMenu(arrange);hints.SetToolTip(arrange,T("창 배치 · 절반 또는 최대화","Window layout · half or maximize"));mast.Controls.Add(arrange,4,0);
         var windowControls=new List<Button>();
         foreach(string symbol in new[]{"−","□","×"}){
-            var b=new Button{Text=symbol,Font=new Font("Segoe UI",12),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Muted,Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),TabStop=true};b.FlatAppearance.BorderSize=0;windowControls.Add(b);mast.Controls.Add(b,2+windowControls.Count,0);
+            var b=new Button{Text=symbol,Font=new Font("Segoe UI",12),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Muted,Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),TabStop=true};b.FlatAppearance.BorderSize=0;windowControls.Add(b);mast.Controls.Add(b,4+windowControls.Count,0);
         }
         windowControls[0].AccessibleName=T("최소화","Minimize");windowControls[0].Click+=(a,e)=>WindowState=FormWindowState.Minimized;
-        Action maximize=()=>{MaximizedBounds=Screen.FromControl(this).WorkingArea;WindowState=WindowState==FormWindowState.Maximized?FormWindowState.Normal:FormWindowState.Maximized;};
+        Action maximize=ToggleDeckSize;
         windowControls[1].AccessibleName=T("최대화 또는 복원","Maximize or restore");windowControls[1].Click+=(a,e)=>maximize();
         windowControls[2].AccessibleName=T("트레이로 닫기","Close to tray");windowControls[2].Click+=(a,e)=>Close();
-        FlightChrome.Attach(this,null,mast,logo,wordmark);
+        FlightChrome.Attach(this,SavePlacement,mast,logo,wordmark);
 
-        var languages=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,Margin=new Padding(0,5,0,0),BackColor=Color.Transparent};korean.Text="한국어";mixedButton.Text="한영";englishButton.Text="English";
-        foreach(var b in new[]{korean,mixedButton,englishButton}){b.Size=new Size(62,35);b.Margin=new Padding(3);languages.Controls.Add(b);}layout.Controls.Add(languages);settingsToggle.Dock=DockStyle.Fill;settingsToggle.Margin=new Padding(4,9,2,9);mast.Controls.Add(settingsToggle,2,0);settingsToggle.Click+=(a,e)=>{settingsToggle.Tag=true;ChoosePage(!settingsPage.Visible);};
+        languageButton.Dock=DockStyle.Fill;languageButton.Margin=new Padding(3,14,3,14);
+        languageButton.AccessibleName="Language";mast.Controls.Add(languageButton,2,0);
+        var languageMenu=new ContextMenuStrip{ShowImageMargin=false,ShowCheckMargin=true,BackColor=Color.FromArgb(30,31,30),ForeColor=DeckTheme.Ink,Font=HoloFonts.At(11)};
+        foreach(string label in new[]{"한국어","한영","English"})languageMenu.Items.Add(label,null,(a,e)=>SetLanguage(label=="English",label=="한영"));
+        languageMenu.Opening+=(a,e)=>{int selected=english?2:mixedNames?1:0;for(int i=0;i<3;i++)((ToolStripMenuItem)languageMenu.Items[i]).Checked=i==selected;};
+        languageButton.ContextMenuStrip=languageMenu;
+        languageButton.Click+=(a,e)=>languageMenu.Show(languageButton,0,languageButton.Height);languageButton.Disposed+=(a,e)=>languageMenu.Dispose();
+        settingsToggle.Dock=DockStyle.Fill;settingsToggle.Margin=new Padding(4,14,2,14);mast.Controls.Add(settingsToggle,3,0);settingsToggle.Click+=(a,e)=>{settingsToggle.Tag=true;ChoosePage(!settingsPage.Visible);};
+        mast.SizeChanged+=(s,e)=>{bool narrow=mast.ClientSize.Width<800;mast.ColumnStyles[0].Width=narrow?48:56;mast.ColumnStyles[3].Width=narrow?70:108;mast.ColumnStyles[2].Width=narrow?98:122;};
+        var updateRow=new FlowLayoutPanel{Dock=DockStyle.Fill,BackColor=Color.Transparent};
+        layout.Controls.Add(updateRow);AddUpdateControls(updateRow);
         var home=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(12)};
         foreach(int h in new[]{132,42,40,34})home.RowStyles.Add(new RowStyle(SizeType.Absolute,h));home.RowStyles.Add(new RowStyle(SizeType.Percent,100));home.RowStyles.Add(new RowStyle(SizeType.Absolute,54));home.RowStyles.Add(new RowStyle(SizeType.Absolute,58));flightHome.Controls.Add(home);
         var hero=new LinkCard{Instrument=false,Dock=DockStyle.Fill,ColumnCount=3,RowCount=3,Padding=new Padding(18,10,10,10)};
@@ -280,15 +335,15 @@ internal sealed class BridgeWindow : Form {
         haulTab.Click+=(a,e)=>{if(overlay!=null)overlay.SelectMode(false);};tradeTab.Click+=(a,e)=>{if(overlay!=null)overlay.SelectMode(true);};
         manifest.Dock=DockStyle.Fill;manifest.IntegralHeight=false;manifest.Font=HoloFonts.At(15);manifest.DrawMode=DrawMode.OwnerDrawFixed;manifest.ItemHeight=40;manifest.DrawItem+=DrawManifest;manifest.HorizontalScrollbar=true;manifest.BorderStyle=BorderStyle.None;manifest.BackColor=Color.FromArgb(40,43,39);manifest.ForeColor=Ink;home.Controls.Add(manifest);
         var bottom=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2};bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,160));Setup(shipLabel,12,Muted);bottom.Controls.Add(shipLabel);complete.Primary=true;complete.Dock=DockStyle.Fill;complete.Click+=(a,e)=>{if(overlay!=null)overlay.CompleteCurrent();};bottom.Controls.Add(complete);home.Controls.Add(bottom);
-        var rail=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3};rail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));Setup(routeLabel,12,Muted);rail.Controls.Add(routeLabel);homeOverlay.Dock=homeOpen.Dock=DockStyle.Fill;rail.Controls.Add(homeOverlay);rail.Controls.Add(homeOpen);homeOpen.Click+=(a,e)=>Open();homeOverlay.Click+=(a,e)=>Overlay().ToggleFromNavigator();home.Controls.Add(rail);
+        SetupFreeMap();var rail=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=4};rail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));rail.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,134));Setup(routeLabel,12,Muted);rail.Controls.Add(routeLabel);rail.Controls.Add(freeButton);homeOverlay.Dock=homeOpen.Dock=DockStyle.Fill;rail.Controls.Add(homeOverlay);rail.Controls.Add(homeOpen);homeOpen.Click+=(a,e)=>Open();homeOverlay.Click+=(a,e)=>ToggleFreeMap();home.Controls.Add(rail);
         var actions=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=5,Margin=Padding.Empty,BackColor=shell.BackColor};
         foreach(float width in new[]{20f,20f,17f,20f,23f})actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,width));
-        foreach(var button in new[]{open,choose,search,disconnect,korean,mixedButton,englishButton,narratorButton,overlayButton,shortcutsButton,voiceButton,continuousButton,rideButton}){button.Font=HoloFonts.At(13);}
+        foreach(var button in new[]{open,choose,search,disconnect,languageButton,narratorButton,overlayButton,shortcutsButton,voiceButton,continuousButton,rideButton}){button.Font=HoloFonts.At(13);}
         foreach(var b in new[]{voiceButton,continuousButton,rideButton,readContract,open}){b.Dock=DockStyle.Fill;b.Margin=new Padding(0,0,8,12);actions.Controls.Add(b);}open.Margin=new Padding(0,0,0,12);layout.Controls.Add(actions);
         var tools=new LinkCard{Dock=DockStyle.Fill,Padding=new Padding(16,10,16,12),ColumnCount=3,RowCount=2,Margin=new Padding(0,0,0,14)};
         tools.RowStyles.Add(new RowStyle(SizeType.Absolute,26));tools.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        tools.Controls.Add(Label("OVERLAY & VOICE",11,DeckTheme.Platinum),0,0);Setup(voiceFeedback,11,DeckTheme.Platinum);tools.Controls.Add(voiceFeedback,1,0);tools.SetColumnSpan(voiceFeedback,2);
-        int toolIndex=0;foreach(var b in new[]{narratorButton,overlayButton,shortcutsButton}){tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,1));b.Dock=DockStyle.Fill;b.Margin=new Padding(0,0,6,0);tools.Controls.Add(b,toolIndex++,1);}layout.Controls.Add(tools);
+        tools.Controls.Add(Label("OVERLAY & VOICE",11,DeckTheme.Platinum),0,0);Setup(voiceFeedback,11,DeckTheme.Platinum);tools.Controls.Add(voiceFeedback,1,0);tools.SetColumnSpan(voiceFeedback,2);tools.Controls.Add(inputLevel,3,0);inputButton.Click+=(s,e)=>InputMenu();
+        int toolIndex=0;tools.ColumnCount=4;foreach(var b in new[]{inputButton,narratorButton,overlayButton,shortcutsButton}){tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,1));b.Dock=DockStyle.Fill;b.Margin=new Padding(0,0,6,0);tools.Controls.Add(b,toolIndex++,1);}layout.Controls.Add(tools);
         var file=new LinkCard{Dock=DockStyle.Fill,Padding=new Padding(16,12,16,12),ColumnCount=3,RowCount=3,Margin=new Padding(0,0,0,12)};
         foreach(float width in new[]{50f,20f,30f})file.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,width));
         file.RowStyles.Add(new RowStyle(SizeType.Absolute,25));file.RowStyles.Add(new RowStyle(SizeType.Absolute,28));file.RowStyles.Add(new RowStyle(SizeType.Percent,100));
@@ -298,33 +353,30 @@ internal sealed class BridgeWindow : Form {
         var fileActions=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=3,Margin=Padding.Empty,BackColor=shell.BackColor};
         foreach(var b in new[]{search,choose,disconnect}){fileActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,1));b.Dock=DockStyle.Fill;b.Margin=new Padding(0,0,6,12);fileActions.Controls.Add(b);}layout.Controls.Add(fileActions);
         narratorButton.Click+=(s,e)=>guidanceMenu.DropDown.Show(narratorButton,new Point(0,narratorButton.Height));
-        overlayButton.Click+=(s,e)=>Overlay().Toggle();shortcutsButton.Click+=(s,e)=>Overlay().Configure();voiceButton.Click+=(s,e)=>Overlay().ToggleButtonTalk();hints.SetToolTip(voiceButton,T("한 번 눌러 녹음을 시작하고 다시 눌러 전송하세요. 게임에서는 설정한 말하기 버튼을 누른 채 바로 질문하세요.","Click to record and click again to send. In game, hold the talk shortcut and ask directly."));continuousButton.Click+=(s,e)=>Overlay().ToggleVoice();rideButton.Click+=(s,e)=>Overlay().ToggleRideAlong();hints.SetToolTip(rideButton,T("호출 없이 질문하고 가벼운 잡담을 나눕니다. 다시 누르면 호출어 듣기로 돌아갑니다.","Ask directly and chat. Click again to return to wake-word listening."));
+        overlayButton.Click+=(s,e)=>Overlay().Toggle();shortcutsButton.Click+=(s,e)=>Overlay().Configure();voiceButton.Click+=(s,e)=>Overlay().ToggleButtonTalk();hints.SetToolTip(voiceButton,T("한 번 눌러 녹음을 시작하고 다시 눌러 전송하세요. 게임에서는 설정한 말하기 버튼을 누른 채 바로 질문하세요.","Click to record and click again to send. In game, hold the talk shortcut and ask directly."));continuousButton.Click+=(s,e)=>Overlay().SelectMicrophone(true);rideButton.Click+=(s,e)=>Overlay().SelectMicrophone(false);hints.SetToolTip(rideButton,T("게임에서 말하기 버튼을 누른 동안만 듣습니다.","Listen only while the talk button is held in game."));
         Setup(footer,12,Muted);layout.Controls.Add(footer);
-        mixedButton.Click+=(s,e)=>SetLanguage(false,true);korean.Click+=(s,e)=>SetLanguage(false);englishButton.Click+=(s,e)=>SetLanguage(true);choose.Click+=(s,e)=>SelectLog();search.Click+=(s,e)=>Start("--auto");open.Click+=(s,e)=>Open();readContract.Click+=(s,e)=>Open(true);disconnect.Click+=(s,e)=>{if(manualStop)Start(selected);else{manualStop=true;StopChild();phase="stopped";ApplyLanguage();}};
+        choose.Click+=(s,e)=>SelectLog();search.Click+=(s,e)=>Start("--auto");open.Click+=(s,e)=>Open();readContract.Click+=(s,e)=>Open(true);disconnect.Click+=(s,e)=>{if(manualStop)Start(selected);else{manualStop=true;StopChild();phase="stopped";ApplyLanguage();}};
         retry.Tick+=(s,e)=>{retry.Stop();if(!manualStop&&!quitting)Start(selected,false);};
         tray.Icon=Icon;tray.DoubleClick+=(s,e)=>Reveal();ApplyLanguage();
-        Shown+=(s,e)=>{if(preview)return;Overlay();tray.Visible=true;try{string prior=File.ReadAllText(settings).Trim();if(Path.IsPathRooted(prior)&&prior.EndsWith(".log",StringComparison.OrdinalIgnoreCase))selected=prior;}catch{}Start(selected);};
-        FormClosing+=(s,e)=>{if(Environment.GetEnvironmentVariable("STAM_WINDOW_QA")=="1")Console.Error.WriteLine("Closing: reason="+e.CloseReason+" preview="+preview+" quitting="+quitting);if(!preview&&!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();return;}quitting=true;StopChild();tray.Visible=false;};
+        Shown+=(s,e)=>{if(preview)return;OpenFreeMap();Overlay();tray.Visible=true;try{string prior=File.ReadAllText(settings).Trim();if(Path.IsPathRooted(prior)&&File.Exists(prior)&&prior.EndsWith(".log",StringComparison.OrdinalIgnoreCase))selected=prior;}catch{}Start(selected);};
+        FormClosing+=(s,e)=>{SavePlacement();if(Environment.GetEnvironmentVariable("STAM_WINDOW_QA")=="1")Console.Error.WriteLine("Closing: reason="+e.CloseReason+" preview="+preview+" quitting="+quitting);if(!preview&&!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();return;}quitting=true;StopChild();tray.Visible=false;};
     }
     static void Setup(HoloLabel label,float size,Color colour){label.Dock=DockStyle.Fill;label.Margin=Padding.Empty;label.Font=HoloFonts.At(size);label.ForeColor=colour;}
     ToolStripMenuItem guidanceMenu;
-    void BuildTray(){var previous=tray.ContextMenuStrip;var menu=new ContextMenuStrip();menu.Items.Add(T("네비게이터 열기","Open STAM Navigator"),null,(s,e)=>Reveal());menu.Items.Add(T("게임 계약 읽기","Read game contracts"),null,(s,e)=>Open(true));menu.Items.Add(T("미션콘솔 열기","Open mission console"),null,(s,e)=>Open());menu.Items.Add(T("오버레이 표시/숨김","Show/hide overlay"),null,(s,e)=>Overlay().Toggle());menu.Items.Add(T("오버레이 클릭 통과/조작 전환","Toggle overlay click-through/input"),null,(s,e)=>Overlay().ToggleInput());menu.Items.Add(T("단축키 설정","Shortcut settings"),null,(s,e)=>Overlay().Configure());var guidance=guidanceMenu=new ToolStripMenuItem(T("음성 안내","Spoken guidance"));menu.Items.Add(guidance);
-        foreach(var style in new[]{"off","partner","supertonic-female","supertonic-male","female","male"}){
+    void BuildTray(){var previous=tray.ContextMenuStrip;var menu=new ContextMenuStrip();menu.Items.Add(T("네비게이션 열기","Open STAM Navigation"),null,(s,e)=>Reveal());menu.Items.Add(T("게임 계약 읽기","Read game contracts"),null,(s,e)=>Open(true));menu.Items.Add(T("미션콘솔 열기","Open mission console"),null,(s,e)=>Open());menu.Items.Add(T("오버레이 표시/숨김","Show/hide overlay"),null,(s,e)=>Overlay().Toggle());menu.Items.Add(T("오버레이 클릭 통과/조작 전환","Toggle overlay click-through/input"),null,(s,e)=>Overlay().ToggleInput());menu.Items.Add(T("단축키 설정","Shortcut settings"),null,(s,e)=>Overlay().Configure());var guidance=guidanceMenu=new ToolStripMenuItem(T("음성 안내","Spoken guidance"));menu.Items.Add(guidance);
+        foreach(var style in new[]{"navigation","off"}){
             string choice=style;
-            var item=new ToolStripMenuItem(style=="off"?T("끄기","Off"):style=="partner"?T("파트너 음성 · 실시간 정보는 Supertonic","Partner voice · live details via Supertonic"):style=="supertonic-female"?T("Supertonic 여성 · 애니풍","Supertonic female · upbeat"):style=="supertonic-male"?T("Supertonic 남성 · 정중한 다나까체","Supertonic male · formal"):style=="female"?T("Windows 여성 · 애니풍","Windows female · upbeat"):T("Windows 남성 · 다나까체","Windows male · formal"));
+            var item=new ToolStripMenuItem(style=="off"?T("끄기","Off"):T("STAM 네비게이션","STAM Navigation"));
             item.Click+=(s,e)=>{var target=Overlay();target.SetNarrator(choice);if(choice!="off")target.PreviewNarrator();};
             guidance.DropDownItems.Add(item);
             guidance.DropDownOpening+=(s,e)=>item.Checked=(Overlay().Narrator==choice);
         }
         guidance.DropDownItems.Add(new ToolStripSeparator());
         guidance.DropDownItems.Add(T("예시 항로 미리 듣기","Preview a route announcement"),null,(s,e)=>Overlay().PreviewNarrator());
-        guidance.DropDownItems.Add(T("실시간 음성 안내","About live speech"),null,(s,e)=>MessageBox.Show(T(
-            "한국어와 영어 실시간 음성은 네비게이터에 포함되어 있습니다. 파트너 음성을 선택하고 예시 항로를 미리 들어 보세요. 웹에서 실시간 답변을 들을 때도 네비게이터를 켜 두세요.",
-            "Korean and English speech is included with Navigator. Select Partner voice and preview a route. Keep Navigator running for spoken replies on the website."),"STAM · Supertonic"));
-        var voiceItem=new ToolStripMenuItem(T("연속 듣기","Continuous listening"));menu.Opening+=(s,e)=>{voiceItem.Checked=overlay!=null&&overlay.VoiceEnabled;};voiceItem.Click+=(s,e)=>{Overlay().ToggleVoice();voiceItem.Checked=Overlay().VoiceEnabled;UpdateTools();};menu.Items.Add(voiceItem);menu.Items.Add(new ToolStripSeparator());menu.Items.Add(T("앱 종료 · 로그 연결 종료","Quit app · Disconnect"),null,(s,e)=>Quit());tray.ContextMenuStrip=menu;if(previous!=null)previous.Dispose();}
-    internal void ShowFromLauncher(){UI(Reveal);}
+        var voiceItem=new ToolStripMenuItem(T("열린 마이크","Open mic"));menu.Opening+=(s,e)=>{voiceItem.Checked=overlay!=null&&overlay.VoiceEnabled;};voiceItem.Click+=(s,e)=>{Overlay().ToggleVoice();voiceItem.Checked=Overlay().VoiceEnabled;UpdateTools();};menu.Items.Add(voiceItem);menu.Items.Add(new ToolStripSeparator());menu.Items.Add(T("앱 종료 · 로그 연결 종료","Quit app · Disconnect"),null,(s,e)=>Quit());tray.ContextMenuStrip=menu;if(previous!=null)previous.Dispose();}
+    internal void ShowFromLauncher(){UI(()=>{Reveal();if(Launcher.FlightReview)OpenFreeMap();});}
     void Quit(){if(IsDisposed)return;quitting=true;Close();}
-    void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
+    void Reveal(){Show();if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;Activate();}
     void SelectLog(){using(var dialog=new OpenFileDialog{Title=T("Game.log 선택 · 읽기 전용","Choose Game.log · Read only"),Filter="Game.log|Game.log|Log files (*.log)|*.log",CheckFileExists=true}){if(File.Exists(selected))dialog.FileName=selected;if(dialog.ShowDialog()==DialogResult.OK)Start(dialog.FileName);}}
     void Start(string file,bool reset=true){
         StopChild();selected=file;manualStop=false;if(reset)failures=0;phase="starting";ApplyLanguage();
@@ -340,14 +392,46 @@ internal sealed class BridgeWindow : Form {
     void Receive(string line){
         try{
             var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(line);string type=Convert.ToString(data["type"]);
+            if(type=="hud-sampled"){
+                if(Convert.ToInt64(data["at"])==sampleAt){
+                    sampleAt=0;if(Convert.ToBoolean(data["accepted"]))lastHudFix=DateTime.UtcNow;
+                    if(Convert.ToBoolean(data["accepted"]))lastBasic=DateTime.MinValue;
+                }
+                return;
+            }
+            if(type=="map-leg"){freeRun.ReadMapLeg(data);return;}
+            if(type=="hud-basic"){lastBasic=DateTime.UtcNow;return;}
+            if(type=="free-flight"){
+                var previous=freeRun.ShipAt;freeRun.Read(data);
+                if(freeRun.ShipAt!=previous){
+                    if(largeChart!=null&&largeChart.Visible)largeChart.RefreshRun();
+                    if(cockpitChart!=null&&cockpitChart.Visible)cockpitChart.RefreshRun();
+                }
+                return;
+            }
             if(type=="contract-read"){Overlay().ContractNotice(data);return;}
             if(type=="display"){
                 object languageValue;
                 var display=data["display"] as Dictionary<string,object>;
+                object navValue;
+                var nav=display!=null&&display.TryGetValue("navigation",out navValue)?navValue as Dictionary<string,object>:null;
+                object finished,displayMode;
+                freeRun.ContractNavigating=nav!=null&&display.TryGetValue("mode",out displayMode)&&Convert.ToString(displayMode)=="flight"&&
+                    (!nav.TryGetValue("finished",out finished)||!Convert.ToBoolean(finished))&&nav.ContainsKey("destinationId");
+                freeRun.MissionDestination=freeRun.ContractNavigating&&nav.ContainsKey("destination")?Convert.ToString(nav["destination"]):null;
+                object routeNames,cargoRows;
+                freeRun.SyncMission(freeRun.ContractNavigating?nav:null);
+                freeRun.ChartMission=freeRun.ContractNavigating?(object)new {destinationId=nav["destinationId"],destination=freeRun.MissionDestination,
+                    route=nav.TryGetValue("route",out routeNames)?routeNames:new string[0],cargo=nav.TryGetValue("cargo",out cargoRows)?cargoRows:new object[0]}:null;
+                freeRun.MissionTask=null;
+                object guidanceValue;
+                if(freeRun.ContractNavigating&&display.TryGetValue("guidance",out guidanceValue)){
+                    var guidance=guidanceValue as Dictionary<string,object>;
+                    if(guidance!=null&&guidance.ContainsKey("task"))freeRun.MissionTask=Convert.ToString(guidance["task"]);
+                }
                 string linked=display!=null&&display.TryGetValue("language",out languageValue)?Convert.ToString(languageValue):null;
                 languageLinked=linked=="en"||linked=="ko"||linked=="mix";
-                if(languageLinked){
-                    if(requestedLinkLanguage!=null&&linked!=requestedLinkLanguage&&DateTime.UtcNow<languageRequestUntil)return;
+                if(languageLinked&&(requestedLinkLanguage==null||linked==requestedLinkLanguage||DateTime.UtcNow>=languageRequestUntil)){
                     requestedLinkLanguage=null;
                     SetLanguage(linked=="en",linked=="mix",false);
                 }
@@ -357,7 +441,7 @@ internal sealed class BridgeWindow : Form {
                 }return;
             }
             if(type=="ready"){
-                pairedAddress=Launcher.ReadUrl(line);failures=0;selected=Convert.ToString(data["file"]);phase="starting";
+                pairedAddress=Launcher.ReadUrl(line);previousPairedOrigin=ConsoleOrigin();LoadConsole();failures=0;selected=Convert.ToString(data["file"]);phase="starting";
                 try{Directory.CreateDirectory(Path.GetDirectoryName(settings));File.WriteAllText(settings,selected);}catch{}
             }else if(type=="status")phase=Convert.ToString(data["phase"]);
             else if(type=="discovery")phase=Convert.ToString(data["phase"]);
@@ -386,7 +470,7 @@ internal sealed class BridgeWindow : Form {
         bool live=overlay!=null&&overlay.HasDisplay;
         haulTab.Text=T("운송","Haul");tradeTab.Text=T("무역","Trade");haulTab.Enabled=tradeTab.Enabled=live&&overlay.CanSwitchMode;haulTab.Primary=live&&overlay.InFlight;tradeTab.Primary=live&&!overlay.InFlight;haulTab.Invalidate();tradeTab.Invalidate();
         state.Text=!String.IsNullOrWhiteSpace(destination)?destination:live?(overlay.InFlight?T("운송 안내","Flight guidance"):T("무역 안내","Trade guidance")):T("운항 대기","Waiting for flight");
-        detail.Text=!live?T("웹 부조종사에서 네비게이터를 연결하세요.","Connect STAM Navigator from the web copilot."):overlay.PartnerSpeaking?overlay.NavigationText:"";
+        detail.Text=!live?T("웹 네비게이션에서 네비게이션를 연결하세요.","Connect STAM Navigation from web navigation."):overlay.PartnerSpeaking?overlay.NavigationText:overlay.InFlight?overlay.NextInstruction:"";
         hints.SetToolTip(detail,detail.Text);
         flightSection.Text=live&&overlay.InFlight?T("이번 거점 작업","Work at this stop")+overlay.LoadSummary:T("현재 작업","Current work");
         var rows=live?overlay.CargoRows():new List<string>();
@@ -394,7 +478,9 @@ internal sealed class BridgeWindow : Form {
         if(rows.Count==0)rows.Add(T("미션콘솔에서 계약을 선택하고 운송을 시작하세요.","Select your contracts and start a haul in Mission Console."));
         string key=String.Join("\n",rows.ToArray());
         if(key!=lastRows){lastRows=key;manifest.BeginUpdate();manifest.Items.Clear();manifest.Items.AddRange(rows.ToArray());manifest.EndUpdate();}
-        shipLabel.Text=live?overlay.DeckValue("ship"):"";if(shipLabel.Text.Length==0)shipLabel.Text=subtitle.Text;routeLabel.Text=live?overlay.Route:"";hints.SetToolTip(routeLabel,routeLabel.Text);
+        shipLabel.Text=live?overlay.DeckValue("ship"):"";if(shipLabel.Text.Length==0)shipLabel.Text=subtitle.Text;
+        if(live&&!String.IsNullOrEmpty(overlay.ObservedPosition))shipLabel.Text=overlay.ObservedPosition+"   ·   "+shipLabel.Text;
+        hints.SetToolTip(shipLabel,shipLabel.Text);routeLabel.Text=live?overlay.Route:"";hints.SetToolTip(routeLabel,routeLabel.Text);
         complete.Visible=live&&overlay.HasStep;complete.Enabled=live&&overlay.CanComplete;complete.Text=live?overlay.StepLabel:"";
         SelectShipArt(live?overlay.DeckValue("shipArt"):"");
     }
@@ -408,7 +494,7 @@ internal sealed class BridgeWindow : Form {
             case "choose-file":name=T("로그 선택 필요","CHOOSE A LOG");description=T("여러 설치 또는 테스트 채널이 발견됐습니다.","Multiple installs or test channels were found.");break;
             case "reconnecting":name=T("다시 연결 중","RECONNECTING");description=T("잠시 후 자동으로 재연결합니다.","The app will retry automatically shortly.");break;
             case "stopped":name=T("연결 중지됨","DISCONNECTED");description=T("수신한 계약과 진행 중 운항은 유지됩니다.","Your received contracts and flight are retained.");break;
-            case "port-busy":name=T("다른 연결 실행 중","ANOTHER LINK IS OPEN");description=T("실행 중인 다른 네비게이터를 닫고 다시 연결하세요.","Close the other STAM Navigator window, then reconnect.");break;
+            case "port-busy":name=T("다른 연결 실행 중","ANOTHER LINK IS OPEN");description=T("실행 중인 다른 네비게이션를 닫고 다시 연결하세요.","Close the other STAM Navigation window, then reconnect.");break;
             case "missing-runtime":name=T("앱 파일 확인 필요","CHECK APP FILES");description=T("설치 파일로 복구하거나 ZIP 전체를 풀어 주세요.","Repair the installation or extract the entire ZIP.");break;
             case "error":case "startup-failed":name=T("연결 확인 필요","CHECK CONNECTION");description=T("파일 위치와 읽기 권한을 확인하세요.","Check the file location and read access.");break;
             case "starting":name=T("연결 준비 중","CONNECTING");description=T("게임 로그를 확인하고 있습니다.","Checking your game log.");break;
@@ -450,23 +536,25 @@ internal sealed class BridgeWindow : Form {
         }catch(Exception error){Console.Error.WriteLine("STAM window check: "+error.GetType().Name+" / "+error.Message);return false;}
         finally{if(first!=null){first.Quit();first.Dispose();}if(second!=null){second.Quit();second.Dispose();}try{Directory.Delete(directory,true);}catch{}}
     }
-    void StopChild(){pairedAddress=null;retry.Stop();var old=child;child=null;Launcher.Stop(old);}
+    void StopChild(){sampleAt=0;lastBasic=lastHudFix=DateTime.MinValue;if(!freeRun.Rehearsal)freeRun.Disconnect();pairedAddress=null;retry.Stop();var old=child;child=null;Launcher.Stop(old);}
     void UI(Action action){if(IsDisposed||!IsHandleCreated)return;try{BeginInvoke(action);}catch(InvalidOperationException){}}
     internal static string SiteAddress(string ignored,bool english){return "https://limmin3-sudo.github.io/stam-freight-control/#/mission?lang="+(english?"en":"ko");}
-    void Open(bool capture=false){try{
+    void Open(bool capture=false,bool map=false){try{
+        if(File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"preview-console","index.html"))){Reveal();SwitchWorkspace(capture?"reader":map?"map":"mission");return;}
         string address=mixedNames?SiteAddress(null,false).Replace("lang=ko","lang=mix"):SiteAddress(null,english);
+        if(map)address=address.Replace("/mission?", "/map?");
         bool preview=File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"preview-console","index.html"));
         if(capture || preview){
             if(String.IsNullOrEmpty(pairedAddress)){MessageBox.Show(T("먼저 Game.log를 연결하세요.","Connect Game.log first."),"STAM");return;}
             var paired=new Uri(pairedAddress);
             address=capture ? new Uri(paired,"/contract-reader/?lang="+(english?"en":"ko")+paired.Fragment).AbsoluteUri
-                            : new Uri(paired,"/console/#/mission?lang="+(english?"en":"ko")).AbsoluteUri;
+                            : new Uri(paired,"/console/#/"+(map?"map":"mission")+"?lang="+(english?"en":mixedNames?"mix":"ko")).AbsoluteUri;
         }
         Process.Start(new ProcessStartInfo(address){UseShellExecute=true});}catch{MessageBox.Show(T("Windows 기본 브라우저 설정을 확인하세요.","Check your Windows default browser settings."),"STAM");}}
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window,int attribute,ref int value,int size);
-    protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);try{int dark=1;DwmSetWindowAttribute(Handle,20,ref dark,4);}catch{}}
-    protected override void Dispose(bool disposing){if(disposing){if(shipImage.Image!=null)shipImage.Image.Dispose();StopChild();if(overlay!=null)overlay.Dispose();retry.Dispose();tray.Dispose();hints.Dispose();if(brandLogo!=null)brandLogo.Dispose();}base.Dispose(disposing);}
+    protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);RegisterMapKey();try{int dark=1;DwmSetWindowAttribute(Handle,20,ref dark,4);}catch{}}
+    protected override void Dispose(bool disposing){if(disposing){DisposeFreeMap();if(shipImage.Image!=null)shipImage.Image.Dispose();StopChild();if(overlay!=null)overlay.Dispose();retry.Dispose();tray.Dispose();hints.Dispose();}base.Dispose(disposing);}
 }
 
 internal static class HoloFonts {
@@ -483,19 +571,20 @@ internal static class HoloFonts {
         public int height,ascent,descent,internalLeading,externalLeading,aveWidth,maxWidth,weight,overhang,aspectX,aspectY;
         public char first,last,def,brk;public byte italic,underline,strike,pitch,charset;
     }
+    internal static bool ReviewPretendard;
     static bool loaded;
     // Keep private GDI+ fonts in memory. File-backed GDI registration can leave
     // Windows holding the installed TTF after exit and block packaging/updates.
     internal static void Load(){
         if(loaded)return;loaded=true;
         AppDomain.CurrentDomain.ProcessExit+=(s,e)=>{fonts.Dispose();foreach(var handle in gdiFonts)RemoveFontMemResourceEx(handle);gdiFonts.Clear();foreach(var memory in fontMemory)System.Runtime.InteropServices.Marshal.FreeCoTaskMem(memory);fontMemory.Clear();};
-        foreach(string name in new[]{"fonts/Barlow-Medium.ttf","fonts/SUIT-Medium.ttf","theme/optics/Michroma-Regular.ttf"}){
+        foreach(string name in new[]{"fonts/Barlow-Medium.ttf","fonts/SUIT-Medium.ttf","fonts/Pretendard-Medium.ttf","theme/optics/Michroma-Regular.ttf"}){
             IntPtr memory=IntPtr.Zero;
             try{var bytes=File.ReadAllBytes(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop",name));memory=System.Runtime.InteropServices.Marshal.AllocCoTaskMem(bytes.Length);System.Runtime.InteropServices.Marshal.Copy(bytes,0,memory,bytes.Length);fonts.AddMemoryFont(memory,bytes.Length);uint count=0;var handle=AddFontMemResourceEx(memory,(uint)bytes.Length,IntPtr.Zero,ref count);if(handle!=IntPtr.Zero)gdiFonts.Add(handle);fontMemory.Add(memory);memory=IntPtr.Zero;}
             catch{}finally{if(memory!=IntPtr.Zero)System.Runtime.InteropServices.Marshal.FreeCoTaskMem(memory);}
         }
     }
-    internal static Font At(float size,bool latin=false,bool display=false){Load();string target=display?"Michroma":latin?"Barlow":"SUIT";foreach(var family in fonts.Families)if(family.Name.StartsWith(target,StringComparison.OrdinalIgnoreCase))return Environment.OSVersion.Platform==PlatformID.Win32NT?new Font(family,size,FontStyle.Regular):new Font(family.Name,size,FontStyle.Regular);return new Font(latin?"Segoe UI":"Malgun Gothic",size,FontStyle.Regular);}
+    internal static Font At(float size,bool latin=false,bool display=false){Load();string target=display?"Michroma":latin?"Barlow":ReviewPretendard?"Pretendard":"SUIT";foreach(var family in fonts.Families)if(family.Name.StartsWith(target,StringComparison.OrdinalIgnoreCase))return Environment.OSVersion.Platform==PlatformID.Win32NT?new Font(family,size,FontStyle.Regular):new Font(family.Name,size,FontStyle.Regular);return new Font(latin?"Segoe UI":"Malgun Gothic",size,FontStyle.Regular);}
     internal static void Draw(Graphics g,string text,Font font,Color colour,RectangleF bounds,bool center=false){
         bool korean=false;foreach(char c in text)if(c>=0xAC00&&c<=0xD7AF){korean=true;break;}
         using(var actual=At(font.Size,!korean,!korean&&font.Size>=18)){
@@ -512,7 +601,7 @@ internal static class HoloFonts {
                 var dc=graphics.GetHdc();var handle=font.ToHfont();var old=SelectObject(dc,handle);
                 try{var face=new System.Text.StringBuilder(128);GetTextFace(dc,128,face);Metrics metrics;
                     if(!GetTextMetrics(dc,out metrics))throw new InvalidOperationException("font-metrics");
-                    string expected=latin?"Barlow":"SUIT";
+                    string expected=latin?"Barlow":ReviewPretendard?"Pretendard":"SUIT";
                     if(!face.ToString().StartsWith(expected,StringComparison.OrdinalIgnoreCase)||metrics.weight!=500)throw new InvalidOperationException("Incorrect font: "+face+" / "+metrics.weight);
                     result.Add(new{expected,selected=face.ToString(),weight=metrics.weight,family=font.FontFamily.Name});
                 }finally{SelectObject(dc,old);DeleteObject(handle);graphics.ReleaseHdc(dc);}
@@ -528,23 +617,43 @@ internal sealed class HoloLabel : Label {
 }
 internal sealed class DeckButton : Button {
     public bool Primary {get;set;}bool hover,pressed;
-    public DeckButton(){SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.SupportsTransparentBackColor,true);FlatStyle=FlatStyle.Flat;BackColor=Color.Transparent;UseVisualStyleBackColor=false;FlatAppearance.BorderSize=0;Font=HoloFonts.At(11);Cursor=Cursors.Hand;AccessibleRole=AccessibleRole.PushButton;}
-    protected override void OnMouseEnter(EventArgs e){hover=true;Invalidate();base.OnMouseEnter(e);}protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Invalidate();base.OnMouseLeave(e);}protected override void OnMouseDown(MouseEventArgs e){pressed=true;Invalidate();base.OnMouseDown(e);}protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
+    float illumination;
+    readonly System.Windows.Forms.Timer transition=new System.Windows.Forms.Timer{Interval=16};
+    Bitmap surface;
+    bool surfaceSelected;
+    void Animate(){
+        transition.Start();
+        Invalidate();
+    }
+    void Step(object sender,EventArgs args){
+        float target=hover?1f:0f;
+        illumination+=(target-illumination)*.29f;
+        if(Math.Abs(illumination-target)<.012f){illumination=target;transition.Stop();}
+        Invalidate();
+    }
+    protected override void Dispose(bool disposing){
+        if(disposing){transition.Dispose();if(surface!=null)surface.Dispose();}
+        base.Dispose(disposing);
+    }
+    protected override void OnKeyDown(KeyEventArgs e){if(e.KeyCode==Keys.Space||e.KeyCode==Keys.Enter){pressed=true;Invalidate();}base.OnKeyDown(e);}
+    protected override void OnKeyUp(KeyEventArgs e){pressed=false;Invalidate();base.OnKeyUp(e);}
+    protected override void OnLostFocus(EventArgs e){pressed=false;Invalidate();base.OnLostFocus(e);}
+    internal void PreviewPointer(int state){
+        if(state==0)OnMouseLeave(EventArgs.Empty);
+        else if(state==1)OnMouseEnter(EventArgs.Empty);
+        else OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,Width/2,Height/2,0));
+    }
+    public DeckButton(){transition.Tick+=Step;SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.SupportsTransparentBackColor,true);FlatStyle=FlatStyle.Flat;BackColor=Color.Transparent;UseVisualStyleBackColor=false;FlatAppearance.BorderSize=0;Font=HoloFonts.At(11);Cursor=Cursors.Hand;AccessibleRole=AccessibleRole.PushButton;}
+    protected override void OnMouseEnter(EventArgs e){hover=true;Animate();base.OnMouseEnter(e);}protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Animate();base.OnMouseLeave(e);}protected override void OnMouseDown(MouseEventArgs e){pressed=e.Button==MouseButtons.Left;Invalidate();base.OnMouseDown(e);}protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
     internal static GraphicsPath Shape(Rectangle r){var shape=new GraphicsPath();int cut=3;shape.AddPolygon(new[]{new Point(r.Left+cut,r.Top),new Point(r.Right-cut,r.Top),new Point(r.Right,r.Top+cut),new Point(r.Right,r.Bottom-cut),new Point(r.Right-cut,r.Bottom),new Point(r.Left+cut,r.Bottom),new Point(r.Left,r.Bottom-cut),new Point(r.Left,r.Top+cut)});return shape;}
     protected override void OnPaint(PaintEventArgs e){
         if(Width<10||Height<10)return;var g=e.Graphics;
         var r=new Rectangle(1,1,Width-2,Height-2);if(pressed)r.Offset(0,1);
         bool bright=Primary&&Enabled;
-        var ink=!Enabled?Color.FromArgb(145,147,149):bright?DeckTheme.Housing:DeckTheme.Ink;
-        g.SmoothingMode=SmoothingMode.AntiAlias;
-        using(var shape=Shape(r))
-        using(var metal=DeckTheme.Key(r,bright)){
-            g.FillPath(metal,shape);
-            if(hover&&Enabled)using(var light=new SolidBrush(Color.FromArgb(18,255,255,255)))g.FillPath(light,shape);
-            using(var edge=new Pen(bright?DeckTheme.Platinum:Color.FromArgb(76,78,80)))g.DrawPath(edge,shape);
-        }
-        HoloFonts.Draw(g,Text,Font,ink,Rectangle.Inflate(r,-8,-2),true);
-        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(r,-6,-5),ink,bright?DeckTheme.Platinum:DeckTheme.Housing);
+        if(surface==null||surface.Size!=ClientSize||surfaceSelected!=bright){surfaceSelected=bright;if(surface!=null)surface.Dispose();surface=NavigationButtonSkin.Frame(ClientSize,bright);}
+        NavigationButtonSkin.Paint(g,surface,r,Enabled?illumination:0,pressed,bright);
+        HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:bright?DeckTheme.Platinum:DeckTheme.Ink,r,true);
+        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(r,-7,-4));
     }
 }
 

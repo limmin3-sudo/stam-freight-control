@@ -5,7 +5,9 @@ import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import type {useFlight} from './use-flight';
 import type {Locale} from './navigation';
 import {NavigationChart} from './NavigationChart';
+import {PositionMap} from './PositionMap';
 import type {ChartCommand} from './NavigationChart';
+import {currentLocationData} from './personal-locations.mjs';
 import {PortSearch} from './PortSearch';
 import {placeName} from './mission-trial';
 const CargoViewport=lazy(()=>import('./CargoWorkspace').then(m=>({default:m.CargoViewport})));
@@ -19,6 +21,7 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
  const [selected,setSelected]=useState(Math.min(run?.index||0,Math.max(0,(plan?.visits.length||1)-1)));
  const [command,setCommand]=useState<ChartCommand>();
  const [orbits,setOrbits]=useState(true),[explore,setExplore]=useState(!plan),[cargo,setCargo]=useState(false),[box,setBox]=useState<string|null>(null),[location,setLocation]=useState('');
+ const [browseSystem,setBrowseSystem]=useState('');
  const [quality,setQuality]=useState(()=>{try{return localStorage.getItem('vh-map-quality')||'high';}catch{return 'high';}});
  const en=locale==='en',t=(ko:string,english:string)=>en?english:ko,where=(id:string)=>placeName(id,locale==='ko'?0:1);
  const send=(next:Omit<ChartCommand,'serial'>)=>{if(['system','galaxy','home'].includes(next.kind))setLocation('');setCommand({...next,serial:performance.now()});};
@@ -64,10 +67,12 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
    </section>
    <aside className="chart-itinerary" aria-label={t('운항 순서','Flight itinerary')}>
     <header><small>FLIGHT / ITINERARY</small><h2>{t('방문 순서','Stop order')} <span>{stopGroups.length}</span></h2><p>{plan?t('거점 선택으로 지도와 작업을 함께 확인하세요.','Select a stop to inspect its route and tasks.'):t('미션을 선택하면 계산한 항로가 여기에 표시됩니다.','Your calculated route appears here after selecting contracts.')}</p>{plan&&<div className="chart-route-summary"><span>{t('작업 단계','Task steps')} <b>{plan.visits.length}</b></span><span>{t('총 예상','Estimated total')} <b>{minutes(plan.seconds)}</b></span><span>{plan.mode==='simple'?t('경로 전용','Route only'):t('경로 · 적재','Route & cargo')}</span></div>}{plan&&plan.visits.length>0&&<button className="chart-current-stop" onClick={()=>go(current)}>{run?.finished?t('마지막 방문 보기','View final stop'):run?.started?t('현재 작업으로','Current task'):t('출발지로','Departure')} ↗</button>}</header>
+    {flight.receipts.positionTrack.length>0&&<PositionMap track={flight.receipts.positionTrack} connected={flight.receipts.connection==='watching'} en={en}/>}
     <MapSaleGoal locale={locale} focus={id=>{chooseLocation(id);send({kind:'focus',id});}}/>
     <button className="chart-explore-toggle" aria-expanded={explore} onClick={()=>setExplore(!explore)}>{t('거점 검색 · 항성계 탐색','Search · Explore systems')} <span>{explore?'−':'＋'}</span></button>
     {explore&&<section className="chart-explore"><PortSearch locale={locale} label={t('거점 검색','Search locations')} onSelect={id=>{chooseLocation(id);send({kind:'focus',id});}}/>
-     <div className="chart-systems">{['stanton','pyro','nyx'].map((id,i)=><button key={id} onClick={()=>send({kind:'system',id})}>{locale==='ko'?['스탠턴','파이로','닉스'][i]:id.toUpperCase()}</button>)}<button onClick={()=>send({kind:'galaxy'})}>{t('항성계 전체','All systems')}</button></div>
+     <div className="chart-systems">{['stanton','pyro','nyx'].map((id,i)=><button key={id} aria-pressed={browseSystem===id} onClick={()=>{setBrowseSystem(id);send({kind:'system',id});}}>{locale==='ko'?['스탠턴','파이로','닉스'][i]:id.toUpperCase()}</button>)}<button onClick={()=>{setBrowseSystem('');send({kind:'galaxy'});}}>{t('항성계 전체','All systems')}</button></div>
+     {browseSystem&&<div className="chart-systems" aria-label={t('행성 탐색','Explore planets')}>{currentLocationData().locations.filter(p=>p.system===browseSystem&&p.type==='Planet').map(p=><button type="button" key={p.id} onClick={()=>{setLocation(p.id);send({kind:'focus',id:p.id});}}>{where(p.id)}</button>)}</div>}
      <label>{t('화질','Quality')}<select value={quality} onChange={e=>setQuality(e.target.value)}><option value="normal">{t('보통','Normal')}</option><option value="high">{t('높음','High')}</option><option value="ultra">{t('최고','Ultra')}</option></select></label><small>{t('천체 크기와 근접 간격은 식별을 위한 표시 축척입니다.','Body sizes and nearby spacing use a readable display scale.')}</small>
     </section>}
     <ol className="chart-stops" ref={stops}>{plan&&stopGroups.map(group=><li className="chart-stop-group" key={group.indices[0]}>
@@ -79,7 +84,7 @@ export function MapConsole({flight,locale}:{flight:ReturnType<typeof useFlight>;
      {plan.mode!=='simple'&&<div className="chart-load"><span>{t('작업 후','After stop')} <b data-value="quantity">{v.load} SCU</b></span><meter min={0} max={Math.max(1,plan.capacity||0)} value={v.load}/>{selected===index&&<button onClick={()=>{setCargo(true);setBox(null);}}>{t('적재 3D 보기','Inspect cargo 3D')} ↗</button>}</div>}
      </div>{selected!==index&&<p className="chart-stop-counts">{v.events.filter(e=>e.type==='pickup').length>0&&<span>↑ {t('픽업','Pickup')} {v.events.filter(e=>e.type==='pickup').length}</span>}{v.events.filter(e=>e.type==='delivery').length>0&&<span>↓ {t('배송','Delivery')} {v.events.filter(e=>e.type==='delivery').length}</span>}</p>}
     </li>;})}</ol></li>)}</ol>
-    <footer>{plan?.mode==='simple'&&<p>{t('오퍼레이터는 경로만 안내합니다. 적재는 직접 진행하세요.','The operator guides your route. Loading is up to you.')}</p>}{plan&&run&&!run.started&&!run.finished
+    <footer>{plan?.mode==='simple'&&<p>{t('거점 순서로 안내 중입니다. 적재를 마치면 완료를 알려 주세요.','Following stop order. Confirm when loading is complete.')}</p>}{plan&&run&&!run.started&&!run.finished
       ? <button type="button" className="chart-primary" disabled={flight.busy||flight.blocked} onClick={()=>{if(flight.progress('start',flight.session))window.location.hash=href('operations');}}>{t('운송 시작','Start haul')} →</button>
       : <a className="chart-primary" href={href(plan?'operations':'mission')}>{plan?t('관제 콘솔 열기','Open control console'):t('미션 콘솔로','Mission console')} ↗</a>}
       {flight.error&&<p role="alert">{flight.error}</p>}</footer>
