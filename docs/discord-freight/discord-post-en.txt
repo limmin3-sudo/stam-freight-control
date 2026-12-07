@@ -1,0 +1,10 @@
+**STAM Freight Division | Tools for fleet haulers**
+
+Where do you pick up your first load? Which terminal buys what’s in your hold? Here’s where to look before your next run.
+
+• **Academy → Freight tips** covers contract details, pickups, unloading and Red Wind hauls at different reputation levels.
+• **Trade control → Price board** lets you compare buy and sell prices and find trades for your ship and budget.
+• **STAM Navigation for Windows** follows the route you plan for your accepted contracts. It announces station approaches, and you can switch automatic hangar requests at 7 km on or off.
+
+Open the Freight Division → <https://limmin3-sudo.github.io/stam-freight-control/#/service?lang=en&opening=replay>
+To get the Windows app, open **Navigation → Download navigation** in the sidebar.
