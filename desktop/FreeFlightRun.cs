@@ -123,7 +123,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
     internal Action<bool> SaveAutoLanding;
     internal Func<LandingResult> SendLanding=()=>LandingResult.Waiting;
     internal void Disconnect(){Legs.ResetSignals();ShipTracking=false;Watching=false;heardBaseline=false;BreakStationTrack();ContractNavigating=false;pendingApproach=false;}
-    internal void AutoLanding(bool enabled){Landing.Enabled=enabled;Landing.BreakTrack();if(SaveAutoLanding!=null)SaveAutoLanding(enabled);}
+    internal void AutoLanding(bool enabled){if(Landing.Enabled==enabled)return;Landing.Enabled=enabled;Landing.BreakTrack();if(SaveAutoLanding!=null)SaveAutoLanding(enabled);}
     bool near, pendingApproach;
     readonly Dictionary<string,InboundThreshold> stationNotices=new Dictionary<string,InboundThreshold>(StringComparer.OrdinalIgnoreCase);
     internal string ApproachName;

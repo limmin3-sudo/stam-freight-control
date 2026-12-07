@@ -189,7 +189,7 @@ internal sealed class FreeFlightWindow : Form {
             side.Controls.Add(L(caption,12,FlightChart.Muted,false));side.Controls.Add(L(range,30,FlightChart.Mint,true));side.Controls.Add(L(fix,12,FlightChart.Muted,false));
             B(start,true);side.Controls.Add(start);B(demo);side.Controls.Add(demo);side.Controls.Add(L(action,13,FlightChart.Ink,false));
             autoLanding.Dock=DockStyle.Fill;autoLanding.AutoSize=false;autoLanding.ForeColor=FlightChart.Ink;autoLanding.Checked=run.Landing.Enabled;
-            autoLanding.CheckedChanged+=(s,e)=>run.AutoLanding(autoLanding.Checked);
+            autoLanding.CheckedChanged+=(s,e)=>{if(run.Landing.Enabled!=autoLanding.Checked)run.AutoLanding(autoLanding.Checked);};
             side.Controls.Add(autoLanding);B(share);side.Controls.Add(share);share.Click+=(s,e)=>openReader();
             B(hud);side.Controls.Add(hud);hud.Click+=(s,e)=>arm();
             B(atlas);side.Controls.Add(atlas);atlas.Click+=(s,e)=>{if(ReturnToFlightHome!=null)ReturnToFlightHome();};
@@ -256,7 +256,7 @@ internal sealed class FreeFlightWindow : Form {
                         search.Text=cmd.EndsWith("ruin")?"Ruin Station":cmd.EndsWith("port")?"Port Tressler":"Gaslight";
                         if(run.SelectDestination(search.Text)){run.Start(cmd.StartsWith("demo"));Chart.Recenter();}
                         break;
-                    case "atc-on": case "atc-off": autoLanding.Checked=cmd=="atc-on";break;
+                    case "atc-on": case "atc-off": run.AutoLanding(cmd=="atc-on");break;
                     case "hud-on": case "hud-off": if(AutoHud!=(cmd=="hud-on"))armHud();break;
                     case "jokes-on": case "jokes-off": run.SetChatter(cmd=="jokes-on");break;
                     case "voice-off": case "voice-all": case "voice-alongside":
@@ -302,6 +302,7 @@ internal sealed class FreeFlightWindow : Form {
     internal void FoldOrHide(){if(expanded)SetExpanded(false);else CloseOverlay();}
     protected override bool ProcessCmdKey(ref Message msg,Keys key){if(compact&&key==Keys.Escape){FoldOrHide();return true;}return base.ProcessCmdKey(ref msg,key);}
     internal void RefreshRun(){
+        if(!compact)autoLanding.Checked=run.Landing.Enabled;
         bool matches=compact||run.SelectDestination(search.Text);
         string name=run.Destination;
         if(first||run.English!=lang||run.Mixed!=mixed){
@@ -310,7 +311,7 @@ internal sealed class FreeFlightWindow : Form {
             showMap.Text=expanded?run.T("접기 ▾","Fold ▾"):run.T("지도 ▴","Map ▴");
             heading.Text=run.T("목적지 검색","Find a destination");search.AccessibleName=heading.Text;center.Text=run.T("시점 복귀","Recenter");
             share.Text=run.T("계약 화면 읽기","Read contract screen");
-            autoLanding.Text=run.T("7 km 접근 시 관제 자동 호출","Auto-call station ATC at 7 km");
+            autoLanding.Text=run.T("격납고 자동 호출","Automatic hangar request");
             controlMap.Text=run.T("게임 오버레이 표시 / 숨기기","Show / hide game overlay");
             atlas.Text=run.T("운항 요약으로","Flight summary");
             caption.Text=run.T("목적지까지","Distance to destination");

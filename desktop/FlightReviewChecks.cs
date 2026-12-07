@@ -156,6 +156,15 @@ internal sealed partial class BridgeWindow {
                     Verify(app.english==(choice==2)&&app.mixedNames==(choice==1),"native language choice");
                 }
                 Verify(script("!document.querySelector('.deck-identity h1') && !!document.querySelector('#deck-worlds button')")=="true","one native masthead above the flight chart");
+                bool initialAutoCall=app.freeRun.Landing.Enabled;
+                try{
+                    string pref=Path.Combine(Path.GetDirectoryName(app.settings),"automatic-station-atc.txt");
+                    foreach(bool enabled in new[]{!initialAutoCall,initialAutoCall}){
+                        script("document.getElementById('deck-atc').click()");
+                        for(int tick=0;tick<50&&app.freeRun.Landing.Enabled!=enabled;tick++)Pump(40);
+                        Verify(app.freeRun.Landing.Enabled==enabled&&File.ReadAllText(pref).Trim()==(enabled?"1":"0"),"visible hangar switch updates and saves preference");
+                    }
+                }finally{app.freeRun.AutoLanding(initialAutoCall);}
                 Pump(650);
                 mark("capturing chart");var capture=map.Chart.Snapshot();
                 while(!capture.IsCompleted)Pump(25);
@@ -290,8 +299,11 @@ internal sealed partial class BridgeWindow {
             Verify(String.Join(",",spoken)=="approach-20","standby 20 km with ATC off");
             flight.ContractNavigating=true;flight.MissionApproach("pyro:s1","Example Station",true);
             Verify(spoken.Count==1,"contract and local coordinates share one station announcement");
-            flight.AutoLanding(true);
             int sent=0;flight.SendLanding=()=>{sent++;return LandingResult.Sent;};
+            station["at"]=ms+650;station["km"]=7.1;flight.Read(packet);
+            station["at"]=ms+800;station["km"]=6.9;flight.Read(packet);
+            Verify(sent==0&&spoken.Count==1,"manual hangar requests keep approach guidance only");
+            flight.AutoLanding(true);
             station["at"]=ms+1000;station["km"]=7.1;flight.Read(packet);
             Verify(sent==0,"hold ATC above seven");
             station["at"]=ms+1500;station["km"]=7.0;flight.Read(packet);flight.Read(packet);

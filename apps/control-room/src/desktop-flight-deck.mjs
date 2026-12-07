@@ -6,7 +6,7 @@ const pairs = {
   search:['장소 검색','Find a place'],clip:['/showlocation 좌표 사용','Use /showlocation coordinates'],close:['닫기','Close'],plan:['비행 계획','Flight plan'], destination:['목적지','Destination'], choose:['목적지 선택','Choose destination'],
   ruin:['루인 스테이션','Ruin Station'],via:['터미너스 경유','via Terminus'],history:['최근 이동','Recent passages'],gas:['가스라이트','Gaslight'], port:['포트 트레슬러','Port Tressler'], start:['안내 시작','Start guidance'],
   stop:['안내 종료','End guidance'], demo:['모의 비행','Simulate flight'], tools:['운항 설정','Flight controls'],
-  autoHud:['게임 좌표 자동 표시','Show game coordinates'], landing:['7 km 격납고 자동 요청','Request hangar at 7 km'],
+  autoHud:['게임 좌표 자동 표시','Show game coordinates'], landing:['격납고 자동 호출','Automatic hangar request'],
   voice:['음성 안내','Voice guidance'], together:['게임 음성과 함께','Alongside ship voice'], all:['모든 운항 안내','All flight cues'],
   mute:['음성 끄기','Mute guidance'], jokes:['아재개그','Dad jokes'], read:['계약 읽기','Read contracts'],
   summary:['운항 요약','Flight summary'], atlas:['항성도','Star chart'], follow:['함선 추적','Follow ship'],
@@ -41,9 +41,12 @@ export function mountFlightDeck(atlas,browse,bodyName){
       <ol id="deck-route" hidden></ol>
       <button id="deck-start" class="deck-primary"></button><button id="deck-demo" class="deck-link" data-ui="demo"></button></div>
       <div class="deck-links"><button data-cmd="reader" data-ui="read"></button><button data-cmd="summary" data-ui="summary"></button></div>
+      <label class="deck-hangar-switch">
+        <span data-ui="landing"></span><input id="deck-atc" type="checkbox" role="switch" disabled>
+        <span aria-hidden="true" id="deck-atc-state"></span>
+      </label>
       <details class="deck-tools"><summary data-ui="tools"></summary><div>
         <label><input type="checkbox" id="deck-hud"><span data-ui="autoHud"></span></label>
-        <label><input type="checkbox" id="deck-atc"><span data-ui="landing"></span></label>
         <label><input type="checkbox" id="deck-jokes"><span data-ui="jokes"></span></label>
         <label for="deck-voice" data-ui="voice"></label><select id="deck-voice"><option value="alongside" data-ui="together"></option><option value="all" data-ui="all"></option><option value="off" data-ui="mute"></option></select>
       </div></details><section class="deck-explore"><h2 data-ui="explore"></h2><div id="deck-worlds"></div></section><details class="deck-tools"><summary data-ui="history"></summary><ol id="deck-history"></ol></details></div></div>
@@ -178,7 +181,9 @@ export function mountFlightDeck(atlas,browse,bodyName){
     id('deck-feed').classList.toggle('online',!!fresh);id('deck-follow').disabled=!s?.ship;
     id('deck-log').textContent=tr(s?.connected?'linked':'offline');
     id('deck-craft').textContent=s?.craft||'—';
-    id('deck-hud').checked=!!s?.autoHud;id('deck-atc').checked=!!s?.atc;
+    id('deck-hud').checked=!!s?.autoHud;id('deck-atc').disabled=typeof s?.atc!=='boolean';
+    id('deck-atc').checked=!!s?.atc;
+    id('deck-atc-state').textContent=s?.atc?(english?'On':'켜짐'):(english?'Off':'꺼짐');
     query.placeholder=english?'Place name':'한글 또는 영문 지명';
     id('deck-clip').title=english?'Use coordinates in the selected map system':'선택한 지도 성계의 좌표로 사용';
     id('deck-clip-result').textContent=s?.clipboardStatus||'';

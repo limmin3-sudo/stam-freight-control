@@ -5,6 +5,7 @@ import farewellEn from '../../../desktop/voices/free-flight/en/farewell.wav';
 const steps = [
   ['게임과 연결','Connect the game','Windows에서 게임과 STAM 네비게이션을 켜고 게임 로그와 내 위치의 수신 상태를 각각 확인하세요.','Start Star Citizen and STAM Navigation on Windows. Check Game log and My position separately.'],
   ['경로 준비','Prepare a route','미션 콘솔에서 수락한 계약을 선택해 경로를 계산하세요. 자유 비행에서는 거점을 말한 뒤 제안된 목록을 확인하고 승인하세요.','Select accepted contracts in the mission console and calculate a route. In free flight, name your stops and confirm the proposed list.'],
+  ['착륙 방식 선택','Choose how to request a hangar','비행 계획에서 격납고 자동 호출을 켜면 지원 정거장 7km에서 요청합니다. 직접 호출하려면 끄세요. 접근 방송은 계속 들립니다.','In Flight plan, turn Automatic hangar request on for a call at 7 km from a supported station. Switch it off to call manually and keep approach guidance.'],
   ['조종석에서 질문','Ask from the cockpit','열린 마이크로 “다음 목적지가 어디야?”라고 물어보세요. 한 번 눌러 말하기 모드에서는 마우스 4를 톡 누르면 됩니다.','Ask “What’s my next destination?” on open mic. In tap-to-speak mode, tap Mouse 4 once.'],
 ] as const;
 
