@@ -28,3 +28,9 @@ The final scene artwork is created for this fan tool; source generation files an
 The Windows Navigator package includes Alpha Cephei's Vosk runtime 0.3.38 and the small Korean 0.22 acoustic model (Apache License 2.0). Third-party runtime notices and license texts are in the package's `recognition-licenses` directory. The model and recognizer process microphone audio on the device. [Vosk](https://github.com/alphacep/vosk-api) · [Korean model](https://alphacephei.com/vosk/models)
 
 The Vosk Windows runtime distribution includes GNU libstdc++ and libgcc (GPLv3 with GCC Runtime Library Exception) and mingw-w64 winpthreads. [GNU toolchain sources](https://gcc.gnu.org/git.html) · [winpthreads sources](https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-libraries/winpthreads)
+
+## Navigation media and voices
+
+The navigation poster credits and original image links are in `apps/control-room/public/site-policy.html#credits`. Ruin Station (T00dled00), the ARGO RAFT cockpit (Jonrellim) and Seraphim Station (Hasgaha) are CC BY-SA 4.0, including our web-compressed and cropped versions. The official RSI Galaxy image and the underlying Star Citizen IP have separate terms. See [RSI's fan policy](https://support.robertsspaceindustries.com/hc/en-us/articles/360006895793-Star-Citizen-Fankit-and-Fandom-FAQ).
+
+The Korean and English navigation reference voices were designed synthetically for STAM. The offline production tools use [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) and [Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both Apache-2.0. The distributed app uses [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) for dynamic lines. Its OpenRAIL-M model licence, including use restrictions, is in `voice/model/LICENSE` in the Windows package. The Korean and English joke selections have separate upstream notices in `app/desktop/voices/navigation-chatter-LICENSE.txt`.

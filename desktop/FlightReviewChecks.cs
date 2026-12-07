@@ -155,7 +155,7 @@ internal sealed partial class BridgeWindow {
                     languages.Items[choice].PerformClick();languages.Close();
                     Verify(app.english==(choice==2)&&app.mixedNames==(choice==1),"native language choice");
                 }
-                Verify(script("document.querySelector('.deck-identity h1').textContent.includes('STAM')")=="true","navigation title");
+                Verify(script("!document.querySelector('.deck-identity h1') && !!document.querySelector('#deck-worlds button')")=="true","one native masthead above the flight chart");
                 Pump(650);
                 mark("capturing chart");var capture=map.Chart.Snapshot();
                 while(!capture.IsCompleted)Pump(25);

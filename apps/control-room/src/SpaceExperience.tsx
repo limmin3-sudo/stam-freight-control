@@ -1,3 +1,4 @@
+import {SiteFooter} from './SiteFooter';
 import {CompanionDock,createCompanionDock} from './CompanionDisplay';
 import {CopilotStation} from './CopilotStation';
 import desktopRelease from '../../../data/desktop-release.json';
@@ -527,7 +528,7 @@ export function SpaceExperience() {
         onNavigate={(screen,serviceView,view)=>{location.hash=spaceHash({screen,serviceView,view,locale:route.locale});}}/>
     </Suspense>}
     {conversation && <PartnerConversation key={conversation.partner} sound={sound} volume={volume} navigate={destination=>{location.hash=spaceHash({...destination,locale:route.locale});}} partner={conversation.partner} variant={conversation.variant} origin={conversation.origin} motion={motion} en={en} onClose={()=>setConversation(null)}/>}
-    <footer className="space-footer" aria-hidden="true" />
+    <SiteFooter locale={route.locale}/>
   </div>
   </CompanionDock.Provider>;
 }

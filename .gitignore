@@ -12,6 +12,8 @@ public/
 /apps/control-room/public/*
 !/apps/control-room/public/partner-dialogue/
 !/apps/control-room/public/academy/
+!/apps/control-room/public/site-policy*.html
+!/apps/control-room/public/site-policy.css
 
 vendor/screen/
 dist/

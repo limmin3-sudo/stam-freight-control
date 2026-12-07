@@ -13,7 +13,7 @@ Windows 앱 버전은 `desktop/version.json`, 사용자에게 보여 줄 한·�
 - 첫 화면과 포스터는 `OpeningFilm.tsx`, `NavigationPremiere.tsx`, `NavigationQuickStart.tsx`, `opening-motion.ts`, `navigation-premiere.css`. 자세한 안내는 서비스센터 `UserManual.tsx`의 navigation 항목이다.
 - 오버레이 음성·텍스트 요청은 `desktop/CompanionOverlay.cs`, `NavigationRouteReplies.cs`, `CompanionGuidance.cs`에서 처리한다. 장소 검색은 `FlightChart.cs`에서 `free-flight-atlas.mjs`로 보낸다. 경로 변경 제안과 승인은 기존 관제콘솔의 `CopilotStation.tsx`와 연결된다.
 - 원본 WAV, 이름 카탈로그, 한·영 개그, 음성 생성 스크립트와 기준 음원은 저장소에 들어 있다. 재생과 빌드에 제작용 모델은 필요하지 않다. 새 녹음 생성 시 `tools/navigation-voice/render.py --help`에서 모델 경로와 인자를 확인한다.
-- 게임 이미지 출처는 포스터 하단에 표시한다. 갤럭시의 RSI 공식 이미지, T00dled00의 루인 정거장, Jonrellim의 ARGO RAFT 조종석, Hasgaha의 세라핌 정거장은 각기 다른 장면이다. Wiki 스크린샷의 CC BY-SA 4.0 조건과 게임 IP 권리는 앱 소스의 MIT 라이선스와 별개다.
+- 게임 이미지 출처와 이용 조건은 사이트 최하단의 저작권·사진 출처에서 확인한다. 갤럭시의 RSI 공식 이미지, T00dled00의 루인 정거장, Jonrellim의 ARGO RAFT 조종석, Hasgaha의 세라핌 정거장은 각기 다른 장면이다. Wiki 스크린샷의 CC BY-SA 4.0 조건과 게임 IP 권리는 앱 소스의 MIT 라이선스와 별개다.
 
 ## 비행 검수
 

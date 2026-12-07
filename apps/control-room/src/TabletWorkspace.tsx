@@ -33,6 +33,7 @@ function ScreenNotice() {
     aria-labelledby="screen-notice-title" onCancel={event => event.preventDefault()}>
     <h1 id="screen-notice-title">{english ? 'Open STAM on a tablet or computer' : '태블릿이나 PC에서 열어 주세요'}</h1>
     <p>{english ? 'The freight division workspace requires a screen at least 600 CSS pixels wide.' : 'STAM 운송사업부는 화면 폭 600px 이상의 태블릿과 PC에서 이용할 수 있습니다.'}</p>
+    <p><a href={english ? './site-policy-en.html#privacy' : './site-policy.html#privacy'}>{english ? 'Privacy and contact' : '개인정보 처리방침·문의'}</a></p>
   </dialog>;
 }
 
