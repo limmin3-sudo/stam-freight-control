@@ -22,7 +22,7 @@ export function PositionMap({track,connected,en}:{track:PlayerFix[];connected:bo
   <strong>{live?t('현재 관측 위치','Observed player position'):t('마지막 확인 위치','Last observed position')}{last.place&&' · '+placeName(last.place)}</strong>
   <p>{t('성계 XYZ','Solar XYZ')} · {last.xyz.map(v=>(v/1000).toFixed(4)).join(' / ')} km</p>
   {last.local&&<p>{t('구역 XYZ','Local XYZ')} · {last.local.xyz.map(v=>v.toFixed(2)).join(' / ')} m</p>}
-  <p>r_DisplayInfo 3 · <time dateTime={new Date(last.at).toISOString()}>{new Date(last.at).toLocaleTimeString(en?'en':'ko-KR')}</time></p>
+  <p>{t('좌표 수신 시각','Position fix time')} · <time dateTime={new Date(last.at).toISOString()}>{new Date(last.at).toLocaleTimeString(en?'en':'ko-KR')}</time></p>
   <div className="position-map-controls">{last.local&&<label><input type="checkbox" checked={local} onChange={e=>setLocal(e.target.checked)}/>{t('구역 기준','Local frame')}</label>}
    <label>{t('표시 평면','Plane')} <select value={plane} onChange={e=>setPlane(e.target.value as Plane)}>{(['XY','XZ','YZ'] as const).map(p=><option key={p}>{p}</option>)}</select></label>
   </div>

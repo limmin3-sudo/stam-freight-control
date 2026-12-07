@@ -11,6 +11,14 @@ export async function prepareIntroMedia() {
   for (const [edition, {parts, sha256}] of Object.entries(manifest)) {
     const name = edition === 'uhd' ? 'freight-intro-4k.mp4' : 'freight-intro-hd.mp4';
     const dest = new URL('./src/assets/' + name, import.meta.url);
+    // A running preview on Windows can hold the current video open. Reuse the verified file.
+    try {
+      const existing = createHash('sha256');
+      for await (const bytes of createReadStream(dest)) existing.update(bytes);
+      if (existing.digest('hex') === sha256) continue;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
     const temporary = new URL(dest.href + '.' + randomUUID() + '.tmp');
     const hash = createHash('sha256');
     async function* readParts() {
