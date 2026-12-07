@@ -122,9 +122,9 @@ internal sealed partial class CompanionOverlay {
                 overlay.DispatchSpeech("항해사",1,null,null,true,false);
                 Require(overlay.NavigationText=="말씀해 주십시오."&&commands.Count==0,"offline-wake-replies");
                 overlay.DispatchSpeech("이건 무슨 소리",1,null,null,true,false);
-                Require(overlay.NavigationText.Contains("다음 목적지"),"unknown-follow-up-feedback");
+                Require(overlay.NavigationText.Contains("아재개그"),"unknown follow-up offers an optional joke");
                 overlay.DispatchSpeech("다음 목적지 알려줘",1,null,null,true,true);
-                Require(overlay.NavigationText=="연결된 화면의 최신 정보가 없습니다.","held-direct-question-without-wake");
+                Require(overlay.NavigationText=="아직 확인된 목적지가 없습니다.","held-direct-question-without-wake");
                 overlay.DispatchSpeech("오퍼레이터",1,null,null,true,false);
                 Require(overlay.NavigationText=="말씀해 주십시오.","operator-wake");
                 overlay.ToggleButtonTalk();
@@ -198,8 +198,10 @@ internal sealed partial class CompanionOverlay {
                 Require(overlay.Query("얼마나 실어야 해",1)&&overlay.body.Text.Contains("8 SCU")&&commands.Count==2,"read-only-cargo-query");
                 overlay.SetNarrator("supertonic-male");
                 Require(overlay.Narrator=="navigation","legacy-voice-migrates-to-navigation");
+                string fallback=null;overlay.ReviewAnswerClip=clip=>fallback=clip;
                 overlay.Say("다음 목적지는 로어빌입니다.");
-                Require(overlay.localSpeech==null,"unrecorded-detail-stays-in-display");
+                Require(fallback==NumericVoice.TextSlot("다음 목적지는 로어빌입니다."),"unrecorded guidance uses local speech");
+                overlay.ReviewAnswerClip=null;
                 overlay.SetNarrator("off");
                 Require(overlay.Query("함장인데 계약을 열 개나 받았거든요 이거 한꺼번에 담을 수 있어요",.85f)&&overlay.body.Text.Contains("카드"),"paraphrased-guide");
                 Require(overlay.Query("항로 어케 짜",.9f)&&overlay.body.Text.Contains("항로 지도"),"short-guide");

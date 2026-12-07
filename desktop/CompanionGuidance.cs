@@ -214,9 +214,9 @@ internal sealed partial class CompanionOverlay {
         narrating=false;
     }
     void Say(string text,bool opening=false,string flightCue=null){
-        // Only play an exact recorded navigation line. Dynamic details stay in the display until recorded.
         if(Narrator=="off"||Listening||String.IsNullOrEmpty(text))return;
         if(text=="퀀텀 이동을 시작합니다."||text=="Starting quantum travel.")PreviewNarrator();
+        else ReadAnswer(text,new[]{RecordedAnswer(text)});
     }
     internal static int WaveMilliseconds(byte[] wav){
         if(wav.Length<44||Encoding.ASCII.GetString(wav,0,4)!="RIFF"||Encoding.ASCII.GetString(wav,8,4)!="WAVE")throw new InvalidDataException();
