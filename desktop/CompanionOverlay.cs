@@ -21,7 +21,6 @@ internal sealed partial class CompanionOverlay : Form {
     internal bool MixedNames {get;set;}
     readonly string settings;
     readonly HoloLabel heading=new HoloLabel(),body=new HoloLabel(),status=new HoloLabel();
-    readonly PartnerPortrait portrait=new PartnerPortrait(true);
     readonly System.Windows.Forms.Timer expiry=new System.Windows.Forms.Timer();
     readonly List<int> registered=new List<int>();
     SpeechRecognitionEngine speech;
@@ -195,18 +194,15 @@ internal sealed partial class CompanionOverlay : Form {
         layout.SizeChanged+=(a,e)=>{if(layout.Width>1&&layout.Height>1){var old=layout.Region;using(var round=FlightChrome.Rounded(layout.ClientRectangle,7))layout.Region=new Region(round);if(old!=null)old.Dispose();}};
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute,41));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
         toolRow=new RowStyle(SizeType.Absolute,0);layout.RowStyles.Add(toolRow);BuildIntake(layout);Controls.Add(layout);
-        var top=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=6,RowCount=1,Padding=new Padding(10,8,14,6),Margin=Padding.Empty};
-        top.RowStyles.Add(new RowStyle(SizeType.Percent,100));faceColumn=new ColumnStyle(SizeType.Absolute,26);
-        top.ColumnStyles.Add(faceColumn);top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,44));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,48));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,48));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,28));
-        var mark=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};logo.Dock=DockStyle.Fill;logo.SizeMode=PictureBoxSizeMode.Zoom;
-        try{using(var original=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","assets","stam-logo-transparent.png")))logo.Image=new Bitmap(original);}catch(IOException){}catch(ArgumentException){}
-        mark.Controls.Add(logo);portrait.Margin=Padding.Empty;mark.Controls.Add(portrait);portrait.BringToFront();top.Controls.Add(mark,0,0);
-        heading.Dock=DockStyle.Fill;heading.Font=HoloFonts.At(11);heading.Margin=new Padding(7,4,0,0);top.Controls.Add(heading,1,0);
-        progressLabel.Dock=DockStyle.Fill;progressLabel.ForeColor=DeckTheme.Ink;progressLabel.Font=HoloFonts.At(10);progressLabel.Margin=new Padding(4,4,0,0);top.Controls.Add(progressLabel,2,0);
-        var more=new Button{Text="⋯",AccessibleName=T("오버레이 도구","Overlay tools"),FlatStyle=FlatStyle.Flat,Dock=DockStyle.Fill,Margin=Padding.Empty,TabStop=true,ForeColor=DeckTheme.Muted,BackColor=DeckTheme.Housing};more.FlatAppearance.BorderSize=0;freightMode.Text=T("운송","Haul");tradeMode.Text=T("무역","Trade");
+        var top=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=5,RowCount=1,Padding=new Padding(10,8,14,6),Margin=Padding.Empty};
+        top.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,44));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,48));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,48));top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,28));
+        heading.Dock=DockStyle.Fill;heading.Font=HoloFonts.At(11);heading.Margin=new Padding(7,4,0,0);top.Controls.Add(heading,0,0);
+        progressLabel.Dock=DockStyle.Fill;progressLabel.ForeColor=DeckTheme.Ink;progressLabel.Font=HoloFonts.At(10);progressLabel.Margin=new Padding(4,4,0,0);top.Controls.Add(progressLabel,1,0);
+        var more=new DeckButton{Text="⋯",AccessibleName=T("오버레이 도구","Overlay tools"),FlatStyle=FlatStyle.Flat,Dock=DockStyle.Fill,Margin=Padding.Empty,TabStop=true,ForeColor=DeckTheme.Muted,BackColor=DeckTheme.Housing};more.FlatAppearance.BorderSize=0;freightMode.Text=T("운송","Haul");tradeMode.Text=T("무역","Trade");
         foreach(var modeButton in new[]{freightMode,tradeMode}){modeButton.Dock=DockStyle.Fill;modeButton.Margin=Padding.Empty;modeButton.Font=HoloFonts.At(10);}
         freightMode.Click+=(a,e)=>send("mode-flight");tradeMode.Click+=(a,e)=>send("mode-trade");
-        top.Controls.Add(freightMode,3,0);top.Controls.Add(tradeMode,4,0);top.Controls.Add(more,5,0);layout.Controls.Add(top,0,0);
+        top.Controls.Add(freightMode,2,0);top.Controls.Add(tradeMode,3,0);top.Controls.Add(more,4,0);layout.Controls.Add(top,0,0);
         var middle=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=new Padding(16,9,14,4),BackColor=Color.FromArgb(42,46,41),ColumnCount=1,RowCount=3};
         middle.RowStyles.Add(new RowStyle(SizeType.Absolute,20));middle.RowStyles.Add(new RowStyle(SizeType.Absolute,37));middle.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         kindLabel.Dock=DockStyle.Fill;kindLabel.ForeColor=Color.FromArgb(217,189,128);kindLabel.Font=HoloFonts.At(10);kindLabel.Margin=Padding.Empty;
@@ -232,7 +228,7 @@ internal sealed partial class CompanionOverlay : Form {
         foreach(string turn in new[]{"prev","next"}){string v=turn;tradeTools.DropDownItems.Add(v=="prev"?T("이전 품목","Previous items"):T("다음 품목","More items"),null,(a,e)=>TradeCommand(Convert.ToString(tradeAction["id"]),v));}
         menu.Opening+=(a,e)=>{tradeTools.Visible=TradeReady;if(TradeReady){tradeTools.DropDownItems[0].Enabled=TradeList("buy").Count>0;tradeTools.DropDownItems[1].Enabled=tradeTools.DropDownItems[2].Enabled=TradeList("sell").Count>0&&TradeVerb!="arrive";tradeTools.DropDownItems[3].Enabled=TradeVerb=="buyer";tradeTools.DropDownItems[4].Visible=Object.Equals(tradeAction["prev"],true);tradeTools.DropDownItems[5].Visible=Object.Equals(tradeAction["next"],true);}};
         menu.Items.Add(T("클릭 통과","Click through"),null,(a,e)=>ToggleInput());menu.Items.Add(T("오버레이 숨기기","Hide overlay"),null,(a,e)=>Hide());more.Click+=(a,e)=>menu.Show(more,new Point(0,more.Height));top.ContextMenuStrip=menu;Disposed+=(a,e)=>menu.Dispose();
-        FlightChrome.Attach(this,()=>{Clamp();Save();},top,mark,logo,portrait,heading,progressLabel);
+        FlightChrome.Attach(this,()=>{Clamp();Save();},top,heading,progressLabel);
         try{var saved=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(settings));object savedInput;if(saved.TryGetValue("inputDevice",out savedInput))InputName=savedInput as string;object mode;if(saved.TryGetValue("openMic",out mode)&&mode is bool)OpenMicPreferred=(bool)mode;object voice;if(saved.TryGetValue("narrator",out voice)&&(ValidNarrator(voice as string)||voice as string=="off"))Narrator=(string)voice=="off"?"off":"navigation";Location=new Point(Convert.ToInt32(saved["x"]),Convert.ToInt32(saved["y"]));int w,h;
             if(saved.ContainsKey("width")&&saved.ContainsKey("height")&&int.TryParse(Convert.ToString(saved["width"]),out w)&&int.TryParse(Convert.ToString(saved["height"]),out h)&&w>0&&h>0){
                 var area=Screen.FromPoint(Location).WorkingArea;
@@ -281,13 +277,11 @@ internal sealed partial class CompanionOverlay : Form {
         string next=partner=="operator"||partner=="navigator"?partner:null;
         if(Narrator=="navigation"&&next!=linkedPartner){StopNarration();lastTask=null;}
         linkedPartner=next;
-        portrait.SelectPartner(IsNavigator,english);
     }
-    readonly PictureBox logo=new PictureBox();
     readonly HoloLabel kindLabel=new HoloLabel(),progressLabel=new HoloLabel(),footerLabel=new HoloLabel();
     readonly HoloLabel destinationLabel=new HoloLabel();
     readonly DeckButton advance=new DeckButton();
-    readonly ColumnStyle faceColumn;readonly RowStyle toolRow;readonly TableLayoutPanel toolActions;
+    readonly RowStyle toolRow;readonly TableLayoutPanel toolActions;
     bool toolsOpen;DateTime requestedAt;
     Dictionary<string,object> nav;
     string noticeId,noticeText="";
@@ -400,7 +394,6 @@ internal sealed partial class CompanionOverlay : Form {
     }
     void RenderDeck(){
         bool replying=narrating||DateTime.UtcNow<answerUntil||proposalId!=null;
-        faceColumn.Width=26;portrait.Visible=replying&&portrait.Image!=null;logo.Visible=!portrait.Visible;
         heading.Text=replying?PartnerPortrait.Title(IsNavigator,english):InFlight&&!String.IsNullOrEmpty(ObservedPosition)?ObservedPosition:"STAM NAV";heading.ForeColor=replying?PartnerColor:DeckTheme.Ink;
         destinationLabel.Text=Destination!=""?Destination:displayedMode==null?T("운항 대기","Waiting for flight"):InFlight?T("운송 안내","Flight guidance"):T("무역 안내","Trade guidance");
         freightMode.Enabled=tradeMode.Enabled=switchable&&displayedMode!=null;
@@ -1009,5 +1002,5 @@ internal sealed partial class CompanionOverlay : Form {
         try{engine.RecognizeAsyncCancel();}catch(InvalidOperationException){}
         engine.Dispose();
     }
-    protected override void Dispose(bool value){if(value){disposing=true;StopNarration();numericVoice.Dispose();EndTalk();StopVoice();expiry.Dispose();foreach(int id in registered)if(IsHandleCreated)UnregisterHotKey(Handle,id);registered.Clear();}base.Dispose(value);if(value){if(logo.Image!=null)logo.Image.Dispose();holdPoll.Dispose();mousePoll.Dispose();}}
+    protected override void Dispose(bool value){if(value){disposing=true;StopNarration();numericVoice.Dispose();EndTalk();StopVoice();expiry.Dispose();foreach(int id in registered)if(IsHandleCreated)UnregisterHotKey(Handle,id);registered.Clear();}base.Dispose(value);if(value){holdPoll.Dispose();mousePoll.Dispose();}}
 }

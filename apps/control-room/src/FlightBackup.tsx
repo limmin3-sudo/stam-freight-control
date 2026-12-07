@@ -38,7 +38,7 @@ export function FlightBackup({flight,locale}:{flight:Flight;locale:Locale}){
    <h2 id="flight-restore-title">{t('운항 백업 확인','Review flight backup')}</h2>
    {restored&&<><p className="flight-backup-filename">{pending?.name}</p><dl>
     <dt>{t('계약','Contracts')}</dt><dd>{restored.draft.jobs.length}</dd>
-    <dt>{t('파트너','Partner')}</dt><dd>{restored.draft.partner==='navigator'?t('수석 항해사','Chief navigator'):t('브리지 오퍼레이터','Bridge operator')}</dd>
+    <dt>{t('운항 방식','Planning mode')}</dt><dd>{restored.draft.partner==='navigator'?t('경로·적재 계획','Route and cargo'):t('경로 안내','Route guidance')}</dd>
     <dt>{t('함선','Ship')}</dt><dd>{restored.plan?shipLabel(restored.plan.ship.id,restored.plan.ship.name,locale):restored.draft.ship}</dd>
     <dt>{t('진행','Progress')}</dt><dd>{run?`${run.index} / ${restored.plan?.visits.length}`:t('운항 준비','Preparing')}</dd>
     <dt>{t('현재 위치','Current position')}</dt><dd>{placeName(run?.positionId??restored.draft.start,en?1:0)}</dd>

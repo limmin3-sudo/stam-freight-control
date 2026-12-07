@@ -115,7 +115,7 @@ export function FlightOperations({flight, locale, controlMode}:{
     {controlMode&&flight.storageError&&<p className="ops-notice" role="alert">{flight.storageError} <button onClick={flight.backup}>JSON</button></p>}
     {controlMode&&flight.busy&&<p className="ops-notice" role="status">{t('항로 계산 중…','Calculating route…')}</p>}
     {(!plan||!run)?<div className="trial-brief ops-empty"><h2>{t('계약을 선택해 주세요','Choose a contract')}</h2><a className="console-key" href={'#/mission?lang='+locale}>{t('미션 콘솔에서 계약 선택','Select contracts in the mission console')} →</a></div>:
-    <div className="trial-brief"><small>{simple?t('오퍼레이터 · 경로 안내','Operator · Route guidance'):<>{t('상세 적재','Cargo planning')} · {used} SCU{boxes.some(b=>b._reservation) && t(' 예약 포함',' incl. reservations')}</>}</small>
+    <div className="trial-brief"><small>{simple?t('경로 안내','Route guidance'):<>{t('상세 적재','Cargo planning')} · {used} SCU{boxes.some(b=>b._reservation) && t(' 예약 포함',' incl. reservations')}</>}</small>
       <p className="ops-position">{t('현재 위치','Current position')} · <span data-value="place">{where(run.positionId)}</span></p>
       <h2>{held.length&&!visit?t('남은 배송 없음 · 보류 화물 있음','No remaining deliveries · Cargo on hold'):run.finished?(flight.session.receiptReview?.excluded.length?t('운항 경로 종료','Flight route ended'):t('운송 완료','Haul complete')):jump?jump.entryName+' → '+jump.exitName:visit?where(visit.locationId):''}</h2>
       {held.length>0&&<p className="ops-notice">{t(`선내 보류 ${heldScu} SCU · ${held.length}상자. 경로에서 제외했으며 적재 공간은 계속 차지합니다.`,`On hold: ${heldScu} SCU · ${held.length} crates. Excluded from the route; still occupies cargo space.`)}</p>}

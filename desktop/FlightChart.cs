@@ -39,7 +39,7 @@ internal sealed class FlightChart : Panel {
             string assets=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"contract-reader");
             if(!File.Exists(Path.Combine(assets,"flight-map.html")))throw new FileNotFoundException();
             view=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=Panel,CreationProperties=new CoreWebView2CreationProperties{
-                UserDataFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"STAM","NavigationWebView")}};
+                UserDataFolder=Path.Combine(Launcher.SettingsDirectory,"NavigationWebView")}};
             Controls.Add(view);view.BringToFront();
             await view.EnsureCoreWebView2Async();
             if(IsDisposed||view.IsDisposed)return;

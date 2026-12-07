@@ -10,6 +10,7 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 internal static class Launcher {
+    internal static string SettingsDirectory {get{return Environment.GetEnvironmentVariable("STAM_QA_SETTINGS")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"STAM");}}
     internal static bool FlightReview {get{var name=Path.GetFileNameWithoutExtension(Application.ExecutablePath);return name=="STAM-Flight"||name=="STAM-Flight-HUD"||name=="STAM-Navigation-Review"||name=="STAM-Navigation-Dock-Review";}}
     static string WakeEvent {get{return FlightReview?"Local\\STAM-FlightReview.Activate":"Local\\STAM-Freight-Control.Activate";}}
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
@@ -21,6 +22,7 @@ internal static class Launcher {
     }
     static bool WakeExisting(){for(int attempt=0;attempt<20;attempt++){try{using(var signal=EventWaitHandle.OpenExisting(WakeEvent)){AllowExistingForeground();signal.Set();return true;}}catch(WaitHandleCannotBeOpenedException){Thread.Sleep(50);}catch(UnauthorizedAccessException){return false;}}return false;}
     [STAThread] static int Main(string[] args) {
+        if(args.Length==2 && args[0]=="--check-installed-speech")return NumericVoice.CheckInstalled(args[1]);
         if(args.Length==2 && args[0]=="--check-route-speech")return BridgeWindow.CheckRouteSpeech(args[1]);
         if(args.Length==2 && args[0]=="--check-ruin-route")return BridgeWindow.CheckRuinRoute(args[1]);
         if(args.Length==2 && args[0]=="--check-answer-display")return BridgeWindow.CheckAnswerDisplay(args[1]);
@@ -199,7 +201,7 @@ internal sealed partial class BridgeWindow : Form {
         UpdateTools();
     }return overlay;}
     void SendCommand(string command){try{if(child!=null&&!child.HasExited){child.StandardInput.WriteLine(new JavaScriptSerializer().Serialize(new{type="command",command=command}));child.StandardInput.Flush();}}catch{}}
-    static readonly string languageFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"STAM","ui-language.txt");
+    static readonly string languageFile=Path.Combine(Launcher.SettingsDirectory,"ui-language.txt");
     static readonly Color Ink=DeckTheme.Ink,Muted=DeckTheme.Muted;
     internal static bool ReadEnglish(string file=null){try{return File.ReadAllText(file??languageFile).Trim()=="en";}catch{return false;}}
     string T(string ko,string en){return english?en:ko;}
@@ -639,9 +641,7 @@ internal sealed class DeckButton : Button {
     protected override void OnKeyUp(KeyEventArgs e){pressed=false;Invalidate();base.OnKeyUp(e);}
     protected override void OnLostFocus(EventArgs e){pressed=false;Invalidate();base.OnLostFocus(e);}
     internal void PreviewPointer(int state){
-        if(state==0)OnMouseLeave(EventArgs.Empty);
-        else if(state==1)OnMouseEnter(EventArgs.Empty);
-        else OnMouseDown(new MouseEventArgs(MouseButtons.Left,1,Width/2,Height/2,0));
+        transition.Stop();hover=state==1;pressed=state==2;illumination=hover?1f:0f;Invalidate();
     }
     public DeckButton(){transition.Tick+=Step;SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.SupportsTransparentBackColor,true);FlatStyle=FlatStyle.Flat;BackColor=Color.Transparent;UseVisualStyleBackColor=false;FlatAppearance.BorderSize=0;Font=HoloFonts.At(11);Cursor=Cursors.Hand;AccessibleRole=AccessibleRole.PushButton;}
     protected override void OnMouseEnter(EventArgs e){hover=true;Animate();base.OnMouseEnter(e);}protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Animate();base.OnMouseLeave(e);}protected override void OnMouseDown(MouseEventArgs e){pressed=e.Button==MouseButtons.Left;Invalidate();base.OnMouseDown(e);}protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
@@ -659,7 +659,7 @@ internal sealed class DeckButton : Button {
         bool bright=Primary&&Enabled;
         if(surface==null||surface.Size!=ClientSize||surfaceSelected!=bright){surfaceSelected=bright;if(surface!=null)surface.Dispose();surface=NavigationButtonSkin.Frame(ClientSize,bright);}
         NavigationButtonSkin.Paint(g,surface,r,Enabled?illumination:0,pressed,bright);
-        var label=r;if(pressed)label.Offset(0,1);HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:bright?DeckTheme.Platinum:DeckTheme.Ink,label,true);
+        var label=r;if(pressed)label.Offset(0,2);HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:hover&&!pressed?Color.FromArgb(255,232,182):bright?DeckTheme.Platinum:DeckTheme.Ink,label,true);
         if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(r,-7,-4));
     }
 }

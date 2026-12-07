@@ -61,7 +61,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Launcher compile failed' }
 # can hang a CI runner after the executable itself has already returned a result.
 function Invoke-CompanionCheck([string[]]$Arguments) {
     Write-Host "Checking STAM.exe $($Arguments -join ' ')"
-    $process = Start-Process -FilePath (Join-Path $out 'STAM.exe') -ArgumentList $Arguments -PassThru
+    $priorSettings = $env:STAM_QA_SETTINGS
+    try {
+        $env:STAM_QA_SETTINGS = Join-Path $work 'app-check-settings'
+        $process = Start-Process -FilePath (Join-Path $out 'STAM.exe') -ArgumentList $Arguments -PassThru
+    } finally { $env:STAM_QA_SETTINGS = $priorSettings }
     if (!$process.WaitForExit(90000)) {
         Stop-Process -Id $process.Id -Force
         throw "Companion check timed out: $($Arguments -join ' ')"

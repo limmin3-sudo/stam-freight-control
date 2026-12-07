@@ -1,6 +1,26 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.IO;
+using System.Drawing.Drawing2D;
+
+internal sealed class NavigationRail : TableLayoutPanel {
+    readonly Bitmap frame;
+    internal NavigationRail(){
+        DoubleBuffered=true;
+        using(var image=Image.FromFile(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"app","desktop","theme","navigation-overlay-titanium.png")))frame=new Bitmap(image);
+    }
+    protected override void OnPaintBackground(PaintEventArgs e){
+        var g=e.Graphics;g.Clear(Color.FromArgb(15,16,16));
+        if(Width<2||Height<2)return;
+        int cap=Math.Min(Width/4,(int)Math.Round(Height*.98));
+        int srcCap=(int)Math.Round(frame.Height*.98);
+        g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+        int[] dx={0,cap,Width-cap,Width}, sx={0,srcCap,frame.Width-srcCap,frame.Width};
+        for(int i=0;i<3;i++)g.DrawImage(frame,new Rectangle(dx[i],0,dx[i+1]-dx[i],Height),new Rectangle(sx[i],0,sx[i+1]-sx[i],frame.Height),GraphicsUnit.Pixel);
+    }
+    protected override void Dispose(bool disposing){if(disposing&&frame!=null)frame.Dispose();base.Dispose(disposing);}
+}
 
 internal sealed class FreeFlightWindow : Form {
     readonly FreeFlightRun run;
@@ -22,6 +42,7 @@ internal sealed class FreeFlightWindow : Form {
     internal Action<string> SaveLayoutMode;
     readonly Button layoutButton=new DeckButton{Text="⋮"};
     TableLayoutPanel compactBar;
+    readonly Label railTarget=new Label{AutoEllipsis=true,BackColor=Color.Transparent,TextAlign=ContentAlignment.BottomLeft,Margin=Padding.Empty,Dock=DockStyle.Fill};
     Button hideOverlay;
     Point foldedPosition;
     int foldedWidth;
@@ -38,7 +59,7 @@ internal sealed class FreeFlightWindow : Form {
         foldedWidth=Width;closedHeight=Height;openHeight=(int)Math.Round(355*scale);
         main.Visible=mode=="mini";compactHeader.Height=0;
         compactBar.Parent.PerformLayout();
-        compactBar.ColumnStyles[0].Width=(mode=="bar"?48:32)*scale;
+        compactBar.ColumnStyles[0].Width=(mode=="bar"?38:23)*scale;
         compactBar.ColumnStyles[2].Width=mode=="summary"?0:(mode=="mini"?38:70)*scale;
         compactBar.ColumnStyles[3].Width=30*scale;
         compactBar.ColumnStyles[4].Width=mode=="bar"?32*scale:0;
@@ -171,17 +192,24 @@ internal sealed class FreeFlightWindow : Form {
         L(footer,small?13:14,FlightChart.Ink,false);footer.Padding=new Padding(10,0,4,0);
         if(small){
             compactHeader=shell.RowStyles[0];
-            shell.BackColor=Color.FromArgb(120,100,65);
-            var bar=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=5,RowCount=1,Margin=Padding.Empty,Padding=new Padding(5,3,4,3),BackColor=Color.FromArgb(29,29,30)};
+            shell.Padding=Padding.Empty;shell.BackColor=Color.FromArgb(15,16,16);
+            var bar=new NavigationRail{Dock=DockStyle.Fill,ColumnCount=5,RowCount=1,Margin=Padding.Empty,Padding=new Padding(7,5,15,6)};
+            bar.RowStyles.Add(new RowStyle(SizeType.Percent,100));
             bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,62));bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,76));bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,36));
             compactBar=bar;bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,32));
-            var mark=new PartnerPortrait(true);mark.SelectPartner(false,run.English);bar.Controls.Add(mark);bar.Controls.Add(footer);
-            B(showMap);showMap.BackColor=Color.FromArgb(50,45,36);showMap.ForeColor=FlightChart.Gold;showMap.FlatAppearance.BorderColor=Color.FromArgb(128,107,70);
-            bar.Controls.Add(showMap);showMap.Click+=(s,e)=>SetExpanded(!expanded);
-            B(layoutButton);layoutButton.AccessibleName=run.T("표시 형태","Overlay layout");layoutButton.Click+=(s,e)=>OpenLayoutMenu();bar.Controls.Add(layoutButton);
-            var hide=hideOverlay=new DeckButton{Text="×",AccessibleName=run.T("오버레이 숨기기","Hide overlay")};B(hide);hide.BackColor=bar.BackColor;bar.Controls.Add(hide);hide.Click+=(s,e)=>CloseOverlay();
-            shell.Controls.Add(bar,0,2);main.Visible=false;EnableWindowDrag(mark);EnableWindowDrag(bar);
+            var readout=new TableLayoutPanel{RowCount=2,ColumnCount=1,BackColor=Color.Transparent,Margin=Padding.Empty,Dock=DockStyle.Fill};
+            readout.RowStyles.Add(new RowStyle(SizeType.Percent,56));readout.RowStyles.Add(new RowStyle(SizeType.Percent,44));
+            railTarget.Font=HoloFonts.At(11);railTarget.ForeColor=FlightChart.Ink;
+            footer.BackColor=Color.Transparent;footer.Font=HoloFonts.At(8.5f);footer.ForeColor=Color.FromArgb(218,199,162);
+            footer.Padding=Padding.Empty;footer.Margin=Padding.Empty;footer.TextAlign=ContentAlignment.TopLeft;
+            readout.Controls.Add(railTarget,0,0);readout.Controls.Add(footer,0,1);bar.Controls.Add(readout,1,0);
+            EnableWindowDrag(railTarget);EnableWindowDrag(readout);
+            B(showMap);showMap.BackColor=Color.Transparent;showMap.ForeColor=FlightChart.Gold;showMap.FlatAppearance.BorderColor=Color.FromArgb(128,107,70);
+            bar.Controls.Add(showMap,2,0);showMap.Click+=(s,e)=>SetExpanded(!expanded);
+            B(layoutButton);layoutButton.BackColor=Color.Transparent;layoutButton.AccessibleName=run.T("표시 형태","Overlay layout");layoutButton.Click+=(s,e)=>OpenLayoutMenu();bar.Controls.Add(layoutButton,3,0);
+            var hide=hideOverlay=new DeckButton{Text="×",AccessibleName=run.T("오버레이 숨기기","Hide overlay")};B(hide);hide.BackColor=Color.Transparent;bar.Controls.Add(hide,4,0);hide.Click+=(s,e)=>CloseOverlay();
+            shell.Controls.Add(bar,0,2);main.Visible=false;EnableWindowDrag(bar);
             slide.Tick+=(s,e)=>SlideStep();Disposed+=(s,e)=>slide.Dispose();
             Shown+=(s,e)=>{if(closedHeight==0)SelectLayout("bar");};
 
@@ -335,6 +363,16 @@ internal sealed class FreeFlightWindow : Form {
         }
         if(compact&&DateTime.UtcNow<run.ShowAnswerUntil&&!String.IsNullOrWhiteSpace(run.LastSpokenAnswer))
             footer.Text=run.T("답변 · ","Answer · ")+run.LastSpokenAnswer;
+        if(compact){
+            string target=run.CueIsStart&&!String.IsNullOrWhiteSpace(run.LegTarget)?run.T(run.LegTargetKo??run.LegTarget,run.LegTarget):
+                run.ContractNavigating?run.MissionDestination:run.Active?name:run.T(run.GameTargetKo??run.GameTarget,run.GameTarget);
+            railTarget.Text=String.IsNullOrWhiteSpace(target)?(!String.IsNullOrWhiteSpace(shipName)?shipName:run.T("네비게이션 대기","Navigation standby")):target;
+            if(run.Active&&run.Fresh&&!run.ContractNavigating&&!String.IsNullOrWhiteSpace(range.Text))railTarget.Text+="   ·   "+range.Text;
+            if(footer.Text.StartsWith(railTarget.Text,StringComparison.Ordinal))footer.Text=footer.Text.Substring(railTarget.Text.Length).Trim(' ','·');
+            if(run.Active&&footer.Text.StartsWith(name+"    ·    ",StringComparison.Ordinal)&&run.Fresh)footer.Text=notice;
+            if(footer.Text.StartsWith((target??"")+Environment.NewLine,StringComparison.Ordinal))footer.Text=footer.Text.Substring((target??"").Length).Trim();
+            footer.Text=footer.Text.Replace(Environment.NewLine,"  ·  ").Trim();
+        }
         Chart.AutoHud=AutoHud;Chart.UpdatePosition();
     }
 }

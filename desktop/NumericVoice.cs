@@ -16,6 +16,24 @@ internal sealed class NumericVoice : IDisposable {
     internal static string TextSlot(string text){
         return "@speech/"+Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text));
     }
+    internal static int CheckInstalled(string directory){
+        Directory.CreateDirectory(directory);
+        try{
+            using(var voice=new NumericVoice()){
+                foreach(bool english in new[]{false,true}){
+                    var sample=english?"Arriving at Orison.":"오리슨에 도착했습니다.";
+                    var wave=voice.Render(TextSlot(sample),english,CancellationToken.None).GetAwaiter().GetResult();
+                    if(wave.Length<4096||System.Text.Encoding.ASCII.GetString(wave,0,4)!="RIFF"||System.Text.Encoding.ASCII.GetString(wave,8,4)!="WAVE")throw new InvalidDataException("Invalid synthesized audio");
+                    File.WriteAllBytes(Path.Combine(directory,english?"voice-en.wav":"voice-ko.wav"),wave);
+                }
+                using(var child=Process.GetProcessById(voice.worker.Id)){
+                    voice.StopWorker();
+                    if(!child.WaitForExit(10000))throw new IOException("Speech worker remained active");
+                }
+            }
+            return 0;
+        }catch(Exception ex){File.WriteAllText(Path.Combine(directory,"installed-speech.error"),ex.ToString());return 1;}
+    }
     Process GetWorker(){
         lock(sync){
             if(closed)throw new ObjectDisposedException("NumericVoice");

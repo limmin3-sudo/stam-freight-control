@@ -50,12 +50,28 @@ internal static class NavigationButtonSkin {
         return image;
     }
     internal static void Paint(Graphics g,Bitmap frame,Rectangle r,float hover,bool down,bool selected){
-        float brightness=down?.96f:selected?1f:1f+.16f*hover;
+        // The same raised graphite and latched gold materials used by the web console.
+        float brightness=down?.96f:1f+.16f*hover;
+        if(down)r.Offset(0,1);
         using(var image=new ImageAttributes()){
             var matrix=new ColorMatrix();
             matrix.Matrix00=matrix.Matrix11=matrix.Matrix22=brightness;
             image.SetColorMatrix(matrix);
             g.DrawImage(frame,r,0,0,frame.Width,frame.Height,GraphicsUnit.Pixel,image);
         }
+        if(!down&&hover<=0)return;
+        var state=g.Save();g.TranslateTransform(r.X,r.Y);
+        using(var outline=Outline(r.Size)){
+            g.SetClip(outline);
+            if(down){
+                using(var inset=new LinearGradientBrush(new Rectangle(0,0,r.Width,8),Color.FromArgb(180,7,9,10),Color.Transparent,90f))
+                    g.FillRectangle(inset,0,0,r.Width,8);
+                using(var edge=new Pen(Color.FromArgb(164,132,102,58),2))g.DrawLine(edge,2,r.Height-3,r.Width-3,r.Height-3);
+            }else{
+                using(var warm=new SolidBrush(Color.FromArgb((int)(40*hover),220,175,100)))g.FillPath(warm,outline);
+                using(var rim=new Pen(Color.FromArgb((int)(240*hover),230,199,129),3))g.DrawPath(rim,outline);
+            }
+        }
+        g.Restore(state);
     }
 }
