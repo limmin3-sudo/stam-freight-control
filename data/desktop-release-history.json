@@ -1,5 +1,14 @@
 [
   {
+    "id": "app.1.6.30",
+    "channel": "Windows",
+    "version": "1.6.30",
+    "date": "2026-12-08",
+    "title": "다음 목적지와 정거장 접근 음성",
+    "changes": ["다음 목적지를 물으면 한국어와 영어 모두 지명을 넣은 문장으로 답합니다.", "정거장 이름을 확인한 경우 해당 지명을 먼저 안내하고 남은 거리와 접근 속도를 안내합니다."],
+    "en": {"title":"Spoken destinations and named station approaches","changes":["Asking for the next destination now gives a full sentence with the place name in either language.","Station approach calls name the confirmed station before the remaining distance and speed reminder."]}
+  },
+  {
     "id": "app.1.6.29",
     "channel": "Windows",
     "version": "1.6.29",

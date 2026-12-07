@@ -18,10 +18,10 @@ internal sealed partial class CompanionOverlay {
             overlay.rideAlong=true;
             overlay.LiveDestination=()=>"가스라이트";
             overlay.PlaceRecording=run.AnswerPlaceClip;
-            string played=null;
-            overlay.ReviewAnswerClip=path=>{WaveMilliseconds(File.ReadAllBytes(path));played=path;};
+            string played=null;var destinationClips=new List<string>();
+            overlay.ReviewAnswerClip=path=>{WaveMilliseconds(File.ReadAllBytes(path));played=path;destinationClips.Add(Path.GetFileNameWithoutExtension(path));};
             overlay.DispatchSpeech(phrase,confidence,null,null,true,false);
-            Require(overlay.NavigationText=="가스라이트"&&played!=null&&Path.GetFileNameWithoutExtension(played)==Path.GetFileName(run.AnswerPlaceClip("Gaslight")),"destination question: "+phrase+" ("+confidence+") => "+overlay.NavigationText+"; clip="+played+"; expected="+run.AnswerPlaceClip("Gaslight"));
+            Require(overlay.NavigationText=="다음 목적지는 가스라이트입니다."&&String.Join(",",destinationClips)=="destination-prefix,"+Path.GetFileName(run.AnswerPlaceClip("Gaslight"))+",destination-suffix","destination question: "+phrase+" ("+confidence+") => "+overlay.NavigationText+"; clip="+played+"; expected="+run.AnswerPlaceClip("Gaslight"));
             overlay.LiveShip=()=>"RSI Galaxy";
             overlay.LiveShipLabel=()=>"갤럭시";
             overlay.CatalogRecording=run.CatalogRecording;

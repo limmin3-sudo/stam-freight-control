@@ -509,7 +509,14 @@ internal sealed partial class CompanionOverlay {
             string place=LiveDestination==null?null:LiveDestination();
             if(String.IsNullOrWhiteSpace(place)&&(DateTime.UtcNow-received).TotalSeconds<=10)place=Destination;
             if(String.IsNullOrWhiteSpace(place))Answer(T("아직 확인된 목적지가 없습니다.","No destination has been confirmed yet."),aloud,"reply-no-destination");
-            else Answer(place,aloud,PlaceRecording==null?null:PlaceRecording(place));
+            else {
+                string named=PlaceRecording==null?null:PlaceRecording(place);
+                bool ruin=String.Equals(Path.GetFileName(named),"3169a5438c577b60",StringComparison.OrdinalIgnoreCase);
+                string label=ruin?T("루인 정거장","Ruin Station"):place;
+                string destinationReply=T("다음 목적지는 "+label+"입니다.","Your next destination is "+label+".");
+                Answer(destinationReply,false);
+                if(aloud)ReadAnswer(destinationReply,ruin?new[]{"destination-ruin"}:english?new[]{"destination-prefix",named}:new[]{"destination-prefix",named,"destination-suffix"});
+            }
             return true;
         }
         if(key.StartsWith("ask:")){Answer(key.Substring(4),aloud);return true;}

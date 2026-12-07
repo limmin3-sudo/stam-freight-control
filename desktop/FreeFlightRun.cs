@@ -610,7 +610,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
         string named=id==null?null:"names/"+id;
         if(cue=="approach-20"){
             bool hasName=named!=null&&File.Exists(Path.Combine(dir,named+".wav"));
-            return GreetingAudio.Join(dir,hasName?new[]{named,English?"approach-fifteen":"approach-fifteen-named"}:new[]{"approach-fifteen"});
+            return GreetingAudio.Join(dir,hasName?(English?new[]{"approach-prefix",named,"approach-fifteen"}:new[]{named,"approach-fifteen-named"}):new[]{"approach-fifteen"});
         }
         if(English){
             if(named==null||!(arrive||cue=="quantum-start"))return null;
@@ -682,7 +682,7 @@ internal sealed partial class FreeFlightRun : IDisposable {
                 if(boarding){
                     pieces.Add("welcome-prefix");pieces.Add(dynamicName);if(!English)pieces.Add("welcome-suffix");
                 }else if(name=="approach-20"){
-                    pieces.Add(dynamicName);pieces.Add(English?"approach-fifteen":"approach-fifteen-named");
+                    if(English)pieces.Add("approach-prefix");pieces.Add(dynamicName);pieces.Add(English?"approach-fifteen":"approach-fifteen-named");
                 }else if(English){
                     pieces.Add(depart?"depart-place":"arrived-place");pieces.Add(dynamicName);
                 }else{

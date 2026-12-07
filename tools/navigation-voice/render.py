@@ -150,6 +150,15 @@ def render(args):
                 existing.append(f)
             else:
                 jobs[lang].append(("joke", joke["text"], f))
+    phrases = {
+        "ko": {"destination-prefix": "다음 목적지는", "destination-suffix": "입니다.", "destination-ruin": "다음 목적지는 루인 정거장입니다."},
+        "en": {"approach-prefix": "Approaching", "destination-prefix": "Your next destination is", "destination-ruin": "Your next destination is Ruin Station."},
+    }
+    for lang, lines in phrases.items():
+        for cue, text in lines.items():
+            file = VOICES / lang / (cue + ".wav")
+            if not valid(file, rate):
+                jobs[lang].append(("line", text, file))
     if args.device == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA unavailable")
