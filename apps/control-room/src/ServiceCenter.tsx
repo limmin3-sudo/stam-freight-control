@@ -11,6 +11,7 @@ import {serviceControls} from './service-account.mjs';
 import {shrinkFeedbackImage,submitFeedback} from '../../../feedback.mjs';
 import releaseUrl from '../../../data/releases.json?url';
 import desktopHistory from '../../../data/desktop-release-history.json';
+import desktopRelease from '../../../data/desktop-release.json';
 import './service-account.css';
 import './service-center.css';
 const names={account:['계정','Account'],history:['운송기록','Flight records'],feedback:['피드백 · 오류 신고','Feedback & bugs'],updates:['업데이트','Updates'],manual:['이용안내','User guide']};
@@ -45,7 +46,8 @@ function UpdatesPanel({locale}:{locale:Locale}){
  useEffect(()=>{const controller=new AbortController();setError(false);fetch(releaseUrl,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(rows=>{if(!Array.isArray(rows)||!rows.length||rows.some(r=>typeof r.version!=='string'||typeof r.date!=='string'||typeof r.title!=='string'||!Array.isArray(r.changes)||r.changes.some((c:unknown)=>typeof c!=='string')))throw Error();setRecords(rows);}).catch(e=>{if(e.name!=='AbortError')setError(true);});return()=>controller.abort();},[attempt]);
  const [product,setProduct]=useState<'all'|'web'|'app'>('all');
  const copy=(r:Release)=>en&&r.en?r.en:r,key=(r:Release)=>r.id||r.channel+':'+r.version;
- const combined:Release[]=[...desktopHistory,...records].sort((a,b)=>b.date.localeCompare(a.date));
+ const publishedDesktop=desktopHistory.filter(row=>row.id.localeCompare(desktopRelease.version,'en',{numeric:true})<=0);
+ const combined:Release[]=[...publishedDesktop,...records].sort((a,b)=>b.date.localeCompare(a.date));
  const filtered=combined.filter(r=>product==='all'||(product==='app')===(r.channel==='Windows')).filter(r=>[r.version,r.channel,copy(r).title,...copy(r).changes,...(copy(r).highlights??[])].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
  const current=filtered.find(r=>key(r)===selected)||filtered[0];
  return <section className="service-updates"><h2>{t('업데이트 기록','Release history')}</h2><div className="service-controls" role="group" aria-label={t('제품','Product')}>{(['all','web','app'] as const).map((value,i)=><button type="button" key={value} aria-pressed={product===value} onClick={()=>{setProduct(value);setSelected('');}}>{[t('전체','All'),t('웹','Web'),t('Windows 앱','Windows app')][i]}</button>)}</div><label>{t('버전 · 변경 내용 검색','Find version or change')}<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>

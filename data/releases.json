@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-08-beta-4-0-0",
+    "channel": "beta",
+    "version": "4.0.0",
+    "date": "2026-12-08 06:04",
+    "title": "STAM 운송사업부 4.0 · 관제에서 조종석까지",
+    "changes": [
+      "운송사업부의 웹과 Windows 네비게이션을 하나의 운송 흐름으로 묶은 버전입니다. 수락한 미션을 관제에서 정리하고, 계산한 경로를 게임 오버레이에서 이어서 확인할 수 있습니다.",
+      "다음 목적지와 화물 시세를 묻거나 경유지 추가를 요청할 수 있습니다. 경로 변경은 제안 내용을 확인한 뒤 적용합니다.",
+      "서비스 버전은 베타 4.0.0이며 Windows 앱은 네비게이션 2.0.0으로 구분합니다. 서비스센터의 웹·Windows 앱 탭에서 제품별 업데이트 내역을 확인할 수 있습니다."
+    ],
+    "en": {
+      "title": "STAM Freight Division 4.0 · From dispatch to the cockpit",
+      "changes": [
+        "The web console and Windows Navigation share a freight workflow. Organize accepted missions, plan a route in the console and follow it from the in-game overlay.",
+        "Ask about your next destination or commodity prices, or request a stop. Review a proposed route change before applying it.",
+        "The service is Beta 4.0.0 and Windows Navigation is version 2.0.0. Their release notes are available under Web and Windows app in the service centre."
+      ]
+    }
+  },
+  {
     "id": "2026-12-08-beta-3-13-4",
     "channel": "beta",
     "version": "3.13.4",

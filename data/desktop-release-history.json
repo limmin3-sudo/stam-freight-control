@@ -1,5 +1,23 @@
 [
   {
+    "id": "app.2.0.0",
+    "channel": "Windows",
+    "version": "2.0.0",
+    "date": "2026-12-08",
+    "title": "STAM 네비게이션 2.0 · Windows 통합 운항 앱",
+    "changes": [
+      "1.6.32까지 검수한 미션·경로, 관제, 무역 시세, 게임 오버레이와 음성 안내를 네비게이션 2.0.0으로 묶었습니다. 이번 릴리스는 통합 앱을 나타내는 주 버전 변경입니다.",
+      "기존 1.6.32에서는 앱 상단의 업데이트 버튼으로 2.0.0을 받을 수 있습니다. 처음 사용하는 경우 웹 사이드바의 네비게이션에서 Windows 설치 파일을 받으세요."
+    ],
+    "en": {
+      "title": "STAM Navigation 2.0 · Integrated Windows flight app",
+      "changes": [
+        "Version 2.0.0 brings the missions, routing, dispatch, prices, game overlay and voice guidance reviewed through 1.6.32 together under the Navigation major version.",
+        "On 1.6.32, use Update in the app header to get 2.0.0. For a first installation, open Navigation in the website sidebar and download the Windows installer."
+      ]
+    }
+  },
+  {
     "id": "app.1.6.32",
     "channel": "Windows",
     "version": "1.6.32",

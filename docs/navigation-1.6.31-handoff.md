@@ -1,4 +1,4 @@
-# STAM 네비게이션 1.6.32 클라우드 인수인계
+# STAM 네비게이션 2.0.0 클라우드 인수인계
 
 Windows 앱 버전은 `desktop/version.json`, 사용자에게 보여 줄 한·영 내역은 `data/desktop-release-history.json`, 다운로드와 업데이트의 공개 주소·해시는 `data/desktop-release.json`에 있다. 웹은 `apps/control-room`에서 빌드한다.
 
