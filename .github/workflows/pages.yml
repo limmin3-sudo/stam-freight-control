@@ -44,6 +44,16 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/ensure-three.mjs
+      - name: Check that public Windows releases have bilingual service centre notes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {readFileSync} = require('node:fs');
+            const history = JSON.parse(readFileSync('data/desktop-release-history.json', 'utf8'));
+            const recorded = new Set(history.filter(row => row.changes?.length && row.en?.changes?.length).map(row => row.id));
+            const releases = await github.paginate(github.rest.repos.listReleases, {...context.repo, per_page: 100});
+            const missing = releases.filter(r => !r.draft && /^app\.\d+\.\d+\.\d+$/.test(r.tag_name) && !recorded.has(r.tag_name));
+            if (missing.length) core.setFailed('Missing Windows update history: ' + missing.map(r => r.tag_name).join(', '));
       - name: Refresh and validate map against current deployment
         run: node scripts/refresh-data.mjs --previous-url https://limmin3-sudo.github.io/stam-freight-control/data/locations.json --fallback-file .github/pages-baseline/locations.json
       - name: Refresh SCMDB and Wiki mission supplement (keep validated snapshots on failure)

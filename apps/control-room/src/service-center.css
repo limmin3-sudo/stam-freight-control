@@ -39,6 +39,7 @@
 .service-release-layout{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1fr);gap:22px;margin-top:22px}
 .service-release-layout nav{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto}
 .service-release-layout nav button{flex:0 0 auto;height:auto;min-height:62px}
+.service-release-layout article h4{margin:1.5em 0 .6em;font-size:1.05em}.service-release-layout article>a{color:var(--stam-gold,#e4c281);text-underline-offset:.2em}
 .service-release-layout small{display:block;color:#a6c4cf}.service-release-layout li{line-height:1.7;margin-bottom:12px}
 .service-center :focus-visible{outline:2px solid #f8d58c;outline-offset:4px}
 @media(max-width:760px){

@@ -1,44 +1,468 @@
 [
   {
-    "id":"app.1.6.32", "channel":"Windows", "version":"1.6.32", "date":"2026-12-08",
-    "title":"격납고 자동 호출 켜기·끄기",
-    "changes":["비행 계획에 격납고 자동 호출 스위치를 표시합니다. 끄면 자동 호출을 중지하고 정거장 접근 방송은 유지합니다. 선택은 다시 시작해도 적용됩니다."],
-    "en":{"title":"Automatic hangar request switch","changes":["Flight plan now shows a dedicated on/off switch for the 7 km hangar request. Turning it off preserves approach guidance. Your choice is saved between sessions."]}
-  },
-  {
-    "id": "app.1.6.31", "channel":"Windows", "version":"1.6.31", "date":"2026-12-08",
-    "title":"오버레이 장소 검색과 운송 질답",
-    "changes":["오버레이에서 장소를 말해 검색하거나 질문·경로 변경 요청을 입력할 수 있습니다. 변경안은 확인 후 적용됩니다.","적재 순서, 픽업·배송과 판매처 선택 요령을 한국어와 영어로 안내합니다. 새로 수신한 운송 계약은 앱의 미션·관제 화면에 표시합니다."],
-    "en":{"title":"Cockpit search and freight advice","changes":["Search for a place by voice or type a question or route request in the overlay. Route proposals wait for confirmation.","Ask about loading order, pickups, deliveries or choosing a buyer in English or Korean. New freight receipts open the corresponding app workspace."]}
-  },
-  {
-    "id": "app.1.6.30",
+    "id": "app.1.6.32",
     "channel": "Windows",
-    "version": "1.6.30",
+    "version": "1.6.32",
     "date": "2026-12-08",
-    "title": "다음 목적지와 정거장 접근 음성",
-    "changes": ["다음 목적지를 물으면 한국어와 영어 모두 지명을 넣은 문장으로 답합니다.", "정거장 이름을 확인한 경우 해당 지명을 먼저 안내하고 남은 거리와 접근 속도를 안내합니다."],
-    "en": {"title":"Spoken destinations and named station approaches","changes":["Asking for the next destination now gives a full sentence with the place name in either language.","Station approach calls name the confirmed station before the remaining distance and speed reminder."]}
+    "title": "격납고 자동 호출 켜기·끄기",
+    "changes": [
+      "비행 계획에 격납고 자동 호출 스위치를 표시합니다. 끄면 자동 호출을 중지하고 정거장 접근 방송은 유지합니다. 선택은 다시 시작해도 적용됩니다.",
+      "게임 콘솔에서 r_DisplayInfo 3을 입력한 뒤 앱의 ‘내 위치’에서 좌표 수신을 확인하는 절차를 이용안내에 정리했습니다. 이미 1이나 2를 쓰는 경우에 확인할 좌표 줄도 안내합니다."
+    ],
+    "en": {
+      "title": "Automatic hangar request switch",
+      "changes": [
+        "Flight plan now shows a dedicated on/off switch for the 7 km hangar request. Turning it off preserves approach guidance. Your choice is saved between sessions.",
+        "The guide explains how to enable r_DisplayInfo 3, check for a fresh position in the app, and verify the coordinate rows when using level 1 or 2."
+      ],
+      "highlights": [
+        "Missions and routes — Combine received freight contracts into a route in the console. Review proposed stop additions and order changes before applying them.",
+        "Flight audio — Hear boarding and farewell messages and confirmed quantum waypoints at departure and arrival. At supported stations, approach guidance starts at 20 km and optional hangar requests at 7 km.",
+        "Quantum and system jumps — Departure cues use the confirmed destination and map ETA when available. Short orbital-marker hops are tracked silently. Jump callouts follow confirmed tunnel entry and arrival in the destination system.",
+        "Game overlay — Move the bar, minimap or compact view, read your transcript and answer in game, and use a single tap of the mouse side button or an open mic.",
+        "Trade and freight questions — Ask about the next stop, loading order, pickups, deliveries or buyers. Price replies give the location and price.",
+        "Korean and English voices — Each language includes 1,419 ship, place and commodity names and 100 language-specific jokes. The bundled speech engine reads quantities and prices.",
+        "Settings and updates — Game.log is discovered automatically or can be selected manually. Use the header to switch languages and check for updates."
+      ]
+    },
+    "sinceVersion": "1.6.12",
+    "highlights": [
+      "미션과 경로 — 수신한 운송 계약을 관제에서 묶어 경로를 짭니다. 비행 중 거점을 추가하거나 순서를 바꾸면 변경안을 확인한 뒤 적용합니다.",
+      "비행 음성 — 탑승·하선 인사와 확인된 퀀텀 경유지의 출발·도착을 안내합니다. 지원 정거장은 20km 진입 시 접근 안내를 시작하고, 자동 호출을 켜면 7km에서 격납고를 요청합니다.",
+      "퀀텀과 성계 점프 — 확인된 목적지와 지도 예상 시간이 있으면 출발 안내에 반영합니다. 짧은 OM 경유는 조용히 추적하고, 항성계 점프는 통로 진입과 도착 성계가 확인될 때 안내합니다.",
+      "게임 오버레이 — 하단바·미니맵·요약 표시를 옮겨 배치하고, 말한 내용과 답변을 게임 위에서 확인합니다. 마우스 측면 버튼을 한 번 눌러 말하거나 열린 마이크를 쓸 수 있습니다.",
+      "무역과 운송 질문 — 다음 목적지, 화물 적재 순서, 픽업·배송과 판매처를 물어볼 수 있습니다. 시세 답변은 조회된 장소와 가격을 읽습니다.",
+      "한·영 음성 — 언어별 함선명·지명·물품명 1,419개와 서로 다른 개그 100편씩을 수록했습니다. 수량과 가격은 내장 음성 엔진으로 읽습니다.",
+      "설정과 업데이트 — Game.log를 자동으로 찾고 경로를 직접 지정할 수도 있습니다. 상단바에서 언어와 업데이트를 선택할 수 있습니다."
+    ]
   },
   {
-    "id": "app.1.6.29",
+    "id": "app.1.6.31",
     "channel": "Windows",
-    "version": "1.6.29",
+    "version": "1.6.31",
     "date": "2026-12-08",
-    "title": "STAM 네비게이션 앞서 해보기",
+    "title": "STAM 네비게이션 통합 · 경로, 음성, 오버레이",
     "changes": [
       "앱 상단에서 미션·경로, 관제, 무역 시세를 전환하고 업데이트를 확인할 수 있습니다.",
       "퀀텀 출발과 도착 시 확인된 경유지 이름을 안내합니다. 지원 정거장에서는 20km 접근 안내와 7km 격납고 자동 호출을 제공합니다.",
       "한국어·영어 각각 1,419개의 함선명·지명·물품명과 100개의 개그를 녹음했습니다. 가격과 수량은 내장 음성으로 읽습니다.",
-      "이동 가능한 오버레이에 인식한 말과 장소 검색을 표시합니다. 마우스 측면 버튼을 한 번 누르면 말하기가 시작되고 말을 마치면 전송됩니다."
+      "이동 가능한 오버레이에 인식한 말과 장소 검색을 표시합니다. 마우스 측면 버튼을 한 번 누르면 말하기가 시작되고 말을 마치면 전송됩니다.",
+      "오버레이에서 장소를 말해 검색하거나 질문·경로 변경 요청을 입력할 수 있습니다. 변경안은 확인 후 적용됩니다.",
+      "적재 순서, 픽업·배송과 판매처 선택 요령을 한국어와 영어로 안내합니다. 새로 수신한 운송 계약은 앱의 미션·관제 화면에 표시합니다.",
+      "다음 목적지를 물으면 한국어와 영어 모두 지명을 넣은 문장으로 답합니다.",
+      "정거장 이름을 확인한 경우 해당 지명을 먼저 안내하고 남은 거리와 접근 속도를 안내합니다."
     ],
     "en": {
-      "title": "STAM Navigation early access",
+      "title": "STAM Navigation, routes, speech and overlay",
       "changes": [
         "Switch between missions, routes, operations and prices, and check for updates from the app header.",
         "Hear confirmed waypoints at quantum departure and arrival. Supported stations offer a 20 km approach alert and an automatic hangar request at 7 km.",
         "Each language includes 1,419 recorded ship, place and commodity names and 100 jokes. On-device speech reads variable prices and quantities.",
-        "See your transcribed words and search for places in the movable overlay. Tap the mouse side button to speak. Finishing the phrase sends the command."
+        "See your transcribed words and search for places in the movable overlay. Tap the mouse side button to speak. Finishing the phrase sends the command.",
+        "Search for a place by voice or type a question or route request in the overlay. Route proposals wait for confirmation.",
+        "Ask about loading order, pickups, deliveries or choosing a buyer in English or Korean. New freight receipts open the corresponding app workspace.",
+        "Asking for the next destination now gives a full sentence with the place name in either language.",
+        "Station approach calls name the confirmed station before the remaining distance and speed reminder."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.12",
+    "channel": "Windows",
+    "version": "1.6.12",
+    "date": "2026-12-03",
+    "title": "웹과 앱의 표시 언어 연동",
+    "changes": [
+      "앱에서 한국어, 한영 혼합, 영어를 선택하고 연결된 웹 콘솔과 언어 설정을 맞출 수 있습니다."
+    ],
+    "en": {
+      "title": "Shared language settings",
+      "changes": [
+        "Choose Korean, mixed labels or English in the app and sync the setting with the connected web console."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.11",
+    "channel": "Windows",
+    "version": "1.6.11",
+    "date": "2026-12-03",
+    "title": "한국어·영어 오프라인 음성 엔진",
+    "changes": [
+      "설치 파일에 음성 엔진을 포함해 한국어와 영어 안내를 로컬에서 재생합니다."
+    ],
+    "en": {
+      "title": "Bundled offline speech",
+      "changes": [
+        "The installer includes the speech engine for local playback in Korean and English."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.10",
+    "channel": "Windows",
+    "version": "1.6.10",
+    "date": "2026-11-29",
+    "title": "같은 게이트웨이를 거치는 계약",
+    "changes": [
+      "게이트웨이 이름이 반복돼도 서로 다른 화물 목표가 한 단계로 합쳐지지 않도록 수정했습니다."
+    ],
+    "en": {
+      "title": "Repeated gateway stops",
+      "changes": [
+        "Hauling objectives remain separate when two stops share a gateway name."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.9",
+    "channel": "Windows",
+    "version": "1.6.9",
+    "date": "2026-11-29",
+    "title": "누락된 운송 경유지 복원",
+    "changes": [
+      "미션 로그에 남은 단서로 수신 계약에서 빠진 운송 거점을 복원합니다."
+    ],
+    "en": {
+      "title": "Missing freight stops",
+      "changes": [
+        "The app uses mission log entries to recover missing stops in a received contract."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.8",
+    "channel": "Windows",
+    "version": "1.6.8",
+    "date": "2026-11-25",
+    "title": "함대 브랜딩 적용",
+    "changes": [
+      "Windows 앱에 ROKS 함대와 STAM 운송사업부의 변경된 브랜딩을 적용했습니다."
+    ],
+    "en": {
+      "title": "Fleet branding",
+      "changes": [
+        "Updated the Windows app to use the revised ROKS fleet and freight division branding."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.7",
+    "channel": "Windows",
+    "version": "1.6.7",
+    "date": "2026-11-25",
+    "title": "계약의 누락 항목 확인",
+    "changes": [
+      "수신한 계약에서 빠진 항목을 짚어 주고 실제로 남은 화물 수량을 비교할 수 있게 했습니다."
+    ],
+    "en": {
+      "title": "Incomplete contracts and remaining cargo",
+      "changes": [
+        "Review missing fields in a received contract and compare the remaining cargo quantity."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.6",
+    "channel": "Windows",
+    "version": "1.6.6",
+    "date": "2026-11-25",
+    "title": "계약 접수와 분할 판매",
+    "changes": [
+      "계약의 장소와 수량을 확인하고 여러 곳에 나눠 파는 화물의 진행 상황을 오버레이에서 볼 수 있습니다."
+    ],
+    "en": {
+      "title": "Contract intake and split sales",
+      "changes": [
+        "Review contract locations and quantities, and track cargo sold across multiple stops in the overlay."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.5",
+    "channel": "Windows",
+    "version": "1.6.5",
+    "date": "2026-11-23",
+    "title": "계약 화면 읽기와 운항 동기화",
+    "changes": [
+      "계약 화면의 글자를 읽어 운송 정보를 가져오고 웹에서 진행 중인 운항과 동기화합니다."
+    ],
+    "en": {
+      "title": "Contract OCR and flight sync",
+      "changes": [
+        "Read freight details from the contract screen and sync the active flight with the web console."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.1",
+    "channel": "Windows",
+    "version": "1.6.1",
+    "date": "2026-11-21",
+    "title": "오프라인 비행 음성",
+    "changes": [
+      "미리 녹음한 비행 안내에 현재 운항 정보를 이어서 들려줍니다."
+    ],
+    "en": {
+      "title": "Recorded flight cues",
+      "changes": [
+        "Recorded flight cues play alongside details from the active flight."
+      ]
+    }
+  },
+  {
+    "id": "app.1.6.0",
+    "channel": "Windows",
+    "version": "1.6.0",
+    "date": "2026-11-20",
+    "title": "운항·무역 음성 질의",
+    "changes": [
+      "비행 중 운송 기능을 음성으로 묻고, 판매할 물량을 받아 줄 거래처를 조회할 수 있습니다."
+    ],
+    "en": {
+      "title": "Flight and trade questions",
+      "changes": [
+        "Ask about freight operations and look up buyers with enough demand for the cargo you plan to sell."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.6",
+    "channel": "Windows",
+    "version": "1.5.6",
+    "date": "2026-11-20",
+    "title": "연속 듣기 옵션",
+    "changes": [
+      "앱과 오버레이에서 연속 듣기를 켜면 매번 말하기 버튼을 누르지 않고 명령할 수 있습니다."
+    ],
+    "en": {
+      "title": "Optional continuous listening",
+      "changes": [
+        "Enable continuous listening in the app or overlay to give commands hands-free."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.5",
+    "channel": "Windows",
+    "version": "1.5.5",
+    "date": "2026-11-20",
+    "title": "음성으로 다음 운항 단계 진행",
+    "changes": [
+      "눌러서 말하기로 현재 운송 단계의 완료를 알리고 다음 단계로 넘어갈 수 있습니다."
+    ],
+    "en": {
+      "title": "Advance the active freight step",
+      "changes": [
+        "Use push-to-talk to report a completed step and advance the active haul."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.4",
+    "channel": "Windows",
+    "version": "1.5.4",
+    "date": "2026-11-19",
+    "title": "게임 로그 연결 창 개편",
+    "changes": [
+      "선택한 로그와 연결 상태를 확인하기 쉽게 정리하고 한국어·영어 전환을 창 상단에 배치했습니다."
+    ],
+    "en": {
+      "title": "Redesigned connection window",
+      "changes": [
+        "Review the selected log and connection status, and switch languages from the top of the window."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.3",
+    "channel": "Windows",
+    "version": "1.5.3",
+    "date": "2026-11-19",
+    "title": "한국어 패치의 운송 명칭 반영",
+    "changes": [
+      "STAM 한글패치 2.6.8을 기준으로 수신한 계약과 운송 명칭의 한국어 표기를 맞췄습니다."
+    ],
+    "en": {
+      "title": "Updated Korean freight names",
+      "changes": [
+        "Received contracts and freight names use the Korean labels from STAM patch 2.6.8."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.2",
+    "channel": "Windows",
+    "version": "1.5.2",
+    "date": "2026-11-19",
+    "title": "한국어 계약 수락 인식 복구",
+    "changes": [
+      "한국어 환경에서 수락한 미션이 수신함에 들어오지 않던 문제와 연결 창 표시 문제를 수정했습니다."
+    ],
+    "en": {
+      "title": "Korean mission intake fix",
+      "changes": [
+        "Restored intake of missions accepted in Korean and corrected companion window rendering."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.1",
+    "channel": "Windows",
+    "version": "1.5.1",
+    "date": "2026-11-17",
+    "title": "Windows 앱 서체와 버튼 정리",
+    "changes": [
+      "운송사업부 서체와 전경을 연결 창에 적용하고 버튼 글자의 정렬과 배경을 다듬었습니다."
+    ],
+    "en": {
+      "title": "Companion typography and buttons",
+      "changes": [
+        "Applied the division fonts and panorama, and corrected button label alignment and backgrounds."
+      ]
+    }
+  },
+  {
+    "id": "app.1.5.0",
+    "channel": "Windows",
+    "version": "1.5.0",
+    "date": "2026-11-17",
+    "title": "운항 진행 오버레이",
+    "changes": [
+      "웹에서 진행 중인 운항·무역 정보를 Windows 오버레이로 확인하고 트레이에서 연결 창이나 미션콘솔을 열 수 있습니다."
+    ],
+    "en": {
+      "title": "Flight progress overlay",
+      "changes": [
+        "View active operations in the Windows overlay and open the connection window or mission console from the tray."
+      ]
+    }
+  },
+  {
+    "id": "app.1.4.0",
+    "channel": "Windows",
+    "version": "1.4.0",
+    "date": "2026-11-15",
+    "title": "운송 계약 수신 개선",
+    "changes": [
+      "게임에서 수락한 운송 계약을 로그에서 가져오는 처리를 보완했습니다."
+    ],
+    "en": {
+      "title": "Hauling contract intake",
+      "changes": [
+        "Improved how accepted hauling contracts are picked up from the game log."
+      ]
+    }
+  },
+  {
+    "id": "app.1.3.2",
+    "channel": "Windows",
+    "version": "1.3.2",
+    "date": "2026-11-06",
+    "title": "누락 계약 복원",
+    "changes": [
+      "로그에 남아 있는 수락 정보를 이용해 누락된 운송 계약을 다시 가져옵니다."
+    ],
+    "en": {
+      "title": "Recover missed contracts",
+      "changes": [
+        "Recover a missing hauling contract from acceptance details in the log."
+      ]
+    }
+  },
+  {
+    "id": "app.1.3.1",
+    "channel": "Windows",
+    "version": "1.3.1",
+    "date": "2026-11-05",
+    "title": "관제 자동 연결 복구",
+    "changes": [
+      "앱 실행 후 관제 연결이 자동으로 이어지도록 수정했습니다."
+    ],
+    "en": {
+      "title": "Automatic connection restored",
+      "changes": [
+        "Restored the automatic connection between the Windows companion and the console."
+      ]
+    }
+  },
+  {
+    "id": "app.1.3.0",
+    "channel": "Windows",
+    "version": "1.3.0",
+    "date": "2026-11-05",
+    "title": "앱에서 공개 사이트 열기",
+    "changes": [
+      "Game.log를 연결한 뒤 앱에서 STAM 공개 사이트를 열어 수신 계약을 확인할 수 있습니다."
+    ],
+    "en": {
+      "title": "Open the public site from Windows",
+      "changes": [
+        "Connect Game.log and open the STAM website from the app to review received contracts."
+      ]
+    }
+  },
+  {
+    "id": "app.1.2.0",
+    "channel": "Windows",
+    "version": "1.2.0",
+    "date": "2026-11-05",
+    "title": "수신 계약 검토",
+    "changes": [
+      "게임 로그에서 가져온 계약을 수신함에서 검토하는 흐름을 연결했습니다."
+    ],
+    "en": {
+      "title": "Contract inbox review",
+      "changes": [
+        "Review contracts received from the game log in the contract inbox."
+      ]
+    }
+  },
+  {
+    "id": "app.1.1.0",
+    "channel": "Windows",
+    "version": "1.1.0",
+    "date": "2026-11-05",
+    "title": "관제 연결 창 한·영 지원",
+    "changes": [
+      "Windows 연결 창과 안내 문구를 한국어와 영어로 전환할 수 있습니다."
+    ],
+    "en": {
+      "title": "Bilingual connection window",
+      "changes": [
+        "Switch the Windows connection interface and its prompts between Korean and English."
+      ]
+    }
+  },
+  {
+    "id": "app.1.0.1",
+    "channel": "Windows",
+    "version": "1.0.1",
+    "date": "2026-11-04",
+    "title": "업데이트 파일 전송 크기 처리",
+    "changes": [
+      "서버가 압축해서 보내는 업데이트 파일의 전송 크기를 처리하도록 수정했습니다."
+    ],
+    "en": {
+      "title": "Update transfer handling",
+      "changes": [
+        "Fixed update handling when the server uses an encoded transfer length."
+      ]
+    }
+  },
+  {
+    "id": "app.1.0.0",
+    "channel": "Windows",
+    "version": "1.0.0",
+    "date": "2026-11-04",
+    "title": "Windows 관제 연결 앱 첫 공개",
+    "changes": [
+      "ZIP을 풀고 STAM.exe에서 Game.log를 선택하면 게임 로그를 관제에 연결할 수 있습니다. Node.js는 별도로 설치할 필요가 없습니다."
+    ],
+    "en": {
+      "title": "First Windows companion release",
+      "changes": [
+        "Extract the ZIP, start STAM.exe and select Game.log to connect the game log to the console. The runtime is bundled."
       ]
     }
   }
