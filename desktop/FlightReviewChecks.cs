@@ -221,7 +221,7 @@ internal sealed partial class BridgeWindow {
                         Verify(app.english==(language=="en")&&app.mixedNames==(language=="mix"),"linked web language "+language);
                     }
                 }finally{app.SetLanguage(priorLanguage=="en",priorLanguage=="mix",false);}
-                app.ChoosePage(true);Verify(app.appUpdate.Visible&&app.appUpdate.Enabled,"update control available");
+                Verify(app.appUpdate.Parent is NavigationMast&&app.appUpdate.Visible&&app.appUpdate.Enabled,"update available on flight mast");app.ChoosePage(true);Verify(app.appUpdate.Visible&&app.appUpdate.Enabled,"update available on settings mast");
                 foreach(string key in new[]{"mission","operations","market","map"}){
                     app.SwitchWorkspace(key);
                     bool loaded=false;

@@ -190,7 +190,7 @@ internal sealed partial class BridgeWindow {
         if(cockpitChart!=null&&cockpitChart.Visible){cockpitChart.CloseOverlay();return;}
         if(cockpitChart==null||cockpitChart.IsDisposed){
             cockpitChart=new FreeFlightWindow(freeRun,true,()=>Open(true),ToggleAutoHud);
-            cockpitChart.OpenPlaces=OpenPlaces;
+            cockpitChart.VoiceControls=()=>Overlay();
             cockpitChart.SaveOverlayPosition=SaveCockpitPosition;
             cockpitChart.PositionForLayout=(mode,size)=>CockpitPosition(Screen.FromHandle(NavKeys.GetForegroundWindow()).WorkingArea,size);
             cockpitChart.SaveLayoutMode=mode=>{
@@ -246,7 +246,7 @@ internal sealed partial class BridgeWindow {
     }
     protected override void WndProc(ref Message m){
         if(m.Msg==0x0312){
-            if(m.WParam.ToInt32()==SearchKey){OpenPlaces();return;}
+            if(m.WParam.ToInt32()==SearchKey){if(cockpitChart!=null&&cockpitChart.Visible)cockpitChart.OpenCockpitSearch();else OpenPlaces();return;}
             if(m.WParam.ToInt32()==MapKey){ToggleFreeMap();return;}
         }
         base.WndProc(ref m);

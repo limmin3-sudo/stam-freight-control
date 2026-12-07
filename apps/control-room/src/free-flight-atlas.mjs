@@ -136,8 +136,34 @@ async function poll(){
 }
 if(embedded&&window.chrome?.webview){
   const host=window.chrome.webview;
+  let palette;
+  function cockpitSearch(){
+    const en=(last?.lang??initial)==='en';
+    if(!palette){
+      palette=document.createElement('dialog');palette.className='cockpit-search';
+      palette.innerHTML='<form method="dialog"><label for="cockpit-query"></label><button value="close">×</button></form><input id="cockpit-query" type="search" autocomplete="off"><div class="cockpit-results"></div>';
+      document.body.append(palette);
+      const input=palette.querySelector('input'),hits=palette.querySelector('.cockpit-results');
+      input.oninput=()=>{
+        const normalize=v=>(v??'').toLowerCase().replace(/\s+/g,'');
+        const query=normalize(input.value),english=last?.lang==='en';hits.replaceChildren();
+        if(!query)return;
+        for(const point of atlas.locations.filter(p=>[p.name,placeName(p.id,0)].some(s=>normalize(s).includes(query))).slice(0,24)){
+          const item=document.createElement('button');item.type='button';item.textContent=(english?point.name:placeName(point.id,0)||point.name)+' · '+point.system;
+          item.onclick=()=>{palette.close();browseSystem(point.system,point.id);};hits.append(item);
+        }
+        if(!hits.childElementCount)hits.textContent=english?'No matching place':'일치하는 장소가 없습니다.';
+      };
+      input.onkeydown=e=>{if(e.key==='Enter'&&hits.firstElementChild){e.preventDefault();hits.firstElementChild.click();}};
+    }
+    palette.querySelector('label').textContent=en?'Find a place':'장소 검색';
+    palette.querySelector('button').setAttribute('aria-label',en?'Close':'닫기');
+    if(!palette.open)palette.showModal();
+    const input=palette.querySelector('input');input.focus();input.select();
+  }
   host.addEventListener('message',event=>{
     const state=event.data;
+    if(state.kind==='search'&&displayMode==='cockpit'){cockpitSearch();return;}
     if(state.kind==='camera'){el(state.value==='overview'?'overview':'follow').click();return;}
     if(state.kind==='state'){
       if(state.manual&&state.ship?.raw){

@@ -24,14 +24,13 @@ export function mountFlightDeck(atlas,browse,bodyName){
   const main=document.querySelector('main');
   const article=main.querySelector('article');
   main.insertAdjacentHTML('afterbegin', `
-    <div class="deck-horizon"><div class="deck-identity"><h1><span class="deck-marque">STAM</span> <span data-ui="title"></span></h1><div id="deck-context"></div></div>
-      <div class="deck-actions"><button id="deck-search" type="button" data-ui="search"></button><button class="overlay-switch" data-cmd="overlay"><i aria-hidden="true"></i><span data-ui="overlay"></span></button></div></div>
+
     <dialog id="deck-palette"><form method="dialog"><b data-ui="search"></b><button data-ui="close"></button></form>
       <input type="search" id="deck-query" autocomplete="off"><div id="deck-hits"></div><p id="deck-advice" aria-live="polite"></p>
       <button id="deck-clip" data-ui="clip"></button><p id="deck-clip-result" role="status"></p>
     </dialog>
     <div class="deck-work"><div class="chart-module"><div class="chart-head"><div><span class="crosshair" aria-hidden="true">⌖</span><b data-ui="atlas"></b></div>
-      <select id="deck-system" aria-label="항성계"></select></div><div class="chart-surface"></div>
+      <div class="deck-actions"><button id="deck-search" type="button" data-ui="search"></button><button class="overlay-switch" data-cmd="overlay"><i aria-hidden="true"></i><span data-ui="overlay"></span></button></div><select id="deck-system" aria-label="항성계"></select></div><div class="chart-surface"></div>
       <div class="chart-foot"><span id="deck-feed"></span><div><button id="deck-follow" data-ui="follow"></button><button id="deck-home" data-ui="overview"></button></div></div></div>
       <div class="plan-module"><div class="plan-head"><span class="plan-icon" aria-hidden="true">⌁</span><h2 data-ui="plan"></h2></div>
       <div class="plan-body"><label data-ui="destination" for="deck-port"></label>
@@ -48,7 +47,7 @@ export function mountFlightDeck(atlas,browse,bodyName){
         <label><input type="checkbox" id="deck-jokes"><span data-ui="jokes"></span></label>
         <label for="deck-voice" data-ui="voice"></label><select id="deck-voice"><option value="alongside" data-ui="together"></option><option value="all" data-ui="all"></option><option value="off" data-ui="mute"></option></select>
       </div></details><section class="deck-explore"><h2 data-ui="explore"></h2><div id="deck-worlds"></div></section><details class="deck-tools"><summary data-ui="history"></summary><ol id="deck-history"></ol></details></div></div>
-    <div class="deck-status"><span><i></i><b data-ui="log"></b><em id="deck-log"></em></span><span><b data-ui="craft"></b><em id="deck-craft"></em></span></div>`);
+    <div class="deck-status"><em id="deck-context"></em><span><i></i><b data-ui="log"></b><em id="deck-log"></em></span><span><b data-ui="craft"></b><em id="deck-craft"></em></span></div>`);
   main.querySelector('.chart-surface').append(article);
   const post = cmd => window.chrome.webview.postMessage('deck:'+cmd);
   main.querySelectorAll('[data-cmd]').forEach(button=>button.onclick=()=>post(button.dataset.cmd));

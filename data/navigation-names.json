@@ -7661,7 +7661,7 @@
   {
    "kind": "ship",
    "en": "Origin M50",
-   "ko": "오리진 엠오십",
+   "ko": "오리진 M50",
    "detail": "",
    "clip": "dba7bbb62c980b50"
   },
@@ -9145,7 +9145,7 @@
   {
    "kind": "ship",
    "en": "Origin M80",
-   "ko": "오리진 엠팔공",
+   "ko": "오리진 M80",
    "detail": "",
    "clip": "5b609a891c6bce46"
   },
@@ -9712,7 +9712,7 @@
   {
    "kind": "ship",
    "en": "Origin M50 Interceptor",
-   "ko": "오리진 엠오십 Interceptor",
+   "ko": "오리진 M50 Interceptor",
    "detail": "",
    "clip": "08e550e5ec0b9923"
   },
@@ -10437,7 +10437,7 @@
    "id": "dba7bbb62c980b50",
    "name": "Origin M50",
    "model": "M50",
-   "ko": "오리진 엠오십",
+   "ko": "오리진 M50",
    "aliases": [],
    "sources": [
     "RSI"
@@ -13274,7 +13274,7 @@
    "id": "5b609a891c6bce46",
    "name": "Origin M80",
    "model": "M80",
-   "ko": "오리진 엠팔공",
+   "ko": "오리진 M80",
    "aliases": [
     "ORIG_m80"
    ],
@@ -14341,7 +14341,7 @@
    "id": "08e550e5ec0b9923",
    "name": "Origin M50 Interceptor",
    "model": "M50 Interceptor",
-   "ko": "오리진 엠오십 Interceptor",
+   "ko": "오리진 M50 Interceptor",
    "aliases": [
     "ORIG_m50"
    ],

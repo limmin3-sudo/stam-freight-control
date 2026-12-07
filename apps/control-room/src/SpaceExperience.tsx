@@ -384,10 +384,9 @@ export function SpaceExperience() {
         <img className="brand-emblem" src={logo} alt="" width="54" height="54" />
         <span className="brand-wordmark">STAM<small>FREIGHT DIVISION</small></span>
       </a>
-      <CopilotStation dock={dock} flight={flight} locale={route.locale}/>
       </div>
       <div className="shell-control-bank">
-        <PilotConnections receipts={flight.receipts} en={en} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/>
+        <PilotConnections receipts={flight.receipts} en={en} onPosition={event=>enter(event,'map')} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/>
         <a className="space-download" href={appDownload} target="_blank" rel="noopener noreferrer">{en ? 'Download app' : '앱 다운로드'}</a>
         <HeaderLanguage locale={route.locale} onChange={locale => {
           cancel();
@@ -398,7 +397,7 @@ export function SpaceExperience() {
       </div>
     </header>
 
-    {embedded&&<details className="embedded-connections"><summary>{en?'Connections':'연결'}</summary><PilotConnections receipts={flight.receipts} en={en} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/></details>}
+    {embedded&&<details className="embedded-connections"><summary>{en?'Connections':'연결'}</summary><PilotConnections receipts={flight.receipts} en={en} onPosition={event=>enter(event,'map')} onLog={event=>{openMissionTool('log');enter(event,'mission');}}/></details>}
     <FlightReceiptReview flight={flight} locale={route.locale}/>
     <main className="space-main">
       {route.guidedVisit?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading tour…':'둘러보기를 여는 중…'}</p>}><GuidedVisit fromDesk={!!route.fromDesk} en={en} motion={motion} sound={sound} volume={volume} onSound={changeSound} onComplete={finishVisit}/></Suspense>:route.screen==='division'?<Suspense fallback={<p className="division-loading" role="status">{en?'Loading freight division…':'운송사업부를 불러오고 있습니다…'}</p>}><>{route.facility?<FacilityLobby guideLesson={route.fromDesk?route.lesson:undefined} onIgnitionChange={setRoomIgniting} sound={sound} volume={volume} key={route.facility} motion={motion} navigationKey={facilityNavigationKey} facility={route.facility} locale={route.locale} room={route.lobbyRoom} tradeScope={route.tradeScope} initialShip={flight.session.draft.ship} onRoom={(room,scope)=>openDivisionFacility(route.facility,room,scope)} onExit={()=>enterDivisionFacility()}/>:<DivisionHub locale={route.locale} onFacility={enterDivisionFacility} onNavigate={(event,screen)=>enter(event,screen)}/>}</></Suspense>:consoleOpen ? <section className="persistent-console-content" aria-label={word(names[route.screen])}>
@@ -507,7 +506,7 @@ export function SpaceExperience() {
       </section>}
       <aside id="facility-navigation" className="space-sidebar" aria-label={en?'Space navigation':'공간 메뉴'}>
         <PilotDesk flight={flight} locale={route.locale} onAction={(action,event)=>{openMissionTool(action);enter(event,'mission');}}/>
-        <SpaceNavigation facility={route.facility} lobbyRoom={route.lobbyRoom} onFacility={(event,facility,room)=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();setFacilityNavigationKey(key=>key+1);openDivisionFacility(facility,room);}} screen={route.screen} locale={route.locale} view={route.view} pending={!!pending&&!pending.facilityTravel} href={href} onNavigate={enterShortcut}/>
+        <SpaceNavigation navigation={<CopilotStation dock={dock} flight={flight} locale={route.locale}/>} facility={route.facility} lobbyRoom={route.lobbyRoom} onFacility={(event,facility,room)=>{if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();setFacilityNavigationKey(key=>key+1);openDivisionFacility(facility,room);}} screen={route.screen} locale={route.locale} view={route.view} pending={!!pending&&!pending.facilityTravel} href={href} onNavigate={enterShortcut}/>
       <details className="space-settings"><summary>{en ? 'Sound & motion' : '소리·연출'}</summary><div>
         <button aria-pressed={sound} onClick={() => changeSound(!sound)}>{en ? `Sound ${sound ? 'on' : 'off'}` : `효과음 ${sound ? '켜짐' : '꺼짐'}`}</button>
         <label>{en ? 'Volume' : '음량'}<input aria-label={en ? 'Effect volume' : '효과음 크기'} type="range" min="0" max="50" value={volume} onChange={event => setVolume(Number(event.target.value))} /></label>

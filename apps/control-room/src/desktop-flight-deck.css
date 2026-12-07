@@ -92,3 +92,10 @@ button.overlay-switch{display:flex;align-items:center;gap:9px;padding:11px 18px;
 .flight-deck :is(.deck-actions,.chart-foot,.deck-links) button:enabled:hover::after,.flight-deck button.deck-primary:enabled:hover::after {filter:brightness(1.16)}
 .flight-deck :is(.deck-actions,.chart-foot,.deck-links) button:enabled:active::after,.flight-deck button.deck-primary:enabled:active::after {filter:brightness(.96);transform:translateY(1px)}
 .flight-deck button.deck-primary:disabled {opacity:.5}
+
+body.flight-deck main {grid-template-rows:minmax(0,1fr) auto}
+.flight-deck .chart-head .deck-actions {margin-left:auto;display:flex;gap:6px}
+.flight-deck .chart-head .deck-actions button {min-height:28px;padding:4px 10px}
+.flight-deck #deck-context {margin:0;padding:0;font-size:12px;color:inherit}
+.flight-deck #deck-context::before {display:none}
+

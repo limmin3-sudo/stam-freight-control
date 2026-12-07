@@ -68,8 +68,8 @@ internal static class NavigationButtonSkin {
                     g.FillRectangle(inset,0,0,r.Width,8);
                 using(var edge=new Pen(Color.FromArgb(164,132,102,58),2))g.DrawLine(edge,2,r.Height-3,r.Width-3,r.Height-3);
             }else{
-                using(var warm=new SolidBrush(Color.FromArgb((int)(40*hover),220,175,100)))g.FillPath(warm,outline);
-                using(var rim=new Pen(Color.FromArgb((int)(240*hover),230,199,129),3))g.DrawPath(rim,outline);
+                
+                using(var rim=new Pen(Color.FromArgb((int)(180*hover),217,205,176),2))g.DrawPath(rim,outline);
             }
         }
         g.Restore(state);

@@ -35,7 +35,7 @@ internal sealed partial class CompanionOverlay {
             overlay.Answer("dynamic reply without a recording",true);
             Require(played==NumericVoice.TextSlot("dynamic reply without a recording"),"unvoiced reply uses local synthesis");
             overlay.DispatchSpeech("스탐 미션 왜 그래",1,null,null,true,false);
-            Require(Path.GetFileName(played)=="reply-repeat.wav","unmatched navigation question requests a repeat");
+            Require(Path.GetFileName(played)=="voice-not-understood.wav","unmatched navigation question requests a repeat");
         }
     }
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h,int index);
@@ -47,6 +47,7 @@ internal sealed partial class CompanionOverlay {
     static void CaptureEvidence(CompanionOverlay form,string file){using(var bitmap=new Bitmap(form.Width,form.Height)){form.DrawToBitmap(bitmap,new Rectangle(Point.Empty,form.Size));bitmap.Save(file,System.Drawing.Imaging.ImageFormat.Png);}}
     sealed class EmptyHoldCapture : IHoldCapture {
         internal int finished;internal bool disposed;
+        public bool HeardVoice {get;set;} public bool SpeechEnded {get;set;}
         public void Drain(){}
         public MemoryStream Finish(){finished++;Dispose();return new MemoryStream();}
         public void Dispose(){disposed=true;}
@@ -139,21 +140,24 @@ internal sealed partial class CompanionOverlay {
                 overlay.Hide();overlay.canReadGame=()=>true;
                 mouse_event(0x0080,0,0,1,UIntPtr.Zero);Pump(90);
                 mouse_event(0x0100,0,0,1,UIntPtr.Zero);Pump(90);
-                Require(starts==0&&commands.Count==1&&commands[0]=="read-contract","short-tap-reads-without-microphone");
-                commands.Clear();
-                try{
-                    mouse_event(0x0080,0,0,1,UIntPtr.Zero);Pump(500);
-                    Require(starts==1&&overlay.Listening&&recorder.finished==0&&commands.Count==0,"hold-starts-hidden-without-sending");
-                    Pump(180);
-                    Require(starts==1&&recorder.finished==0,"repeat-does-not-start-or-send");
-                }finally{mouse_event(0x0100,0,0,1,UIntPtr.Zero);Pump(180);}
-                Require(!overlay.Listening&&recorder.disposed&&recorder.finished==1&&commands.Count==0,"release-once-empty-hold-sends-nothing");overlay.Show();
-                overlay.ToggleMicCheck();
+                Require(starts==1&&overlay.Listening&&commands.Count==0,"tap-arms-without-reading-contract");
+                Pump(450);Require(overlay.Listening&&starts==1,"release-keeps-listening");
                 mouse_event(0x0080,0,0,1,UIntPtr.Zero);Pump(90);mouse_event(0x0100,0,0,1,UIntPtr.Zero);Pump(90);
-                Require(overlay.TestingMic&&starts==1&&commands.Count==0,"test-tap-does-not-trigger-ocr");
+                Require(!overlay.Listening&&recorder.finished==1&&commands.Count==0,"second-tap-finishes-once");
+                var endpoint=new SpeechEndpoint();byte[] samples=new byte[640];
+                for(int k=0;k<samples.Length;k+=2)samples[k+1]=9;
+                for(int k=0;k<12;k++)endpoint.Observe(samples,samples.Length);
+                Array.Clear(samples,0,samples.Length);
+                for(int k=0;k<25;k++)endpoint.Observe(samples,samples.Length);
+                Require(endpoint.HeardVoice&&!endpoint.Ended,"brief-pause-preserves-recording");
+                for(int k=0;k<35;k++)endpoint.Observe(samples,samples.Length);
+                Require(endpoint.Ended,"speech-then-silence-finishes");
+                overlay.Show();overlay.ToggleMicCheck();
+                mouse_event(0x0080,0,0,1,UIntPtr.Zero);Pump(90);mouse_event(0x0100,0,0,1,UIntPtr.Zero);Pump(90);
+                Require(overlay.TestingMic&&starts==2&&commands.Count==0,"test-tap-starts-without-ocr");
                 Require(overlay.TestTranscript("하역 완료")&&!overlay.TestingMic&&overlay.MicCheckStatus.Contains("하역 완료")&&overlay.MicCheckStatus.Contains("잘 들려요")&&commands.Count==0,"test-transcript-never-executes-command");
                 overlay.answerUntil=DateTime.MinValue;overlay.StopNarration();
-                checks.Add("Holding Mouse 4 in the background captures once until release; a silent hold sends no commands");
+                checks.Add("Mouse 4 toggles recording once per click. Pauses end a spoken request.");
                 PressShortcut(overlay.keyPrices);Require(commands.Count==1&&commands[0]=="show-prices","global-prices-key");PressShortcut(overlay.keyWork);Require(commands.Count==2&&commands[1]=="show-my-work","global-work-key");
                 PressShortcut(overlay.keyOverlay);Require(!overlay.Visible,"global-hide-key");PressShortcut(overlay.keyOverlay);Require(overlay.Visible,"global-show-key");checks.Add("Windows global Ctrl+Alt shortcuts query prices/my work and toggle visibility");
                 overlay.UpdateDisplay(new Dictionary<string,object>{{"mode","fleet"},{"title","STAM / 합성 교역 검증"},{"partner","navigator"},{"lines",new[]{"담당 화물 · 8 SCU","다음 목적지 · Orison","거래는 웹 화면에서 확인"}}});Pump(150);Require(overlay.body.Text.Contains("8 SCU")&&overlay.heading.Text=="STAM NAV"&&((TableLayoutPanel)overlay.heading.Parent).GetCellPosition(overlay.heading).Column==0,"summary-render");CaptureEvidence(overlay,Path.Combine(Path.GetDirectoryName(evidence),"overlay-ko-windows.png"));

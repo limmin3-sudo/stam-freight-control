@@ -38,10 +38,30 @@ internal sealed class LiveSpeechStream : Stream {
 
 // The held-key path consumes the recording on release. Continuous listening drains chunks in memory.
 internal interface IHoldCapture : IDisposable {
+    bool HeardVoice {get;}
+    bool SpeechEnded {get;}
     void Drain();
     MemoryStream Finish();
 }
+internal sealed class SpeechEndpoint {
+    int samples,voiced,quiet; double energy,noise=100;
+    internal bool HeardVoice {get{return voiced>=6;}}
+    internal bool Ended {get{return HeardVoice&&quiet>=55;}}
+    internal void Observe(byte[] buffer,int length){
+        for(int i=0;i+1<length;i+=2){
+            double value=(short)(buffer[i]|buffer[i+1]<<8);
+            energy+=value*value;
+            if(++samples<320)continue;
+            double rms=Math.Sqrt(energy/samples);samples=0;energy=0;
+            if(rms>Math.Max(260,noise*2.6)){voiced++;quiet=0;}
+            else{quiet++;if(!HeardVoice&&quiet>2)voiced=0;noise=.96*noise+.04*Math.Min(rms,600);}
+        }
+    }
+}
 internal sealed class HeldMicrophone : IHoldCapture {
+    readonly SpeechEndpoint endpoint=new SpeechEndpoint();
+    public bool HeardVoice {get{return endpoint.HeardVoice;}}
+    public bool SpeechEnded {get{return endpoint.Ended;}}
     [StructLayout(LayoutKind.Sequential,Pack=2)]
     struct Format { public ushort tag,channels;public uint rate,bytesPerSecond;public ushort alignment,bits,extra; }
     [StructLayout(LayoutKind.Sequential)]
@@ -109,7 +129,7 @@ internal sealed class HeldMicrophone : IHoldCapture {
             var header=(Header)Marshal.PtrToStructure(headers[next],typeof(Header));
             if((header.flags&1)==0)break;
             int length=checked((int)header.recorded);
-            Marshal.Copy(buffers[next],transfer,0,length);audio.Write(transfer,0,length);
+            Marshal.Copy(buffers[next],transfer,0,length);audio.Write(transfer,0,length);endpoint.Observe(transfer,length);
             if(requeue)Check(waveInAddBuffer(device,headers[next],headerSize));
             next=(next+1)%headers.Length;
         }

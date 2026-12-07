@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import logo from '../../../assets/stam-logo-64.png';
-import celebration from './assets/first-departure/lounge-celebration.webp';
+import {NavigationPremiere} from './NavigationPremiere';
 import flagship from './assets/first-departure/flagship-clouds.webp';
 import divisionPanorama from './assets/first-departure/division-panorama.webp';
 import lounge from './assets/guided-visit/lounge.webp';
@@ -40,6 +40,7 @@ const facilityArt = new Map([
 const featuredFacilities = divisionFacilities.filter(facility => facilityArt.has(facility.id));
 const sections = [
   ['division-intro', '사업부 소개', 'Introduction'],
+  ['navigation-premiere', '네비게이션', 'Navigation'],
   ['departure-crew', '파트너', 'Partners'],
   ['departure-directory', '시설', 'Facilities'],
 ] as const;
@@ -192,10 +193,7 @@ export function OpeningFilm({children}: {children: ReactNode}) {
           </div>
         </div>
       </div>
-      <figure className="departure-celebration" data-departure-reveal>
-        <img src={celebration} alt="" width="1672" height="941" loading="lazy" />
-        <figcaption>{english ? 'First Departure celebration' : '첫 출항 기념 파티'}</figcaption>
-      </figure>
+      <NavigationPremiere key={locale} locale={locale} />
     </section>
 
 

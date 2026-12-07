@@ -14,3 +14,12 @@ button{background:transparent;color:#dce9ee;border:1px solid transparent;font:in
 
 .embedded header,.embedded aside,.embedded .views,.embedded .local{display:none}
 .embedded main{height:100%;width:100%}
+
+.cockpit-search {box-sizing:border-box;width:min(90vw,440px);max-height:90vh;padding:16px;background:#191c1e;color:#f0ede6;border:1px solid #a18a5c;border-radius:8px;font:inherit}
+.cockpit-search::backdrop {background:#07090bc9}
+.cockpit-search form {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cockpit-search input {box-sizing:border-box;width:100%;padding:8px;color:inherit;background:#101315;border:1px solid #82745e}
+.cockpit-results {display:grid;gap:2px;max-height:42vh;overflow:auto;margin-top:8px}
+.cockpit-search button {background:#2d3031;color:inherit;padding:5px 10px;border:0;text-align:left;cursor:pointer}
+.cockpit-search button:hover,.cockpit-search button:focus-visible {background:#60513b}
+

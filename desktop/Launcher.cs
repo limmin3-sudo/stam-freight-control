@@ -223,7 +223,7 @@ internal sealed partial class BridgeWindow : Form {
         hints.SetToolTip(micResult,micResult.Text);
         UpdatePortrait(overlay!=null&&overlay.IsNavigator);narratorButton.Text=overlay!=null&&overlay.Narrator=="off"?T("음성 답변 꺼짐","Replies muted"):T("답변 목소리","Reply voice");
         continuousButton.Text=T("열린 마이크","Open mic");
-        rideButton.Text=T("눌러서 말하기","Push to talk");rideButton.Primary=overlay!=null&&!overlay.OpenMicPreferred;rideButton.Invalidate();
+        rideButton.Text=T("한 번 눌러 말하기","Tap to speak");rideButton.Primary=overlay!=null&&!overlay.OpenMicPreferred;rideButton.Invalidate();
         continuousButton.Primary=overlay!=null&&overlay.VoiceEnabled;continuousButton.Invalidate();
         overlayButton.Text=T("오버레이 표시/숨김","Show/hide overlay");shortcutsButton.Text=T("단축키 설정","Shortcut settings");voiceButton.Text=overlay==null?T("클릭해 말하기","Click to speak"):overlay.ButtonTalkLabel;voiceButton.Primary=overlay!=null&&overlay.Listening;voiceButton.Invalidate();}
     void SetLanguage(bool value,bool mixed=false,bool notifyConsole=true){
@@ -280,9 +280,9 @@ internal sealed partial class BridgeWindow : Form {
         var shell=new Panel{Dock=DockStyle.Fill,BackColor=DeckTheme.Housing,Padding=new Padding(1)};Controls.Add(shell);
         var frame=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Margin=Padding.Empty};
         frame.RowStyles.Add(new RowStyle(SizeType.Absolute,64));frame.RowStyles.Add(new RowStyle(SizeType.Absolute,40));frame.RowStyles.Add(new RowStyle(SizeType.Percent,100));shell.Controls.Add(frame);
-        var mast=new NavigationMast{Dock=DockStyle.Fill,ColumnCount=8,RowCount=1,Padding=new Padding(12,1,6,1),Margin=Padding.Empty};
+        var mast=new NavigationMast{Dock=DockStyle.Fill,ColumnCount=9,RowCount=1,Padding=new Padding(12,1,6,1),Margin=Padding.Empty};
         mast.RowStyles.Add(new RowStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,56));
-        mast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,122));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,108));foreach(int width in new[]{40,34,34,34})mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,width));
+        mast.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,122));mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,108));foreach(int width in new[]{106,40,34,34,34})mast.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,width));
         frame.Controls.Add(mast,0,0);
         mast.BackColor=Color.FromArgb(17,19,21);
         mast.Paint+=(s,e)=>{using(var edge=new Pen(Color.FromArgb(91,81,65)))e.Graphics.DrawLine(edge,0,mast.Height-1,mast.Width,mast.Height-1);};
@@ -296,11 +296,14 @@ internal sealed partial class BridgeWindow : Form {
         logo.AccessibleName="STAM";mast.Controls.Add(logo,0,0);
         var wordmark=new Panel{BackColor=Color.Transparent,Dock=DockStyle.Fill,Margin=Padding.Empty,AccessibleName="STAM FREIGHT DIVISION"};
         mast.Controls.Add(wordmark,1,0);
+        var navigationTitle=new Label{AutoSize=true,BackColor=Color.Transparent,ForeColor=Color.FromArgb(242,226,196),Font=HoloFonts.At(11),Location=new Point(154,18)};
+        wordmark.Controls.Add(navigationTitle);navigationTitle.Text=T("네비게이션","Navigation");
+        wordmark.Paint+=(s,e)=>{string text=T("네비게이션","Navigation");if(navigationTitle.Text!=text)navigationTitle.Text=text;};
         var arrange=new Button{Text="◧",AccessibleName=T("창 배치","Window layout"),Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Ink};
-        arrange.FlatAppearance.BorderSize=0;arrange.Click+=(s,e)=>PlacementMenu(arrange);hints.SetToolTip(arrange,T("창 배치 · 절반 또는 최대화","Window layout · half or maximize"));mast.Controls.Add(arrange,4,0);
+        arrange.FlatAppearance.BorderSize=0;arrange.Click+=(s,e)=>PlacementMenu(arrange);hints.SetToolTip(arrange,T("창 배치 · 절반 또는 최대화","Window layout · half or maximize"));mast.Controls.Add(arrange,5,0);
         var windowControls=new List<Button>();
         foreach(string symbol in new[]{"−","□","×"}){
-            var b=new Button{Text=symbol,Font=new Font("Segoe UI",12),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Muted,Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),TabStop=true};b.FlatAppearance.BorderSize=0;windowControls.Add(b);mast.Controls.Add(b,4+windowControls.Count,0);
+            var b=new Button{Text=symbol,Font=new Font("Segoe UI",12),FlatStyle=FlatStyle.Flat,BackColor=DeckTheme.Housing,ForeColor=Muted,Dock=DockStyle.Fill,Margin=new Padding(0,10,0,10),TabStop=true};b.FlatAppearance.BorderSize=0;windowControls.Add(b);mast.Controls.Add(b,5+windowControls.Count,0);
         }
         windowControls[0].AccessibleName=T("최소화","Minimize");windowControls[0].Click+=(a,e)=>WindowState=FormWindowState.Minimized;
         Action maximize=ToggleDeckSize;
@@ -316,9 +319,9 @@ internal sealed partial class BridgeWindow : Form {
         languageButton.ContextMenuStrip=languageMenu;
         languageButton.Click+=(a,e)=>languageMenu.Show(languageButton,0,languageButton.Height);languageButton.Disposed+=(a,e)=>languageMenu.Dispose();
         settingsToggle.Dock=DockStyle.Fill;settingsToggle.Margin=new Padding(4,14,2,14);mast.Controls.Add(settingsToggle,3,0);settingsToggle.Click+=(a,e)=>{settingsToggle.Tag=true;ChoosePage(!settingsPage.Visible);};
-        mast.SizeChanged+=(s,e)=>{bool narrow=mast.ClientSize.Width<800;mast.ColumnStyles[0].Width=narrow?48:56;mast.ColumnStyles[3].Width=narrow?70:108;mast.ColumnStyles[2].Width=narrow?98:122;};
+        mast.SizeChanged+=(s,e)=>{bool narrow=mast.ClientSize.Width<800;mast.ColumnStyles[0].Width=narrow?48:56;mast.ColumnStyles[4].Width=narrow?82:106;mast.ColumnStyles[3].Width=narrow?70:108;mast.ColumnStyles[2].Width=narrow?98:122;};
         var updateRow=new FlowLayoutPanel{Dock=DockStyle.Fill,BackColor=Color.Transparent};
-        layout.Controls.Add(updateRow);AddUpdateControls(updateRow);
+        layout.Controls.Add(updateRow);AddUpdateControls(updateRow,mast);
         var home=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(12)};
         foreach(int h in new[]{132,42,40,34})home.RowStyles.Add(new RowStyle(SizeType.Absolute,h));home.RowStyles.Add(new RowStyle(SizeType.Percent,100));home.RowStyles.Add(new RowStyle(SizeType.Absolute,54));home.RowStyles.Add(new RowStyle(SizeType.Absolute,58));flightHome.Controls.Add(home);
         var hero=new LinkCard{Instrument=false,Dock=DockStyle.Fill,ColumnCount=3,RowCount=3,Padding=new Padding(18,10,10,10)};
@@ -360,7 +363,7 @@ internal sealed partial class BridgeWindow : Form {
         choose.Click+=(s,e)=>SelectLog();search.Click+=(s,e)=>Start("--auto");open.Click+=(s,e)=>Open();readContract.Click+=(s,e)=>Open(true);disconnect.Click+=(s,e)=>{if(manualStop)Start(selected);else{manualStop=true;StopChild();phase="stopped";ApplyLanguage();}};
         retry.Tick+=(s,e)=>{retry.Stop();if(!manualStop&&!quitting)Start(selected,false);};
         tray.Icon=Icon;tray.DoubleClick+=(s,e)=>Reveal();ApplyLanguage();
-        Shown+=(s,e)=>{if(preview)return;OpenFreeMap();Overlay();tray.Visible=true;try{string prior=File.ReadAllText(settings).Trim();if(Path.IsPathRooted(prior)&&File.Exists(prior)&&prior.EndsWith(".log",StringComparison.OrdinalIgnoreCase))selected=prior;}catch{}Start(selected);};
+        Shown+=(s,e)=>{if(preview)return;OpenFreeMap();Overlay();tray.Visible=true;try{string prior=File.ReadAllText(settings).Trim();if(Path.IsPathRooted(prior)&&prior.EndsWith(".log",StringComparison.OrdinalIgnoreCase))selected=prior;}catch{}Start(selected);};
         FormClosing+=(s,e)=>{SavePlacement();if(Environment.GetEnvironmentVariable("STAM_WINDOW_QA")=="1")Console.Error.WriteLine("Closing: reason="+e.CloseReason+" preview="+preview+" quitting="+quitting);if(!preview&&!quitting&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();return;}quitting=true;StopChild();tray.Visible=false;};
     }
     static void Setup(HoloLabel label,float size,Color colour){label.Dock=DockStyle.Fill;label.Margin=Padding.Empty;label.Font=HoloFonts.At(size);label.ForeColor=colour;}
@@ -443,8 +446,7 @@ internal sealed partial class BridgeWindow : Form {
                 }return;
             }
             if(type=="ready"){
-                pairedAddress=Launcher.ReadUrl(line);previousPairedOrigin=ConsoleOrigin();LoadConsole();failures=0;selected=Convert.ToString(data["file"]);phase="starting";
-                try{Directory.CreateDirectory(Path.GetDirectoryName(settings));File.WriteAllText(settings,selected);}catch{}
+                pairedAddress=Launcher.ReadUrl(line);previousPairedOrigin=ConsoleOrigin();LoadConsole();failures=0;phase="starting";
             }else if(type=="status")phase=Convert.ToString(data["phase"]);
             else if(type=="discovery")phase=Convert.ToString(data["phase"]);
             else if(type=="error"){phase=Convert.ToString(data["code"]);if(phase=="port-busy"){manualStop=true;retry.Stop();}}
@@ -472,7 +474,7 @@ internal sealed partial class BridgeWindow : Form {
         bool live=overlay!=null&&overlay.HasDisplay;
         haulTab.Text=T("운송","Haul");tradeTab.Text=T("무역","Trade");haulTab.Enabled=tradeTab.Enabled=live&&overlay.CanSwitchMode;haulTab.Primary=live&&overlay.InFlight;tradeTab.Primary=live&&!overlay.InFlight;haulTab.Invalidate();tradeTab.Invalidate();
         state.Text=!String.IsNullOrWhiteSpace(destination)?destination:live?(overlay.InFlight?T("운송 안내","Flight guidance"):T("무역 안내","Trade guidance")):T("운항 대기","Waiting for flight");
-        detail.Text=!live?T("웹 네비게이션에서 네비게이션를 연결하세요.","Connect STAM Navigation from web navigation."):overlay.PartnerSpeaking?overlay.NavigationText:overlay.InFlight?overlay.NextInstruction:"";
+        detail.Text=!live?T("웹 네비게이션에서 네비게이션을 연결하세요.","Connect STAM Navigation from web navigation."):overlay.PartnerSpeaking?overlay.NavigationText:overlay.InFlight?overlay.NextInstruction:"";
         hints.SetToolTip(detail,detail.Text);
         flightSection.Text=live&&overlay.InFlight?T("이번 거점 작업","Work at this stop")+overlay.LoadSummary:T("현재 작업","Current work");
         var rows=live?overlay.CargoRows():new List<string>();
@@ -496,7 +498,7 @@ internal sealed partial class BridgeWindow : Form {
             case "choose-file":name=T("로그 선택 필요","CHOOSE A LOG");description=T("여러 설치 또는 테스트 채널이 발견됐습니다.","Multiple installs or test channels were found.");break;
             case "reconnecting":name=T("다시 연결 중","RECONNECTING");description=T("잠시 후 자동으로 재연결합니다.","The app will retry automatically shortly.");break;
             case "stopped":name=T("연결 중지됨","DISCONNECTED");description=T("수신한 계약과 진행 중 운항은 유지됩니다.","Your received contracts and flight are retained.");break;
-            case "port-busy":name=T("다른 연결 실행 중","ANOTHER LINK IS OPEN");description=T("실행 중인 다른 네비게이션를 닫고 다시 연결하세요.","Close the other STAM Navigation window, then reconnect.");break;
+            case "port-busy":name=T("다른 연결 실행 중","ANOTHER LINK IS OPEN");description=T("실행 중인 다른 네비게이션을 닫고 다시 연결하세요.","Close the other STAM Navigation window, then reconnect.");break;
             case "missing-runtime":name=T("앱 파일 확인 필요","CHECK APP FILES");description=T("설치 파일로 복구하거나 ZIP 전체를 풀어 주세요.","Repair the installation or extract the entire ZIP.");break;
             case "error":case "startup-failed":name=T("연결 확인 필요","CHECK CONNECTION");description=T("파일 위치와 읽기 권한을 확인하세요.","Check the file location and read access.");break;
             case "starting":name=T("연결 준비 중","CONNECTING");description=T("게임 로그를 확인하고 있습니다.","Checking your game log.");break;
@@ -656,10 +658,10 @@ internal sealed class DeckButton : Button {
     protected override void OnPaint(PaintEventArgs e){
         if(Width<10||Height<10)return;var g=e.Graphics;
         var r=ClientRectangle;
-        bool bright=Primary&&Enabled;
+        bool bright=(Primary||pressed)&&Enabled;
         if(surface==null||surface.Size!=ClientSize||surfaceSelected!=bright){surfaceSelected=bright;if(surface!=null)surface.Dispose();surface=NavigationButtonSkin.Frame(ClientSize,bright);}
         NavigationButtonSkin.Paint(g,surface,r,Enabled?illumination:0,pressed,bright);
-        var label=r;if(pressed)label.Offset(0,2);HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:hover&&!pressed?Color.FromArgb(255,232,182):bright?DeckTheme.Platinum:DeckTheme.Ink,label,true);
+        var label=r;if(pressed)label.Offset(0,2);HoloFonts.Draw(g,Text,Font,!Enabled?SystemColors.GrayText:hover&&!pressed?Color.FromArgb(250,244,229):bright?DeckTheme.Platinum:DeckTheme.Ink,label,true);
         if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(r,-7,-4));
     }
 }

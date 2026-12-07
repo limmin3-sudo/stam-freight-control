@@ -7,11 +7,12 @@ internal sealed partial class BridgeWindow {
     readonly DeckButton appUpdate = new DeckButton();
     readonly Label updateResult = new Label();
     bool updating;
-    void AddUpdateControls(FlowLayoutPanel row){
-        appUpdate.Size = new System.Drawing.Size(116,35);
-        appUpdate.Margin = new Padding(16,3,6,3);
+    void AddUpdateControls(FlowLayoutPanel row,TableLayoutPanel mast){
+        appUpdate.Dock = DockStyle.Fill;
+        appUpdate.Margin = new Padding(4,14,2,14);
         appUpdate.Click += async (s,e)=>await RunUpdate();
-        row.Controls.Add(appUpdate);
+        mast.Controls.Add(appUpdate,4,0);
+        updateResult.TextChanged+=(s,e)=>{hints.SetToolTip(appUpdate,updateResult.Text);if(!settingsPage.Visible&&appUpdate.Visible&&updateResult.Text.Length>0)hints.Show(updateResult.Text,appUpdate,0,appUpdate.Height,3600);};
         updateResult.AutoSize = true;
         updateResult.ForeColor = DeckTheme.Gilt;
         updateResult.Margin = new Padding(2,12,0,0);

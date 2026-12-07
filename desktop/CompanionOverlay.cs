@@ -48,11 +48,11 @@ internal sealed partial class CompanionOverlay : Form {
         resumeVoice=VoiceEnabled;resumeRide=RideAlong;
         if(resumeVoice)StopVoice();
         TestingMic=true;testDeadline=DateTime.UtcNow.AddSeconds(45);
-        MicCheckStatus=KeyName(keyTalk)+T("을 길게 누르고 말한 뒤 떼세요."," · hold, speak, then release.");
+        MicCheckStatus=KeyName(keyTalk)+T("을 한 번 누르고 말씀하세요."," · tap once, then speak.");
         ReportTalk(MicCheckStatus);
     }
     void FinishMicCheck(string result,bool reply){
-        TestingMic=false;gesturePending=false;EndTalk();
+        TestingMic=false;EndTalk();
         if(resumeVoice){resumeVoice=false;rideAlong=resumeRide;StartVoice();}
         MicCheckStatus=result;ReportTalk(result);
         if(reply)Answer(T("함장님, 잘 들려요.","Captain, I hear you clearly."),true);
@@ -95,25 +95,23 @@ internal sealed partial class CompanionOverlay : Form {
         if(TestingMic)return;
         OpenMicPreferred=open;Save();
         if(open){RestoreMicrophone();return;}
-        StopVoice();ReportTalk(T("눌러서 말하기 · 버튼을 길게 누르세요","Push to talk · hold the talk button"));
+        StopVoice();ReportTalk(T("한 번 눌러 말하기","Tap to speak"));
     }
     internal void ToggleVoice(){SelectMicrophone(!VoiceEnabled);}
-    string VoiceHint {get{return KeyName(keyTalk)+T(" 짧게 계약 읽기 · 길게 말하기"," · tap to read a contract, hold to talk");}}
+    string VoiceHint {get{return KeyName(keyTalk)+T(" 한 번 눌러 말하기"," · tap to speak");}}
     internal string ButtonTalkLabel {get{return buttonRecording?T("녹음 끝내기","Finish recording"):T("클릭해 말하기","Click to speak");}}
 
     internal event Action TalkChanged;
     internal bool Listening {get{return heldMic!=null;}}
     string heardStep,lastSentStep;
     TimeSpan stepAudioStart;
-    internal string ContinuousLabel {get{return VoiceEnabled?T("눌러서 말하기로 전환","Switch to push to talk"):T("열린 마이크 켜기","Enable open mic");}}
+    internal string ContinuousLabel {get{return VoiceEnabled?T("한 번 눌러 말하기로 전환","Switch to tap to speak"):T("열린 마이크 켜기","Enable open mic");}}
     string stepId,stepKind;
     internal string TalkStatus {get;private set;}
     const int GraveKey=0xC0,Mouse4=(int)Keys.XButton1,Mouse5=(int)Keys.XButton2;
     int keyTalk=Mouse4;
     readonly System.Windows.Forms.Timer mousePoll=new System.Windows.Forms.Timer{Interval=30};
-    bool sideWasDown,gesturePending,readFocusAtPress;
-    readonly System.Diagnostics.Stopwatch pressDuration=new System.Diagnostics.Stopwatch();
-    const int HoldMilliseconds=320;
+    bool sideWasDown;
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out uint id);
     static bool GameFocused(){
@@ -122,22 +120,14 @@ internal sealed partial class CompanionOverlay : Form {
         }catch{return false;}
     }
     Func<bool> canReadGame=GameFocused;
-    void BeginGesture(){readFocusAtPress=canReadGame();gesturePending=true;pressDuration.Restart();}
     void PollGesture(){
         bool down=TalkKeyDown();
-        if(!configuring&&!disposing){
-            if(SideButton(keyTalk)&&down&&!sideWasDown)BeginGesture();
-            if(gesturePending&&(!down||pressDuration.ElapsedMilliseconds>=HoldMilliseconds)){
-                gesturePending=false;
-                if(down){if(!VoiceEnabled)StartHeldTalk();}
-                else if(!TestingMic&&pressDuration.ElapsedMilliseconds<HoldMilliseconds&&readFocusAtPress&&canReadGame())send("read-contract");
-            }
-        }else gesturePending=false;
+        bool inContext=TestingMic||Listening||canReadGame()||Form.ActiveForm!=null;
+        if(!configuring&&!disposing&&down&&!sideWasDown&&inContext)ToggleButtonTalk();
         sideWasDown=down;
-        if(!SideButton(keyTalk)&&!gesturePending)mousePoll.Stop();
     }
     internal void ContractNotice(Dictionary<string,object> notice){
-        string code=Convert.ToString(notice["code"]),key=KeyName(keyTalk);
+        string code=Convert.ToString(notice["code"]);
         if(code=="picker"||code=="picker-close"){PickerNotice(notice);return;}
         string message;
         if(code=="missing"){
@@ -154,14 +144,14 @@ internal sealed partial class CompanionOverlay : Form {
             object label;string card=notice.TryGetValue(english?"labelEn":"labelKo",out label)?Convert.ToString(label):"";
             message=card+" · "+T(names+" 확인이 필요해요. ","Please check "+names+". ");
             if(!Convert.ToBoolean(notice["armed"]))message+=T("네비게이션의 게임 계약 읽기에서 게임 창을 먼저 선택해 주세요. ","First select the game window in Read contracts. ");
-            message+=T("진행 중인 계약의 상세 목표를 열고 "+key+" 버튼을 짧게 눌러주세요.","Open the accepted contract objectives and tap "+key+".");
+            message+=T("게임에서 계약 상세 목표를 열고 게임 계약 읽기를 선택하세요.","Open the accepted contract objectives and select Read game contract.");
         }else if(code=="setup")message=T("네비게이션의 게임 계약 읽기에서 게임 창을 선택한 뒤 다시 눌러주세요.","Select the game window in Navigator’s Read contracts, then tap again.");
         else if(code=="busy")message=T("앞서 누른 계약 화면을 읽고 있어요.","Still reading the previous screen.");
         else if(code=="choose")message=T("이 화면을 보관했어요. 새 수신 정보가 들어오면 계약을 다시 대조할게요.","Screen saved. I’ll check again when new contract details arrive.");
         else if(code=="complete"){
             string place=Convert.ToString(notice["destination"]);
             message=place.Length==0?T("확인했어요. 계약의 경로와 화물 정보가 준비됐어요.","Confirmed. The route and cargo details are ready."):T("확인했어요. 배송지는 "+place+"입니다. 경로를 계산할 수 있어요.","Confirmed delivery to "+place+". The route is ready.");
-        }else if(code=="partial"||code=="unreadable")message=T("남은 목표 줄이 보이도록 계약 창을 스크롤하고 "+key+" 버튼을 한 번 더 눌러주세요.","Scroll to the remaining objectives and tap "+key+" again.");
+        }else if(code=="partial"||code=="unreadable")message=T("남은 목표가 보이도록 스크롤한 뒤 게임 계약 읽기를 다시 선택하세요.","Scroll to the remaining objectives and select Read game contract again.");
         else message=T("계약 화면을 읽지 못했어요. 진행 중인 계약을 열고 다시 눌러주세요.","Could not read the contract. Open its objectives and try again.");
         if((code=="partial"||code=="complete")&&notice.ContainsKey("details")&&Convert.ToString(notice["details"])!="")message=Convert.ToString(notice["details"]);
         ReportTalk(message);Answer(message,true);RenderDeck();
@@ -170,7 +160,7 @@ internal sealed partial class CompanionOverlay : Form {
     bool KeysReady {get{return registered.Count==(SideButton(keyTalk)?3:4)&&(!SideButton(keyTalk)||mousePoll.Enabled);}}
     static bool Chord(int key){return key>=(int)Keys.A&&key<=(int)Keys.Z;}
     string KeyName(int key){return key==Mouse4?T("마우스 4 · 뒤로","Mouse 4 · Back"):key==Mouse5?T("마우스 5 · 앞으로","Mouse 5 · Forward"):key==GraveKey?"`":Chord(key)?"Ctrl+Alt+"+(char)key:((Keys)key).ToString();}
-    internal string TalkLabel {get{return Listening?T("듣는 중 · 키를 떼면 전송","Listening · release to send"):KeyName(keyTalk)+T(" 길게 눌러 말하기"," · hold to talk");}}
+    internal string TalkLabel {get{return Listening?T("듣는 중 · 다시 누르면 전송","Listening · tap again to send"):KeyName(keyTalk)+T(" 한 번 눌러 말하기"," · tap to speak");}}
     static int ReadTalkKey(Dictionary<string,object> saved){
         object raw;int key;
         if(saved.TryGetValue("holdKey",out raw)&&Int32.TryParse(Convert.ToString(raw),out key)&&(SideButton(key)||key==GraveKey||Chord(key)||(key>=(int)Keys.F1&&key<=(int)Keys.F11))){
@@ -227,7 +217,7 @@ internal sealed partial class CompanionOverlay : Form {
         tradeTools.DropDownItems.Add(T("판매처 선택 취소","Cancel buyer selection"),null,(a,e)=>{if(TradeReady)TradeCommand(Convert.ToString(tradeAction["id"]),"dismiss");});
         foreach(string turn in new[]{"prev","next"}){string v=turn;tradeTools.DropDownItems.Add(v=="prev"?T("이전 품목","Previous items"):T("다음 품목","More items"),null,(a,e)=>TradeCommand(Convert.ToString(tradeAction["id"]),v));}
         menu.Opening+=(a,e)=>{tradeTools.Visible=TradeReady;if(TradeReady){tradeTools.DropDownItems[0].Enabled=TradeList("buy").Count>0;tradeTools.DropDownItems[1].Enabled=tradeTools.DropDownItems[2].Enabled=TradeList("sell").Count>0&&TradeVerb!="arrive";tradeTools.DropDownItems[3].Enabled=TradeVerb=="buyer";tradeTools.DropDownItems[4].Visible=Object.Equals(tradeAction["prev"],true);tradeTools.DropDownItems[5].Visible=Object.Equals(tradeAction["next"],true);}};
-        menu.Items.Add(T("클릭 통과","Click through"),null,(a,e)=>ToggleInput());menu.Items.Add(T("오버레이 숨기기","Hide overlay"),null,(a,e)=>Hide());more.Click+=(a,e)=>menu.Show(more,new Point(0,more.Height));top.ContextMenuStrip=menu;Disposed+=(a,e)=>menu.Dispose();
+        menu.Items.Add(T("게임 계약 읽기","Read game contract"),null,(a,e)=>send("read-contract"));menu.Items.Add(T("클릭 통과","Click through"),null,(a,e)=>ToggleInput());menu.Items.Add(T("오버레이 숨기기","Hide overlay"),null,(a,e)=>Hide());more.Click+=(a,e)=>menu.Show(more,new Point(0,more.Height));top.ContextMenuStrip=menu;Disposed+=(a,e)=>menu.Dispose();
         FlightChrome.Attach(this,()=>{Clamp();Save();},top,heading,progressLabel);
         try{var saved=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(settings));object savedInput;if(saved.TryGetValue("inputDevice",out savedInput))InputName=savedInput as string;object mode;if(saved.TryGetValue("openMic",out mode)&&mode is bool)OpenMicPreferred=(bool)mode;object voice;if(saved.TryGetValue("narrator",out voice)&&(ValidNarrator(voice as string)||voice as string=="off"))Narrator=(string)voice=="off"?"off":"navigation";Location=new Point(Convert.ToInt32(saved["x"]),Convert.ToInt32(saved["y"]));int w,h;
             if(saved.ContainsKey("width")&&saved.ContainsKey("height")&&int.TryParse(Convert.ToString(saved["width"]),out w)&&int.TryParse(Convert.ToString(saved["height"]),out h)&&w>0&&h>0){
@@ -439,7 +429,7 @@ internal sealed partial class CompanionOverlay : Form {
         UpdateGuidance(d);object navigation;nav=d.TryGetValue("navigation",out navigation)?navigation as Dictionary<string,object>:null;
         UpdateNotice(d);RenderDeck();}
     void RegisterKeys(){
-        mousePoll.Stop();gesturePending=false;EndTalk();
+        mousePoll.Stop();EndTalk();
         foreach(int id in registered)UnregisterHotKey(Handle,id);registered.Clear();
         int[] keys={keyOverlay,keyPrices,keyWork,keyTalk};
         for(int i=0;i<keys.Length;i++){
@@ -453,12 +443,12 @@ internal sealed partial class CompanionOverlay : Form {
         talkButton.AccessibleDescription=TalkLabel;
         ReportTalk(KeysReady?VoiceHint:T("단축키 충돌 · 단축키 설정에서 변경하세요.","Shortcut unavailable · choose another key in settings."));
     }
-    protected override void OnHandleDestroyed(EventArgs e){mousePoll.Stop();gesturePending=false;EndTalk();foreach(int id in registered)UnregisterHotKey(Handle,id);registered.Clear();base.OnHandleDestroyed(e);}
+    protected override void OnHandleDestroyed(EventArgs e){mousePoll.Stop();EndTalk();foreach(int id in registered)UnregisterHotKey(Handle,id);registered.Clear();base.OnHandleDestroyed(e);}
     protected override void WndProc(ref Message m){
         if(m.Msg==0x312){
             int id=m.WParam.ToInt32();
             if(configuring)return;
-            if(id==5100)Toggle();else if(id==5101)send("show-prices");else if(id==5102)send("show-my-work");else if(id==5103&&!gesturePending){BeginGesture();mousePoll.Start();}
+            if(id==5100)Toggle();else if(id==5101)send("show-prices");else if(id==5102)send("show-my-work");else if(id==5103&&!configuring)ToggleButtonTalk();
             return;
         }
         base.WndProc(ref m);
@@ -470,7 +460,7 @@ internal sealed partial class CompanionOverlay : Form {
             var surface=new DeckSurface{Dock=DockStyle.Fill};dialog.Controls.Add(surface);
             var panel=new FlowLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(16),FlowDirection=FlowDirection.TopDown,BackColor=Color.Transparent};surface.Controls.Add(panel);
             var boxes=new List<ComboBox>();int[] keys={keyOverlay,keyPrices,keyWork,keyTalk};
-            string[] labels={T("오버레이","Overlay"),T("가격 보기","Prices"),T("내 작업","My work"),T("길게 눌러 말하기","Hold to talk")};
+            string[] labels={T("오버레이","Overlay"),T("가격 보기","Prices"),T("내 작업","My work"),T("한 번 눌러 말하기","Tap to speak")};
             var talkKeys=new List<int>{Mouse4,Mouse5,GraveKey};
             for(int k=(int)Keys.F1;k<=(int)Keys.F11;k++)talkKeys.Add(k);
             for(int k=(int)Keys.A;k<=(int)Keys.Z;k++)talkKeys.Add(k);
@@ -549,38 +539,34 @@ internal sealed partial class CompanionOverlay : Form {
     bool TalkKeyDown(){
         return GetAsyncKeyState(keyTalk)<0&&(!Chord(keyTalk)||(GetAsyncKeyState((int)Keys.ControlKey)<0&&GetAsyncKeyState((int)Keys.Menu)<0));
     }
-    void StartHeldTalk(){
-        if(heldMic!=null||!TalkKeyDown())return;
-        BeginRecording(false);
-    }
     internal void ToggleButtonTalk(){
-        if(TestingMic)return;
-        if(buttonRecording){FinishRecording();return;}
-        if(heldMic==null)BeginRecording(true);
-    }
-    void BeginRecording(bool fromButton){
-        if(VoiceEnabled){ReportTalk(T("연속 듣기 중","Continuous listening is on"));return;}
-        if(decoding!=null||koreanHold!=null){ReportTalk(T("직전 음성을 인식 중입니다. 잠시 뒤 다시 누르세요.","Finishing the previous phrase. Press again shortly."));return;}
+        if(heldMic!=null){FinishRecording();return;}
+        if(decoding!=null||koreanHold!=null)return;
+        if(VoiceEnabled)SelectMicrophone(false);
         try{
             StopNarration();heldPicker=CurrentPicker;heldStep=stepId;heldProposal=proposalId;heldReceiptView=receiptView;heldHints=receiptHints;heldQuantityPrompt=quantityPrompt;heldPlacePrompt=placePrompt;
-            heldMic=openCapture();buttonRecording=fromButton;buttonDeadline=DateTime.UtcNow.AddSeconds(30);holdPoll.Start();
-            CheckHeldKey();
-            if(Listening)ReportTalk(fromButton?T("듣는 중 · 녹음 끝내기를 누르세요","Listening · click Finish recording"):T("듣는 중 · 키를 떼면 전송","Listening · release to send"));
+            LastHeard="";heldMic=openCapture();buttonRecording=true;buttonDeadline=DateTime.UtcNow.AddSeconds(30);holdPoll.Start();
+            ReportTalk(T("듣는 중 · 말씀하세요","Listening · speak now"));
         }catch(Exception error){RecordingError(error.Message);}
     }
+    internal string LastHeard {get;private set;}
+    internal bool ProcessingSpeech {get{return decoding!=null||koreanHold!=null;}}
+    void Heard(string phrase){LastHeard=phrase;if(TalkChanged!=null)TalkChanged();}
+    DateTime retryAfter=DateTime.MinValue;
+    void AskToRepeat(){retryAfter=DateTime.UtcNow.AddSeconds(12);Answer(T("죄송합니다. 잘 알아듣지 못했어요. 다시 한번 말씀해 주세요.","Sorry, I didn't catch that. Could you say that again?"),true,"voice-not-understood");}
     void CheckHeldKey(){
         if(heldMic==null)return;
         try{
-            if(buttonRecording&&DateTime.UtcNow>=buttonDeadline){FinishRecording();return;}
-            if(buttonRecording||TalkKeyDown()){heldMic.Drain();return;}
-            FinishRecording();
+            heldMic.Drain();
+            if(heldMic.SpeechEnded||DateTime.UtcNow>=buttonDeadline)FinishRecording();
         }catch(Exception error){RecordingError(error.Message);}
     }
     void FinishRecording(){
         try{
             buttonRecording=false;
             holdPoll.Stop();
-            heldAudio=heldMic.Finish();heldMic=null;
+            var capture=heldMic;heldAudio=capture.Finish();heldMic=null;
+            if(!capture.HeardVoice&&!KoreanRecognition.HasActiveSamples(heldAudio.ToArray())){RecordingError(T("입력된 음성이 없습니다.","No speech captured."));return;}
             if(heldAudio.Length==0){RecordingError(T("입력된 음성이 없습니다.","No speech captured."));return;}
             if(english)DecodeHeldTalk();else DecodeKoreanHold();
         }catch(Exception error){RecordingError(error.Message);}
@@ -600,14 +586,15 @@ internal sealed partial class CompanionOverlay : Form {
             try{BeginInvoke((Action)(()=>{
                 if(decoding!=engine)return;
                 decoding=null;engine.Dispose();heldAudio.Dispose();heldAudio=null;
-                if(e.Error!=null||e.Cancelled||words.Count==0){RecordingError(e.Error==null?T("인식한 말이 없습니다.","No speech recognized."):e.Error.Message);return;}
+                if(e.Error!=null||e.Cancelled||words.Count==0){RecordingError(e.Error==null?T("인식한 말이 없습니다.","No speech recognized."):e.Error.Message);if(!e.Cancelled)AskToRepeat();return;}
                 string phrase=String.Join(" ",words.ToArray());
+                Heard(phrase);if(confidence<.50f&&!TestingMic){AskToRepeat();return;}
                 if(TestTranscript(phrase)||ReplyToPicker(heldPicker,phrase,confidence))return;
                 DispatchSpeech(phrase,confidence,heldStep,heldProposal,commandGrammar&&words.Count==1,true,heldReceiptView);
             }));}catch(InvalidOperationException){}
         };
         engine.RecognizeAsync(RecognizeMode.Multiple);
-        ReportTalk(T("키를 뗐습니다 · 음성 인식 중","Key released · recognizing speech"));
+        ReportTalk(T("음성 인식 중","Recognizing speech"));
     }
     RecognizerInfo SelectRecognizer(){
         foreach(var engine in SpeechRecognitionEngine.InstalledRecognizers())if(engine.Culture.TwoLetterISOLanguageName==(english?"en":"ko"))return engine;
@@ -633,6 +620,7 @@ internal sealed partial class CompanionOverlay : Form {
     internal Func<bool> ChatterIsEnabled;
     void DispatchSpeech(string phrase,float confidence,string captured,string proposal,bool commands,bool direct,string capturedReceipt=null){
         if(String.IsNullOrWhiteSpace(phrase))return;
+        if(!direct)Heard(phrase);
         if(!direct&&ReplyToPicker(english?heardPicker:CurrentPicker,phrase,confidence))return;
         var wake=WakePrefix.Match(phrase);
         bool addressed=wake.Success&&confidence>=.62f;
@@ -723,8 +711,7 @@ internal sealed partial class CompanionOverlay : Form {
         if(!business&&!busyReply&&question&&confidence>=.76f&&(ChatterIsEnabled==null||ChatterIsEnabled())){
             jokeOfferUntil=DateTime.UtcNow.AddSeconds(30);Answer(T("그건 잘 모르겠네요. 대신 아재개그 하나 해 드릴까요?","That's outside my flight plan. How about a dad joke?"),true);return;
         }
-        if((!ambient&&(direct||addressed||followingWake||reply))||(ambient&&question&&confidence>=.62f))Answer(T("잘 못 들었어요. “다음 목적지 알려줘”처럼 말해 주세요.","Try asking “next destination”."),
-            true,"reply-repeat");
+        if((!ambient&&(direct||addressed||followingWake||reply))||(ambient&&question&&confidence>=.62f))AskToRepeat();
     }
 
     bool CargoVoiceReady(string captured){
@@ -898,7 +885,8 @@ internal sealed partial class CompanionOverlay : Form {
                 return KoreanRecognition.Refine(primary,pcm,routeQuestion,session.Token);
             });
             if(koreanHold!=session||disposing)return;
-            if(String.IsNullOrWhiteSpace(result.text)){RecordingError("인식한 말이 없습니다. 마이크 입력을 확인해 주세요.");return;}
+            if(String.IsNullOrWhiteSpace(result.text)){RecordingError("인식한 말이 없습니다.");AskToRepeat();return;}
+            Heard(result.text);if(result.Confidence<.50f&&!TestingMic){AskToRepeat();return;}
             if(TestTranscript(result.text)||ReplyToPicker(screen,result.text,result.Confidence)||HandlePlaceReply(result,place,capturedView)||HandleReceiptQuantity(result,question,proposal,capturedView)||HandleCargoReadback(result,captured)||HandleReceiptPair(result,capturedView,hints))return;
             DispatchSpeech(result.text,result.ConfirmedRouteReply&&routeQuestion&&proposal==proposalId?1:result.Confidence,captured,proposal,true,true,capturedView);
         }catch(Exception error){if(koreanHold==session&&!disposing)RecordingError(error.Message);}
@@ -951,7 +939,7 @@ internal sealed partial class CompanionOverlay : Form {
                             bool hadSpeech=speechStarted&&!tooLong;
                             utterance.SetLength(0);tooLong=speechStarted=false;
                             if(String.IsNullOrWhiteSpace(result.text)){
-                                if(hadSpeech)ui.Post(_=>{if(koreanLive==session&&!disposing&&!narrating)ReportTalk(T("입력은 감지했지만 말을 알아듣지 못했습니다.","Audio detected, but no words were recognized."));},null);
+                                if(hadSpeech)ui.Post(_=>{if(koreanLive==session&&!disposing&&!narrating&&DateTime.UtcNow>=retryAfter){ReportTalk(T("입력은 감지했지만 말을 알아듣지 못했습니다.","Audio detected, but no words were recognized."));AskToRepeat();}},null);
                                 continue;
                             }
                             int utteranceVersion=version;
@@ -982,7 +970,7 @@ internal sealed partial class CompanionOverlay : Form {
             }
             engine.AudioLevelUpdated+=(s,e)=>{if(speech==engine)InputPeak=e.AudioLevel;};
             engine.SpeechDetected+=(s,e)=>OnVoiceEvent(engine,()=>DetectPhrase(e.AudioPosition));
-            engine.SpeechRecognitionRejected+=(s,e)=>OnVoiceEvent(engine,()=>{heardStep=null;});
+            engine.SpeechRecognitionRejected+=(s,e)=>OnVoiceEvent(engine,()=>{heardStep=null;if(!narrating&&!ignoreUtterance&&DateTime.UtcNow>=retryAfter&&e.Result!=null&&e.Result.Audio!=null&&e.Result.Audio.Duration.TotalMilliseconds>=220)AskToRepeat();});
             engine.SpeechRecognized+=(s,e)=>OnVoiceEvent(engine,()=>{if(e.Result.Grammar is DictationGrammar){if(!ignoreUtterance&&!narrating)DispatchSpeech(e.Result.Text,e.Result.Confidence,heardStep,heardProposal,false,false,heardReceiptView);heardStep=null;}else HandlePhrase(e.Result.Text,e.Result.Confidence);});
             engine.RecognizeCompleted+=(s,e)=>OnVoiceEvent(engine,()=>{
                 StopVoice();ReportTalk(e.Error!=null?e.Error.Message:T("연속 듣기가 종료되었습니다.","Continuous listening ended."));

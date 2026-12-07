@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type MouseEvent} from 'react';
+import {useEffect, useRef, useState, type ReactNode, type MouseEvent} from 'react';
 import {parentSpace, spaceHash,type SpaceScreen,type ArchiveView,type DivisionFacility,type LobbyRoom} from './space-navigation';
 import {facilityLobbies} from './facility-lobby-content';
 import {extensionFacilities} from './division-facilities';
@@ -15,8 +15,8 @@ const groups = [
     links:[['mission','미션 콘솔','Mission console'],['map','항로 지도','Star map'],['operations','관제 콘솔','Control console']]},
 ] as const;
 
-export function SpaceNavigation({screen,locale,pending,view,facility,lobbyRoom,href,onNavigate,onFacility}:{
-  screen:SpaceScreen;locale:Locale;pending:boolean;
+export function SpaceNavigation({screen,locale,pending,view,facility,lobbyRoom,href,onNavigate,onFacility,navigation}:{
+  screen:SpaceScreen;locale:Locale;pending:boolean;navigation:ReactNode;
   view?:ArchiveView;facility?:DivisionFacility;lobbyRoom?:LobbyRoom;
   onFacility:(event:MouseEvent,facility:DivisionFacility,room?:LobbyRoom)=>void;
   href:(screen:SpaceScreen,view?:ArchiveView)=>string;
@@ -91,6 +91,7 @@ export function SpaceNavigation({screen,locale,pending,view,facility,lobbyRoom,h
           </div>
         </div>
       </div>;})}
+      <div className="space-nav-group">{navigation}</div>
     </nav>
   </>;
 }
