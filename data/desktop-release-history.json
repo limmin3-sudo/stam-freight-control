@@ -1,5 +1,25 @@
 [
   {
+    "id": "app.2.0.1",
+    "channel": "Windows",
+    "version": "2.0.1",
+    "date": "2026-12-14",
+    "title": "설치 용량 줄이기",
+    "changes": [
+      "앱에서 열 수 없던 웹 전용 영상을 설치 파일에서 뺐습니다. 다운로드와 설치 용량이 약 3분의 1 줄어듭니다.",
+      "앱 화면에서는 웹사이트의 로비나 사업부 전경으로 나가는 버튼을 표시하지 않습니다. 미션·경로, 관제, 무역 시세 화면은 그대로입니다.",
+      "안내 녹음을 음성 대역은 유지하면서 더 작은 형식으로 넣었습니다. 2.0.0에서는 앱 상단의 업데이트 버튼으로 받을 수 있습니다."
+    ],
+    "en": {
+      "title": "Smaller install",
+      "changes": [
+        "Web-only films the app could not open are no longer packaged. The download and install are about a third smaller.",
+        "The app no longer shows buttons that lead out to the website lobby or division view. Missions and routes, dispatch and market prices are unchanged.",
+        "Voice recordings are packaged in a smaller format that keeps the speech range. On 2.0.0, use Update in the app header to install it."
+      ]
+    }
+  },
+  {
     "id": "app.2.0.0",
     "channel": "Windows",
     "version": "2.0.0",
