@@ -227,7 +227,8 @@ export function createStarMap(container,labelContainer,data,onSelect,appearance=
    const point=xyz=>screen(real({position:xyz}));
    appearance.onShipFrame(shipFix&&level==='system'?{point:point(shipFix.xyz),trail:shipFix.trail.map(point),fresh:shipFresh,at:shipFix.at}:null,w,h);
   }
-  const nextFps=settled&&(reducedMotion.matches||appearance.metricPositions)?0:60;
+  // Camera moves at 60 Hz; a settled view only drives slow ambient shaders, so 30 Hz is enough.
+  const nextFps=settled?(reducedMotion.matches||appearance.metricPositions?0:30):60;
   renderer.getDrawingBufferSize(res);const pr=renderer.getPixelRatio();
   scene.traverse(o=>{const u=o.material?.uniforms;if(!u)return;if(u.uTime)u.uTime.value=reducedMotion.matches?0:time;if(u.uMotion)u.uMotion.value=reducedMotion.matches?0:1;if(u.uRes)u.uRes.value.set(res.x/pr,res.y/pr);});
   if(level==='galaxy'){for(const s of labelGroup.children){const sc=s.userData.px;if(!sc)continue;s.position.copy(s.userData.anchor);const zoom=clamp(1+Math.log2(210/rig.cur.r)*.22,1,1.5),scale=.8*zoom;spriteScale(s,sc[0]*scale,sc[1]*scale);s.center.set(.5,1+26/(sc[1]*scale));s.visible=true;}bloom.render(scene,camera);return nextFps;}

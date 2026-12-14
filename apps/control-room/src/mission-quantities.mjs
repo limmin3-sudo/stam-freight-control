@@ -1,4 +1,4 @@
-import {upperBoundDraft,upperBoundReady,cardCertainty} from '../../../integration/inbox-core.mjs';
+import {upperBoundDraft,upperBoundReady,cardCertainty} from '../../../integration/inbox-quantities.mjs';
 import {deliveryGroups,quantitiesReady} from '../../../delivery-totals.mjs';
 
 import {parcelContentScu} from './parcel-contents.ts';

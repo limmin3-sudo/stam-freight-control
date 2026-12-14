@@ -2,13 +2,14 @@ import { defineConfig,searchForWorkspaceRoot } from 'vite';
 import {fileURLToPath} from 'node:url';
 import react from '@vitejs/plugin-react';
 import {prepareIntroMedia} from './prepare-intro-media.mjs';
+import {losslessWebp} from './lossless-webp.mjs';
 import { readFileSync } from 'node:fs';
 
 // Relative assets and hash navigation also work under a GitHub Pages subpath.
 // This build is deliberately separate from the current Pages publishing pipeline.
 export default defineConfig({
   server:{fs:{allow:[searchForWorkspaceRoot(fileURLToPath(new URL('.',import.meta.url))),fileURLToPath(new URL('../../data',import.meta.url)),fileURLToPath(new URL('../../desktop/theme/optics',import.meta.url))]}},
-  plugins: [react(), {
+  plugins: [react(), losslessWebp(), {
     name: 'stam-intro-media',
     config: prepareIntroMedia,
   }, {

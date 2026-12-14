@@ -1,4 +1,4 @@
-import {withDeliveryTotal} from '../../../integration/inbox-core.mjs';
+import {withDeliveryTotal} from '../../../integration/inbox-quantities.mjs';
 import {actualQuantity, deliveryGroups, quantitiesReady} from '../../../delivery-totals.mjs';
 import {boxList} from '../../../engine.mjs';
 import {canonicalLocationId as routeId} from './personal-locations.mjs';
