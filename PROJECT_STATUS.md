@@ -1,3 +1,14 @@
+## 2026-12-14 네비게이션 앱 경량화 (Claude Code, 미커밋)
+
+`claude/tender-volta-4ocwwp`. app.2.0.0 실물 ZIP 목록 기준 1.92GB(설치 2.57GB) 중 앱에서 열 수 없는 웹 영상 384MB와 48kHz 녹음 616MB가 큰 몫이었다.
+
+- 앱 화면(`?host=navigation`)에서 로비·사업부 전경으로 나가는 버튼(로비로, 로비 전체 보기, 사업부 전경)을 숨겼다. 웹사이트에서는 그대로 보인다. `web-gold.css`의 embedded 규칙, 거래기록실·함대 화면 버튼에 `lobby-way-out` 표시.
+- `apps/control-room/desktop-package.mjs`: `STAM_DESKTOP_PACKAGE=1` 빌드에서 mp4·webm(번들 자산과 public 파트너 영상)을 뺀다. 앱 내장 웹 콘솔 698MB → 273MB. 웹사이트 빌드는 영상 31개 그대로.
+- `scripts/compact-wav.mjs`: 앱 패키징 때 48kHz 16비트 녹음을 저역통과(161탭, 11kHz) 후 24kHz로 내린다. 원본 녹음은 저장소에 그대로 둔다. 11kHz 위 에너지는 중앙값 0.02%. 모든 녹음이 24kHz로 맞춰져 GreetingAudio.Join 조건(같은 샘플레이트·모노)을 유지한다. 616MB → 308MB, 스테이징 약 35초.
+- 추정: ZIP 약 1.28GB, 설치 약 1.84GB. Windows 실제 빌드·재생·설치 검사는 하지 않았다. 비교용 `voice-compare/` 샘플은 청취 확인용이며 커밋 대상이 아니다.
+- 검증: 루트 400개·웹 256개 테스트, 타입 검사, 앱용·웹용 빌드, 앱 모드 미션·운항·지도·시세·거래기록실 화면의 영상 요청 0·깨진 이미지 0·페이지 오류 0, 웹 모드 로비 버튼 유지.
+- 남은 후보(결정 필요): Whisper·Vosk 두 인식 모델 동봉(273MB), 음성 합성 모델 첫 사용 시 내려받기(약 370MB), 녹음을 Opus 등으로 압축(재생 방식 변경 필요).
+
 ## 2026-12-14 웹 로딩·지도 렌더링 최적화 (Claude Code, 미커밋)
 
 `claude/tender-volta-4ocwwp`, 기준 main `80d9995`(beta 4.0.0). 계산·저장·화면 구성은 바꾸지 않았다.

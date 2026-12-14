@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {root,webFiles} from './web-files.mjs';
+import {compactWav} from './compact-wav.mjs';
 export async function desktopFiles(){
  const files=new Set(['assets/stam-logo-transparent.png','data/log-location-index.json','data/navigation-names.json','data/navigation-route-replies.json','data/navigation-questions.json','data/companion-help.json','data/stam-korean.json','data/log-vehicle-index.mjs','THIRD-PARTY-NOTICES.md'].map(n=>path.join(root,n)));
  for(const n of ['desktop/voices/navigation-chatter-ko.json','desktop/voices/navigation-chatter-en.json','desktop/voices/navigation-chatter-LICENSE.txt','desktop/voices/free-flight/ruin-route.json','desktop/fonts/README.md','desktop/fonts/Barlow-Medium.ttf','desktop/fonts/SUIT-Medium.ttf','desktop/fonts/Pretendard-Medium.ttf','desktop/fonts/Pretendard-LICENSE.txt','desktop/fonts/BARLOW-LICENSE.txt','desktop/fonts/SUIT-LICENSE.txt','desktop/version.json','desktop/overlay-material.png','desktop/theme/black-gold-d-frame.png','desktop/theme/flight-console-a-frame.png','desktop/theme/navigation-overlay-titanium.png','desktop/theme/web-key-graphite.png','desktop/theme/web-key-selected.png','desktop/theme/web-mast-620.png','desktop/theme/web-mast-960.png','desktop/theme/web-mast-1920.png','desktop/theme/division-overview.png','desktop/bridge.mjs','desktop/hud-ocr.mjs','scripts/log-link-server.mjs','integration/log/live-server.mjs','LICENSE'])files.add(path.join(root,n));
@@ -30,7 +31,7 @@ export async function desktopFiles(){
 }
 export async function buildDesktop(out){const directory=path.resolve(out);if(directory===path.resolve(root)||root.startsWith(directory+path.sep))throw Error('unsafe-output');try{await stat(directory);throw Error('output-exists');}catch(e){if(e.code!=='ENOENT')throw e;}
  const manifest=[];const version=JSON.parse(await readFile(path.join(root,'desktop/version.json'),'utf8')).version;
- for(const file of await desktopFiles()){const name=path.relative(root,file).split(path.sep).join('/');if(/(^|\/)(\.env|\.git)(\/|$)|\.log$/i.test(name))throw Error('private-data');const to=path.join(directory,'app',name);await mkdir(path.dirname(to),{recursive:true});const bytes=await readFile(file);await writeFile(to,bytes);manifest.push({path:'app/'+name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}
+ for(const file of await desktopFiles()){const name=path.relative(root,file).split(path.sep).join('/');if(/(^|\/)(\.env|\.git)(\/|$)|\.log$/i.test(name))throw Error('private-data');const to=path.join(directory,'app',name);await mkdir(path.dirname(to),{recursive:true});const source=await readFile(file);const bytes=name.startsWith('desktop/voices/')&&name.endsWith('.wav')?compactWav(source):source;await writeFile(to,bytes);manifest.push({path:'app/'+name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}
  const readData=async name=>JSON.parse(await readFile(path.join(root,'data',name),'utf8'));
  const market=await readData('trade-market.json'),official=await readData('stam-korean.json'),supplement=await readData('ai-korean.json');
  const vocabulary=Buffer.from(JSON.stringify(market.commodities.map(c=>({id:c.id,en:c.name,ko:official.goods[c.name]||supplement.goods[c.name]||c.name}))));

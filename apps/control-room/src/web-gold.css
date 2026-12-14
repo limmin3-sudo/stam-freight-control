@@ -25,6 +25,8 @@
   #root .space-experience[data-embedded]>.space-topbar {display:none!important}
   #root .space-experience[data-embedded] {grid-template-rows:minmax(0,1fr);--shell-top-height:0px}
   #root .space-experience[data-embedded]>.space-main {grid-row:1}
+  /* The navigation app embeds only its console screens. Lobby exits would lead into web-only facility scenes and films. */
+  #root .space-experience[data-embedded] :is(.lobby-reset,.lobby-way-out,.lobby-exit) {display:none!important}
   .embedded-connections {position:absolute;z-index:12;right:12px;bottom:4px;background:var(--web-panel);color:var(--web-ink);font-size:12px}
   .embedded-connections summary {cursor:pointer;padding:3px 8px}
  @scope (:is(.space-main, .crew-encounter, dialog, .account-dialog, .history-dialog, .guide-desk)) to (.space-sidebar, .space-topbar) {
